@@ -71,7 +71,9 @@ def main() -> int:
     c = out["checks"]
     c["model_loss_range_usd"] = [lo, hi]
     c["reported_loss_range_usd"] = [v["reported_peak_loss_low"], v["reported_peak_loss_high"]]
-    c["reported_range_inside_model_range"] = lo <= v["reported_peak_loss_low"] * 1.05 and v["reported_peak_loss_high"] <= hi
+    c["reported_loss_inside_model_range"] = {
+        key: lo <= v[f"reported_peak_loss_{key}"] <= hi for key in ("low", "mid", "high")}
+    c["shortfall_of_lowest_report_vs_model_low"] = 1.0 - v["reported_peak_loss_low"] / lo
     c["settlement_gain_model_vs_reported"] = [gain, v["reported_vault_settlement_gain"]]
 
     # Profitability side: what oracle depth would have made the push unprofitable?

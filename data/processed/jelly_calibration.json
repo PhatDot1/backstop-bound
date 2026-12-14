@@ -114,7 +114,12 @@
    10000000.0,
    13500000.0
   ],
-  "reported_range_inside_model_range": true,
+  "reported_loss_inside_model_range": {
+   "low": false,
+   "mid": true,
+   "high": true
+  },
+  "shortfall_of_lowest_report_vs_model_low": 0.029033453293013656,
   "settlement_gain_model_vs_reported": [
    698544.0000000002,
    703000.0
