@@ -1,0 +1,123 @@
+{
+ "inputs": {
+  "entry_price": {
+   "value": 0.0095,
+   "source": "S8",
+   "note": "self-trade price stated by the venue"
+  },
+  "position_usd_official": {
+   "value": 4000000.0,
+   "source": "S8",
+   "note": "'4M USDC JELLY position'"
+  },
+  "vault_tokens": {
+   "value": 392000000.0,
+   "source": "S14",
+   "note": "tokens settled for the vault, on-chain tracker quoted by press"
+  },
+  "vault_entry_price": {
+   "value": 0.011282,
+   "source": "S13",
+   "note": "second-hand: press citing the venue's report"
+  },
+  "settlement_price": {
+   "value": 0.0095,
+   "source": "S8,S13,S14",
+   "note": ""
+  },
+  "refund_price": {
+   "value": 0.037555,
+   "source": "S8",
+   "note": "longs refunded as if settled at this price"
+  },
+  "peak_price_approx": {
+   "value": 0.05,
+   "source": "S13",
+   "note": "'about $0.05' (approximate)"
+  },
+  "reported_peak_loss_low": {
+   "value": 10000000.0,
+   "source": "S17",
+   "note": "'avoid a $10 million loss'"
+  },
+  "reported_peak_loss_mid": {
+   "value": 12000000.0,
+   "source": "S11",
+   "note": "on-chain tracker quoted by press"
+  },
+  "reported_peak_loss_high": {
+   "value": 13500000.0,
+   "source": "S12",
+   "note": ""
+  },
+  "reported_vault_settlement_gain": {
+   "value": 703000.0,
+   "source": "S14",
+   "note": "venue statement: 24h PnL about 700k (S7)"
+  },
+  "max_leverage": {
+   "value": 3,
+   "source": "S20",
+   "note": "meta endpoint, market flagged delisted"
+  }
+ },
+ "derived": {
+  "official_position_tokens": 421052631.57894737,
+  "vault_notional_at_entry_usd": 3724000.0,
+  "implied_forfeited_margin_ratio_s": 0.18757894736842107,
+  "backstop_threshold_b_for_3x": 0.1111111111111111,
+  "maintenance_fraction_for_3x": 0.16666666666666666,
+  "loss_at_refund_price": {
+   "price": 0.037555,
+   "delta": 2.953157894736842,
+   "model_vault_loss_usd": 10299016.0
+  },
+  "loss_at_peak_price_approx": {
+   "price": 0.05,
+   "delta": 4.2631578947368425,
+   "model_vault_loss_usd": 15177456.000000002
+  },
+  "price_implied_by_reported_loss_low": {
+   "reported_loss_usd": 10000000.0,
+   "implied_price": 0.036792204081632654,
+   "implied_delta": 2.8728635875402793
+  },
+  "price_implied_by_reported_loss_mid": {
+   "reported_loss_usd": 12000000.0,
+   "implied_price": 0.04189424489795918,
+   "implied_delta": 3.409920515574651
+  },
+  "price_implied_by_reported_loss_high": {
+   "reported_loss_usd": 13500000.0,
+   "implied_price": 0.04572077551020408,
+   "implied_delta": 3.812713211600429
+  },
+  "model_vault_gain_at_settlement_usd": 698544.0000000002,
+  "vault_entry_implied_by_reported_gain": 0.011293367346938775,
+  "break_even_depth_coefficient_usd": {
+   "at_delta": 3.409920515574651,
+   "D_break_even": 1032030.9801889893,
+   "note": "linear-book extrapolation over a move of several hundred percent: an estimate only"
+  },
+  "depth_needed_for_safe_cap_usd": {
+   "with_s_equal_backstop_threshold": 8379000.0,
+   "with_s_equal_implied": 4963243.54657688,
+   "note": "D such that K* = 4 s D equals the vault's entry notional"
+  }
+ },
+ "checks": {
+  "model_loss_range_usd": [
+   10299016.0,
+   15177456.000000002
+  ],
+  "reported_loss_range_usd": [
+   10000000.0,
+   13500000.0
+  ],
+  "reported_range_inside_model_range": true,
+  "settlement_gain_model_vs_reported": [
+   698544.0000000002,
+   703000.0
+  ]
+ }
+}

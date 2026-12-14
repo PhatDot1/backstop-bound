@@ -5,7 +5,7 @@ from itertools import combinations
 import pytest
 from hypothesis import given, settings, strategies as st
 
-from backstop_bound.book import (Book, cheapest_majority, linear_book, oracle_cost,
+from backstop_bound.book import (Book, CostCurve, cheapest_majority, linear_book, oracle_cost,
                                  weighted_median_upper)
 
 
@@ -103,3 +103,14 @@ def test_oracle_cost_picks_thin_majority():
     cost, chosen, _ = oracle_cost(books, w, 0.3)
     assert set(chosen) == {"B", "C"}            # weight 4 of 7 without the deep venue
     assert cost == pytest.approx(2 * 1e5 * 0.09, rel=0.02)
+
+
+@given(a=levels, b=levels, d=st.floats(min_value=0, max_value=1.2))
+def test_cost_curve_equals_direct_walk(a, b, d):
+    """The prefix-sum evaluator used by the data scripts is the same function."""
+    book = Book(bids=[(1 - x, q) for x, q in b], asks=[(1 + x, q) for x, q in a])
+    slow, fast = book.round_trip_cost(d), CostCurve(book)(d)
+    assert fast.tokens == pytest.approx(slow.tokens, rel=1e-12, abs=1e-12)
+    assert fast.cost == pytest.approx(slow.cost, rel=1e-9, abs=1e-7)
+    assert fast.asks_covered == slow.asks_covered
+    assert fast.bids_exhausted == slow.bids_exhausted

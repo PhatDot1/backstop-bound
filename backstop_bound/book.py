@@ -9,7 +9,9 @@ the true cost and therefore conservative for the safe-cap result.
 
 from __future__ import annotations
 
+from bisect import bisect_left, bisect_right
 from dataclasses import dataclass
+from itertools import accumulate
 from itertools import combinations
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -99,6 +101,42 @@ class Book:
         if delta <= 0:
             raise ValueError("delta must be positive")
         return self.round_trip_cost(delta, ref).cost / (delta * delta)
+
+
+class CostCurve:
+    """Prefix-sum evaluator giving the same answer as ``Book.round_trip_cost``
+    in O(log n) per call. Used for scanning many pushes over deep books."""
+
+    def __init__(self, book: Book):
+        self.book = book
+        self._ap = [p for p, _ in book.asks]
+        self._aq = [0.0] + list(accumulate(q for _, q in book.asks))
+        self._av = [0.0] + list(accumulate(p * q for p, q in book.asks))
+        self._bq = [0.0] + list(accumulate(q for _, q in book.bids))
+        self._bv = [0.0] + list(accumulate(p * q for p, q in book.bids))
+
+    def __call__(self, delta: float, ref: Optional[float] = None) -> CostResult:
+        if delta < 0:
+            raise ValueError("delta must be non-negative")
+        b = self.book
+        ref = b.mid if ref is None else ref
+        target = ref * (1.0 + delta)
+        i = bisect_right(self._ap, target)
+        tokens, spent = self._aq[i], self._av[i]
+        covered = self._ap[-1] >= target
+        total_bid = self._bq[-1]
+        if tokens <= total_bid:
+            j = bisect_left(self._bq, tokens)          # first prefix holding >= tokens
+            if j == 0:
+                proceeds = 0.0
+            else:
+                proceeds = self._bv[j - 1] + (tokens - self._bq[j - 1]) * b.bids[j - 1][0]
+            exhausted = False
+        else:
+            left = tokens - total_bid
+            exhausted = left > 1e-12 * max(tokens, 1.0)
+            proceeds = self._bv[-1] + b.bids[-1][0] * left
+        return CostResult(spent - proceeds, tokens, spent, proceeds, covered, exhausted)
 
 
 def linear_book(mid: float, D: float, max_delta: float, levels: int) -> Book:
