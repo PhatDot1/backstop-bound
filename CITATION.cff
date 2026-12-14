@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "backstop-bound: a loss bound and safe open-interest cap for liquidation-backstop vaults"
+type: software
+authors:
+  # PLACEHOLDER - replace with the real author(s) before publishing.
+  - family-names: "AUTHOR-PLACEHOLDER"
+    given-names: "REPLACE-ME"
+version: 0.1.0
+date-released: 2026-12-15
+license: MIT
+abstract: >-
+  A model, closed-form bound and tested reference implementation for the
+  maximum loss that price manipulation can force onto a liquidation-backstop
+  vault of a perpetual futures venue, the attacker's profitability condition,
+  and the open-interest cap that makes the attack unprofitable.
