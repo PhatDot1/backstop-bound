@@ -1,14 +1,19 @@
 # Data
 
-This repository does not redistribute raw exchange data. It ships the script that collects it, a hash manifest of the snapshot the paper used, and the per-market tables computed from that snapshot by the code in this repository.
+This repository does not redistribute raw exchange data. It ships the scripts that collect it, a hash manifest of each snapshot the paper has used, and the per-market tables computed from that snapshot by the code in this repository.
 
 ## What was collected
 
-One snapshot, `20261214T163430Z`, fetched between 2026-12-14 16:34:30 UTC and 16:59:35 UTC by `scripts/pull_snapshot.py` from public, unauthenticated endpoints (no API key, no account, no orders): 1,795 gzip-compressed JSON files, 10,231,003 bytes.
+Two snapshots, both fetched by `scripts/pull_snapshot.py` from public, unauthenticated endpoints (no API key, no account, no orders):
+
+- `20261214T221248Z`, fetched between 2026-12-14 22:12:48 UTC and 22:28:44 UTC: 1,837 gzip-compressed JSON files, 10,251,750 bytes. This is the snapshot behind the current paper, README and web page. The table below describes it.
+- `20261214T163430Z`, fetched between 2026-12-14 16:34:30 UTC and 16:59:35 UTC: 1,795 files, 10,231,003 bytes. It was used by version 0.1 of the paper and lacks the builder-exchange, Hyperliquid spot and market-value files. Its manifest and tables are kept for the record.
 
 | Source | Endpoint | Files |
 |---|---|---|
-| Hyperliquid | `POST https://api.hyperliquid.xyz/info`, types `meta`, `metaAndAssetCtxs`, `perpsAtOpenInterestCap`, and `l2Book` per market (full precision and 3 significant figures) | 361 |
+| Hyperliquid, validator-operated markets | `POST https://api.hyperliquid.xyz/info`, types `meta`, `metaAndAssetCtxs`, `perpsAtOpenInterestCap`, and `l2Book` per market (full precision and 3 significant figures) | 361 |
+| Hyperliquid, builder-deployed exchanges | same endpoint, types `perpDexs`, and per exchange `metaAndAssetCtxs`, `perpDexLimits`, `perpsAtOpenInterestCap` | 31 |
+| Hyperliquid spot | same endpoint, `spotMeta`, and `l2Book` of the HYPE and PURR spot markets at five aggregation levels | 11 |
 | Lighter | `GET https://mainnet.zklighter.elliot.ai/api/v1/orderBookDetails` (market-level parameters and open interest; no order books) | 1 |
 | Binance | `GET https://api.binance.com/api/v3/depth` | 179 |
 | OKX | `GET https://www.okx.com/api/v5/market/books-full`, fallback `/books` | 179 |
@@ -17,15 +22,17 @@ One snapshot, `20261214T163430Z`, fetched between 2026-12-14 16:34:30 UTC and 16
 | KuCoin | `GET https://api.kucoin.com/api/v1/market/orderbook/level2_100` | 179 |
 | Gate | `GET https://api.gateio.ws/api/v4/spot/order_book` | 179 |
 | MEXC | `GET https://api.mexc.com/api/v3/depth` | 179 |
-| Bitfinex | `GET https://api-pub.bitfinex.com/v2/book/.../P2` | 179 |
+| Bitfinex | `GET https://api-pub.bitfinex.com/v2/book/.../P2` (prices aggregated to three significant figures) | 179 |
 
 One file per market and venue; where a venue does not list the asset the file records the failed attempts and holds no book. The remaining file is the snapshot's own `manifest.json` (market list and run log).
 
+Separately, `scripts/pull_jelly_history.py` reads two responses from the same Hyperliquid endpoint (`candleSnapshot` at one minute and `fundingHistory` for the delisted JELLY market on 26 March 2025) into `data/raw/jelly_event/`, also git-ignored. It publishes only what `data/processed/jelly_event.json` holds: token volumes of four intervals, a handful of prices, the closing price every five minutes over the event (30 points), and the 24 hourly funding rates of that day.
+
 ## What is published instead
 
-- `scripts/pull_snapshot.py`: the collector. It writes to `data/raw/<snapshot-id>/`, which is git-ignored.
-- `data/manifests/20261214T163430Z.sha256.csv`: path, size and SHA-256 of every file of the snapshot, written by `scripts/snapshot_manifest.py`. Anyone holding a copy of the original files can check it with `scripts/snapshot_manifest.py --verify`.
-- `data/processed/20261214T163430Z/` and `data/processed/latest.json`: the per-market tables computed by `scripts/compute_table.py`. They hold no order-book levels. Per market they hold the model inputs and outputs: maximum leverage and margin tiers, oracle price, mark price, 24-hour volume and open interest in USD as returned by Hyperliquid's market-level endpoints; the computed caps and ratios; the names of the venues used; one aggregate of the perpetual's own book (ask notional within the backstop threshold); and, for Lighter, the published margin fractions, open interest and strategy index. Every number in the paper, the README and `site/index.html` is generated from these files by `scripts/build_outputs.py`.
+- `scripts/pull_snapshot.py` and `scripts/pull_jelly_history.py`: the collectors. It writes to `data/raw/<snapshot-id>/`, which is git-ignored.
+- `data/manifests/<snapshot>.sha256.csv`: path, size and SHA-256 of every file of each snapshot, written by `scripts/snapshot_manifest.py`. Anyone holding a copy of the original files can check it with `scripts/snapshot_manifest.py --verify`.
+- `data/processed/<snapshot>/` and `data/processed/latest.json` (the newest): the per-market tables computed by `scripts/compute_table.py`. They hold no order-book levels. Per market they hold the model inputs and outputs: maximum leverage and margin tiers, oracle price, mark price, 24-hour volume and open interest in USD as returned by Hyperliquid's market-level endpoints; the computed caps and ratios; the names of the venues used; one aggregate of the perpetual's own book (ask notional within the backstop threshold); for builder-deployed markets, maximum leverage, open interest and the published open-interest cap; and, for Lighter, the published margin fractions, open interest and strategy index. Every number in the paper, the README and `site/index.html` is generated from these files by `scripts/build_outputs.py`.
 - `data/processed/jelly_calibration.json`: arithmetic on publicly reported figures, each with its source key (Section 13 of the paper). No source text is stored in the repository; the paper quotes short phrases with attribution.
 
 ## How to collect a snapshot again
@@ -41,7 +48,7 @@ Order books change continuously, so a new snapshot gives different numbers from 
 
 ## What the terms say
 
-Read on 2026-12-15. None of the terms that could be read clearly permits redistribution of the data, and several forbid it, so none of the raw responses is published. This is a record of what was read, not legal advice. Where a page could not be loaded this is stated and nothing is inferred from it.
+Read on 14 and 15 December 2026 (UTC). None of the terms that could be read clearly permits redistribution of the data, and several forbid it, so none of the raw responses is published. This is a record of what was read, not legal advice. Where a page could not be loaded this is stated and nothing is inferred from it.
 
 **Hyperliquid.** Terms of Use, "Last updated on June 15, 2026", <https://app.hyperliquid.xyz/terms> (the page is rendered in the browser; the text was read from the script the page loads). The terms govern the website interface. They contain no clause on the API, no licence to data and no clause on storing or redistributing market data. The nearest provisions: "4.2 Any content, information, or data made available through the Interface may be incomplete, outdated, or subject to other inaccuracies." and, among prohibited activities, "3.1.8 Automated or High-Frequency Abuses. Activity that employs bots, scripts, or other automated methods to interact with the Interface in ways that exceed reasonable usage, bypass rate limits, cause denial-of-service conditions, or disrupt the normal functioning of Hyperliquid or related systems." Silent on redistribution: not published.
 
@@ -62,3 +69,4 @@ Read on 2026-12-15. None of the terms that could be read clearly permits redistr
 **Binance.** The Terms of Use at <https://www.binance.com/en/terms> could not be loaded (the response carried navigation only), so what they say about data from `api.binance.com` is not known. What could be read is the separate "Binance Vision Dataset Terms", "Version: 1.0. Last Updated: August 26, 2026", <https://data.binance.vision/Binance_Vision-Terms_of_Use.pdf>, which cover the historical datasets "made available through data.binance.vision and associated endpoints", not the REST depth endpoint this snapshot used. For those datasets: "3.1. Datasets are provided to you under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International Public License" and "4.3. You shall not license, sub-license, sell, rent, lease, host, or commercially exploit the Datasets or any derivative real-time or historical data feeds." Terms for the endpoint used not read: not published.
 
 **Bitfinex.** The pages "Bitfinex API Terms of Service" (<https://www.bitfinex.com/legal/general/api-terms/>) and "Market Data Terms" (<https://www.bitfinex.com/legal/general/market-data/>) exist but returned no body text to the tools used. Not read: not published.
+

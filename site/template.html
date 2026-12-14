@@ -114,9 +114,9 @@ ul{padding-left:20px;max-width:76ch} li{margin-bottom:6px}
   <dt>C(&delta;), D</dt><dd>cost of moving the oracle by &delta; and unwinding; for a linear book C = D&delta;&sup2;, where D is the dollar depth per unit of relative price on the cheapest set of venues holding half the oracle's weight</dd>
 </dl>
 
-<p>Two further results. If the vault's loss on a market group is limited to <em>V</em> and the remainder is auto-deleveraged (bucket isolation), the profit can never exceed <em>V &minus; s&sup2;D</em>, so a bucket smaller than <em>s&sup2;D</em> removes the incentive at any open interest. And the ratio of open interest to <em>K*</em> is also the largest damage an attacker can do per dollar spent, which matters for attackers who are not seeking profit.</p>
+<p>Further results. If the venue cancels the gain with probability <em>q</em> (as it did in March 2025, by settling at the entry price), the cap becomes <em>4sD / (1 &minus; q)&sup2;</em>; fees and funding enter the same formula. Margin tiers do not change the cap when the position can be split across accounts. If the vault's loss on a market group is limited to <em>V</em> and the remainder is auto-deleveraged (bucket isolation), the profit can never exceed <em>V &minus; s&sup2;D</em>, so a bucket smaller than <em>s&sup2;D</em> removes the incentive at any open interest. And the ratio of open interest to <em>K*</em> is also the largest damage an attacker can do per dollar spent, which matters for attackers who are not seeking profit.</p>
 
-<h2>Try the closed form</h2>
+<h2 id="closed-form">Try the closed form</h2>
 <div class="card">
   <div class="calc">
     <div><label for="iD">Depth D (USD per 100 % move)</label><input id="iD" type="number" value="5000000" min="1" step="100000"></div>
@@ -133,20 +133,28 @@ ul{padding-left:20px;max-width:76ch} li{margin-bottom:6px}
   <p class="small muted" style="margin-top:12px">Linear book, exit route, s = 1 / (3 &times; max leverage), w = max(1 / max leverage, 0.1). Illustrative inputs, not data.</p>
 </div>
 
-<h2>Check against the March 2025 JELLY incident</h2>
-<p>Historical order books are not available, so only the loss side can be checked. Inputs are publicly reported figures; the paper lists the source of each and where reports disagree.</p>
+<h2 id="incident">Check against the March 2025 JELLY incident</h2>
+<p>Historical order books are not available, so the spot-side cost cannot be checked. The loss side can, and so can every venue-side term of the profit. Inputs are publicly reported figures and the venue's own minute data; the paper lists the source of each and where reports disagree.</p>
 <div class="tablewrap"><table class="plain" id="jelly"><thead><tr><th>Step</th><th>Arithmetic</th><th>Result</th></tr></thead><tbody></tbody></table></div>
 <p style="margin-top:14px" id="jellyText"></p>
-<p class="small muted">Theorem 1 is an accounting identity, so agreement is expected once the inherited size and break-even price are known. The check shows the published figures are mutually consistent under the model; it is not an out-of-sample prediction, and it says nothing about whether the push was profitable.</p>
+<p class="small muted">Theorem 1 is an accounting identity, so agreement is expected once the inherited size and break-even price are known. The check shows the published figures are mutually consistent under the model; it is not an out-of-sample prediction.</p>
+<h3 style="margin-top:22px">The profit side of the same event</h3>
+<div class="tablewrap"><table class="plain" id="jellyEv"><thead><tr><th>Quantity</th><th>Value</th></tr></thead><tbody></tbody></table></div>
+<p style="margin-top:14px" id="jellyEvText"></p>
 
-<h2>Snapshot: open interest against the static safe cap</h2>
+<h2 id="snapshot">Snapshot: open interest against the static safe cap</h2>
 <p class="small muted" id="snapMeta"></p>
 <div class="headline">
   <div class="card"><div class="v" id="h1">&nbsp;</div><div class="k" id="h1k"></div></div>
   <div class="card"><div class="v" id="h2">&nbsp;</div><div class="k">median ratio of open interest to K*</div></div>
   <div class="card"><div class="v" id="h3">&nbsp;</div><div class="k" id="h3k"></div></div>
 </div>
-<div class="note"><strong>Read this before the table.</strong> The cap here uses order books exactly as they stood, with no credit for replenishment, cross-venue arbitrage, the median construction of the mark price, or the venue's own controls, and it compares the cap with the whole open interest as if one actor held it. A ratio above 1 therefore does <em>not</em> mean a market can be profitably manipulated. It means resting depth alone does not make the open interest safe; the ratio is the multiple by which the real cost of displacing the oracle must exceed the static sweep cost. Use it to rank markets and to size isolation buckets.</div>
+<div class="headline">
+  <div class="card"><div class="v" id="h4">&nbsp;</div><div class="k" id="h4k"></div></div>
+  <div class="card"><div class="v" id="h5">&nbsp;</div><div class="k" id="h5k"></div></div>
+  <div class="card"><div class="v" id="h6">&nbsp;</div><div class="k" id="h6k"></div></div>
+</div>
+<div class="note"><strong>Read this before the table.</strong> The cap here uses order books exactly as they stood, with no credit for replenishment, cross-venue arbitrage, the median construction of the mark price, or the venue's own controls, and it compares the cap with the whole open interest as if one actor held it. A ratio above 1 therefore does <em>not</em> mean a market can be profitably manipulated. It means resting depth alone does not make the open interest safe, and (see the next section) that the venue's open-interest cap is not what makes it safe either; the ratio is the multiple by which the real cost of displacing the oracle must exceed the static sweep cost. The largest ratios come from markets whose spot pairs are nearly empty and say the least. Use the ratio to rank markets and to size isolation buckets.</div>
 
 <div class="tools">
   <div class="f"><label for="q">Filter markets</label><input id="q" type="search" placeholder="e.g. SOL"></div>
@@ -162,6 +170,8 @@ ul{padding-left:20px;max-width:76ch} li{margin-bottom:6px}
     <th><button data-k="d">Push at min.</button></th>
     <th class="l"><button data-k="rt">Route</button></th>
     <th><button data-k="r" aria-sort="descending">OI / K*</button></th>
+    <th><button data-k="rn">OI / K* (after fees)</button></th>
+    <th><button data-k="rr">OI / K* (strict)</button></th>
     <th><button data-k="ra">OI / K* (all venues)</button></th>
     <th><button data-k="kl">4s&#x0044;&#x0302;</button></th>
     <th><button data-k="v">Venues</button></th>
@@ -170,19 +180,29 @@ ul{padding-left:20px;max-width:76ch} li{margin-bottom:6px}
   <tbody></tbody>
 </table>
 </div>
-<p class="small muted" style="margin-top:10px">K*: numerical cap on the cheapest majority of oracle venues. "All venues": every venue must be moved. 4sD&#x0302;: closed form with depth read at &delta; = 2s. "edge": the minimum sits at the limit of the visible book, so the true static cap may be lower. "at cap": the venue reports the market at its open-interest cap. Markets that could not be evaluated are listed with the reason.</p>
+<p class="small muted" style="margin-top:10px">K*: numerical cap on the cheapest majority of oracle venues. Where public books are truncated the figure is an upper bound on the static cap ("bound"), so a ratio above 1 still means open interest is above the cap. "After fees": perpetual and spot fees and one hour of funding at the venue's cap, all charged to the manipulator. "Strict": more than half the oracle weight must be moved and weight that was not observed counts as unmovable. "All venues": every venue must be moved. 4sD&#x0302;: closed form with depth read at &delta; = 2s. "edge": the minimum sits at the limit of the visible book. "at cap": the venue reports the market at its open-interest cap. Markets that could not be evaluated are listed with the reason.</p>
 
-<h2>Limits of the result</h2>
+<h2 id="venue-caps">The venue's own open-interest caps</h2>
+<p id="capText"></p>
+<h3 style="margin-top:22px">Builder-deployed exchanges, where caps are published</h3>
+<p id="bdText"></p>
+<div class="tablewrap" style="max-height:420px;overflow-y:auto">
+<table id="bd"><thead><tr><th class="l">Market</th><th>Max lev.</th><th>Open interest</th><th>Published cap</th><th>OI / cap</th></tr></thead><tbody></tbody></table>
+</div>
+
+<h2 id="limits">Limits of the result</h2>
 <ul>
-  <li><strong>Static books.</strong> Real books refill and arbitrageurs trade against a displaced price. The static cost is a lower bound that can be far below the true cost for actively traded assets.</li>
+  <li><strong>Static books.</strong> Real books refill and arbitrageurs trade against a displaced price. The static cost is a lower bound that can be far below the true cost for actively traded assets; for the largest markets it is very far below.</li>
   <li><strong>Mark price.</strong> Liquidations use a mark price that is a median of several inputs; the model assumes it follows the oracle.</li>
   <li><strong>Whole open interest.</strong> One actor rarely controls it all.</li>
-  <li><strong>Oracle composition</strong> per asset is not public; venues are matched by ticker with a 5 % price check. Only upward pushes are tabulated.</li>
-  <li><strong>Outside the model:</strong> outside buyers joining a move, fees and funding, account freezes and forced settlement. The last decided the outcome in March 2025.</li>
+  <li><strong>The venue's response.</strong> Fees, funding and a fixed probability that the gain is cancelled are in the model. Whether a manipulator believes the venue will cancel the gain is the quantity the practical conclusion turns on, and it cannot be measured.</li>
+  <li><strong>The venue's caps</strong> for its own markets are not published. The statements above rest on which markets are reported at their cap and on an inference from two of them.</li>
+  <li><strong>Oracle composition</strong> per asset is not public; venues are matched by ticker with a 5 % price check. Only upward pushes are tabulated. Builder-deployed markets are not evaluated.</li>
+  <li><strong>One snapshot.</strong> The counts describe one quarter of an hour.</li>
 </ul>
 
 <footer>
-  <p>Paper, proofs, sources, code and raw data are in the repository: <code>paper/backstop_bound.md</code>, <code>backstop_bound/</code>, <code>scripts/</code>, <code>data/</code>. This page is generated by <code>scripts/build_outputs.py</code>; no figure on it is typed by hand. Read-only public data; not investment advice.</p>
+  <p>Paper, proofs, sources, code and derived tables are in the repository (raw third-party responses are not redistributed; see <code>DATA.md</code>): <code>paper/backstop_bound.md</code>, <code>backstop_bound/</code>, <code>scripts/</code>, <code>data/</code>. This page is generated by <code>scripts/build_outputs.py</code>; no figure on it is typed by hand. Read-only public data; not investment advice.</p>
 </footer>
 </div>
 
@@ -229,19 +249,57 @@ const DATA = /*__DATA__*/null;
   $('jelly').tBodies[0].innerHTML = rows.map(r => '<tr><td>' + r[0] + '</td><td class="mono">' + r[1] + '</td><td class="mono">' + r[2] + '</td></tr>').join('');
   $('jellyText').textContent = 'The formula gives ' + usd(d.loss_at_refund_price.model_vault_loss_usd) + ' to ' + usd(d.loss_at_peak_price_approx.model_vault_loss_usd) +
     ' between the refund price and the approximate peak, against reported peak losses of ' + usd(i.reported_peak_loss_low) + ' to ' + usd(i.reported_peak_loss_high) +
-    ', and +' + usd(d.model_vault_gain_at_settlement_usd) + ' at settlement against a reported gain of about $700k.';
+    ', and +' + usd(d.model_vault_gain_at_settlement_usd) + ' at settlement against a reported gain of about $700k. At the highest trade in the venue\'s own data (' + J.event.peak_price + ') the formula gives ' + usd(J.event.model_vault_loss_at_peak_usd) + ', above every reported figure.';
+
+  // JELLY: profit side
+  const E = J.event, pc = x => (100 * x).toFixed(1) + ' %';
+  const LO = E.winning_legs_low, HI = E.winning_legs_high, rng = (a, b) => usd(a) + ' to ' + usd(b);
+  const er = [
+    ['Tokens traded in the busiest minute before the takeover; notional at the entry price', (E.opening_tokens/1e6).toFixed(1) + 'M; ' + usd(E.opening_notional_usd)],
+    ['Tokens traded on the perpetual from the takeover to the last trade, as a share of the vault\'s position', pc(E.tokens_traded_after_takeover_over_vault_position)],
+    ['Highest trade; vault loss by the formula', E.peak_price + '; ' + usd(E.model_vault_loss_at_peak_usd)],
+    ['Gain of the winning legs at the last trade (' + E.last_price + ')', rng(LO.gain_at_last_usd, HI.gain_at_last_usd)],
+    ['Margin forfeited on the liquidated leg', usd(E.forfeited_margin_usd)],
+    ['Perpetual fees (today\'s base rates); funding paid while the market traded', usd(HI.perp_fees_usd) + '; ' + usd(HI.funding_paid_usd)],
+    ['Gain on paper before any spot cost', rng(E.paper_gain_before_spot_cost_usd[0], E.paper_gain_before_spot_cost_usd[1])],
+    ['Probability of cancellation at which the expected venue-side gain is zero', (100 * Math.min(...E.break_even_cancellation_probability_no_spot_cost)).toFixed(1) + ' to ' + (100 * Math.max(...E.break_even_cancellation_probability_no_spot_cost)).toFixed(1) + ' %']
+  ];
+  $('jellyEv').tBodies[0].innerHTML = er.map(r => '<tr><td>' + r[0] + '</td><td class="mono">' + r[1] + '</td></tr>').join('');
+  $('jellyEvText').textContent = 'The winning legs are given as a range because the reported position sizes do not reconcile. The spot-side cost could not be measured: the token traded mainly in on-chain pools and no minute-level history for them was obtainable. ' +
+    'As conditional arithmetic only: if the manipulator alone had moved a constant-product pool, the cost would have exceeded the gain on paper for pool reserves above ' +
+    rng(E.break_even_quote_reserve_usd[0], E.break_even_quote_reserve_usd[1]) + ', which is ' +
+    E.break_even_reserve_over_market_value[0].toFixed(1) + ' to ' + E.break_even_reserve_over_market_value[1].toFixed(1) +
+    ' times the token\'s reported market value. The venue then settled the market at the entry price, which cancelled the gain.';
 
   // snapshot
-  const S = DATA.summary, A = DATA.summary_all;
+  const S = DATA.summary, A = DATA.summary_all, CV = DATA.coverage, RB = DATA.coverage.robust, SI = DATA.coverage.s_initial, NF = DATA.net, TT = DATA.top_tier, VC = DATA.venue_caps, BS = DATA.builder_summary;
+  const oiAll = CV.oi_listed_usd, share = x => (100 * x / oiAll).toFixed(2) + ' %';
   $('snapMeta').textContent = 'Snapshot ' + DATA.snapshot_id + (DATA.complete ? '' : ' (incomplete)') + '. Venue data fetched ' + DATA.venue_time +
-    '; order books fetched between ' + DATA.window[0] + ' and ' + DATA.window[1] + '. Hyperliquid perpetual markets; public endpoints only. ' +
-    'The markets that could be evaluated hold ' + usd(DATA.oi_evaluated) + ' of the ' + usd(DATA.oi_all) + ' of listed open interest (' +
-    Math.round(100 * DATA.oi_evaluated / DATA.oi_all) + ' %); the deepest markets could not be evaluated because public endpoints return too few price levels.';
-  $('h1').textContent = S.exceeding + ' of ' + S.evaluated;
-  $('h1k').textContent = 'evaluable markets with open interest above the static cap (' + S.not_evaluated + ' of ' + S.markets + ' could not be evaluated)';
+    '; order books fetched between ' + DATA.window[0] + ' and ' + DATA.window[1] + '. Validator-operated Hyperliquid perpetual markets; public endpoints only. ' +
+    'Where public books are truncated the cap shown is an upper bound on the static cap, given the oracle composition assumed (upper and lower bounds coincide in ' + DATA.bound_gap.coincide + ' of ' + DATA.bound_gap.both + ' markets). The figures assume an uncapped backstop; the venue has capped its liquidator since 2025 but does not publish the cap. ' +
+    'An earlier version of this page counted only markets whose books were fully visible: ' + DATA.previous.exceeding + ' of ' + DATA.previous.evaluated +
+    ', covering ' + Math.round(100 * DATA.previous.oi_share) + ' % of open interest.';
+  $('h1').textContent = CV.above.markets + ' of ' + S.evaluated;
+  $('h1k').textContent = 'evaluated markets with open interest above the static cap, holding ' + share(CV.above.oi_usd) + ' of listed open interest (' + (S.markets - S.evaluated) + ' of ' + S.markets + ' not evaluated)';
   $('h2').textContent = rat(S.median_ratio);
-  $('h3').textContent = A.exceeding + ' of ' + A.evaluated;
-  $('h3k').textContent = 'still above the cap when every oracle venue must be moved (median ratio ' + rat(A.median_ratio) + ')';
+  $('h3').textContent = RB.above + ' of ' + RB.evaluated;
+  $('h3k').textContent = 'under a strict majority with unobserved oracle weight treated as unmovable (median ratio ' + rat(RB.median_ratio) + '); ' + A.exceeding + ' of ' + A.evaluated + ' when every observed venue must be moved';
+  $('h4').textContent = NF.exceeding + ' of ' + NF.evaluated;
+  $('h4k').textContent = 'still above after fees and one hour of funding at the venue\'s cap (median ratio ' + rat(NF.median_ratio) + ')';
+  $('h5').textContent = TT.exceeding_at_top_tier + ' of ' + TT.markets_with_tiers;
+  $('h5k').textContent = 'tiered markets still above when the highest margin tier is applied to the whole position; ' + SI.above + ' of ' + SI.evaluated + ' markets when the starting margin is the initial margin';
+  $('h6').textContent = '≥ ' + VC.not_at_cap_above_K_star + ' of ' + S.evaluated;
+  $('h6k').textContent = 'markets where the venue\'s own open-interest cap is above the static cap (' + RB.above_not_at_cap + ' of ' + RB.evaluated + ' on the strict figure)';
+
+  // venue caps
+  const oiNc = DATA.markets.filter(m => m.cl === 'above' && !m.cap).reduce((a, m) => a + m.oi, 0);
+  $('capText').textContent = 'Hyperliquid does not publish the open-interest caps of its validator-operated markets; the API only names the markets currently at their cap. ' +
+    'On the natural reading of that list, one statement follows. A market not at its cap has a cap above its open interest, and in ' + VC.not_at_cap_above_K_star +
+    ' such markets (' + share(oiNc) + ' of listed open interest) open interest is itself above the static cap. In those markets the venue\'s cap is above the static cap, whatever its value. This compares levels; how much new open interest a market would admit is not public.';
+  $('bdText').textContent = BS.markets + ' builder-deployed markets, ' + usd(BS.oi_usd) + ' of open interest against published caps of ' + usd(BS.caps_sum_usd) +
+    '; ' + BS.at_cap + ' at cap; the median market uses ' + Math.round(100 * BS.utilisation_median) + ' % of its cap. Their prices are set by each deployer, so the static cap cannot be computed for them from spot order books.';
+  $('bd').tBodies[0].innerHTML = DATA.builder.map(b => '<tr><td class="mono">' + b.c + '</td><td>' + b.L + 'x</td><td>' + usd(b.oi) + '</td><td>' + usd(b.cap) +
+    '</td><td>' + (b.u == null ? '—' : Math.round(100 * b.u) + ' %') + '</td></tr>').join('');
 
   let key = 'r', dir = -1;
   const tb = $('mk').tBodies[0];
@@ -253,9 +311,9 @@ const DATA = /*__DATA__*/null;
       return (typeof x === 'string' ? x.localeCompare(y) : x - y) * dir;
     });
     tb.innerHTML = ms.map(m => {
-      const note = (m.k == null ? m.st.replace('not evaluated: ', '') : (m.edge ? '<span class="tag">edge</span> ' : '')) + (m.cap ? ' <span class="tag">at cap</span>' : '');
+      const note = (m.k == null ? m.st.replace('not evaluated: ', '') : (m.x ? '' : '<span class="tag">bound</span> ') + (m.edge ? '<span class="tag">edge</span> ' : '')) + (m.cap ? ' <span class="tag">at cap</span>' : '');
       return '<tr><td class="mono">' + m.c + '</td><td>' + m.L + 'x</td><td>' + usd(m.oi) + '</td><td>' + usd(m.k) + '</td><td>' +
-        (m.d == null ? '—' : (m.d*100).toFixed(0) + ' %') + '</td><td class="l">' + (m.rt || '—') + '</td><td><b>' + rat(m.r) + '</b></td><td>' + rat(m.ra) +
+        (m.d == null ? '—' : (m.d*100).toFixed(0) + ' %') + '</td><td class="l">' + (m.rt || '—') + '</td><td><b>' + rat(m.r) + '</b></td><td>' + rat(m.rn) + '</td><td>' + rat(m.rr) + '</td><td>' + rat(m.ra) +
         '</td><td>' + usd(m.kl) + '</td><td>' + m.v + '</td><td class="l small muted" style="white-space:normal;min-width:160px">' + note + '</td></tr>';
     }).join('');
     $('count').textContent = ms.length + ' of ' + DATA.markets.length + ' markets';

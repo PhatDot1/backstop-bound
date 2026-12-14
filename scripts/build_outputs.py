@@ -29,6 +29,20 @@ import md_to_tex  # noqa: E402
 PROC = ROOT / "data" / "processed"
 
 
+# Headline of the first version of the paper (snapshot 20261214T163430Z), which counted only
+# markets whose cheapest majority was fully visible. Kept so the change is stated in the paper.
+PREVIOUS = {"snapshot_id": "20261214T163430Z", "exceeding": 160, "evaluated": 161, "oi_share": 0.16}
+
+
+def bound_gap(t):
+    """Markets where the upper and lower bounds on the static cap coincide, and the
+    distribution of their ratio where both exist."""
+    g = sorted(r["majority"]["cap"] / r["majority"]["cap_lower_on_range"] for r in t["hyperliquid"]
+               if r.get("ratio_oi_to_cap") is not None and r["majority"].get("cap_lower_on_range"))
+    return {"both": len(g), "coincide": sum(1 for x in g if x < 1 + 1e-9), "within_2": sum(1 for x in g if x <= 2),
+            "median": (g[(len(g) - 1) // 2] + g[len(g) // 2]) / 2, "max": g[-1]}
+
+
 def usd(x, digits=2):
     if x is None:
         return "n/a"
@@ -93,24 +107,92 @@ def jelly_block(j) -> str:
 
 Reading the table:
 
-- **Order of magnitude.** Between the refund price and the approximate peak the formula gives a loss of {usd(lr['model_vault_loss_usd'])} to {usd(lp['model_vault_loss_usd'])}. The reported peak figures are 10M, 12M and 13.5M. The two larger figures fall inside the model's range and correspond to prices of {mid['implied_price']:.4f} and {hi['implied_price']:.4f}, both between the refund price and the reported peak; the rounded 10M figure sits {(1 - i['reported_peak_loss_low'] / lr['model_vault_loss_usd']) * 100:.0f} % below the lower end.
+- **Order of magnitude.** Between the refund price and the approximate peak the formula gives a loss of {usd(lr['model_vault_loss_usd'])} to {usd(lp['model_vault_loss_usd'])}. The reported peak figures are 10M, 12M and 13.5M. The two larger figures fall inside the model's range and correspond to prices of {mid['implied_price']:.4f} and {hi['implied_price']:.4f}, both between the refund price and the reported peak; the rounded 10M figure sits {(1 - i['reported_peak_loss_low'] / lr['model_vault_loss_usd']) * 100:.0f} % below the lower end. The venue's own trade data (below) show a highest trade of 0.051695, at which the formula gives 15.84M, above every reported figure: either the reports were taken before the highest trade, or the mark price used for the vault's account stayed below the last traded price, or both. The range the formula supports is therefore 10.3M (last trade) to 15.8M (highest trade), and the reported peak figures lie inside it.
 - **Sign and size at settlement.** Settling at {i['settlement_price']} gives the vault a gain of {usd(d['model_vault_gain_at_settlement_usd'])}, against the venue's "about 700k" and the tracker's 703k. Conversely, the tracker's 703k implies an entry price of {d['vault_entry_implied_by_reported_gain']:.6f}, within 0.1 % of the {pe} reported separately.
-- **The margin ratio.** The implied $s$ of {d['implied_forfeited_margin_ratio_s']:.3f} lies between the backstop threshold for a 3x market, $b$ = {d['backstop_threshold_b_for_3x']:.3f}, and the initial margin at maximum leverage, {1 / i['max_leverage']:.3f}. It is close to the 20 % margin ratio on transfers that the venue had announced two weeks earlier [S9]. This is consistent with margin having been withdrawn down to that floor before the push, as the press reported, but does not prove it.
+- **The margin ratio.** The implied $s$ of {d['implied_forfeited_margin_ratio_s']:.3f} lies between the backstop threshold for a 3x market, $b$ = {d['backstop_threshold_b_for_3x']:.3f}, and the initial margin at maximum leverage, {1 / i['max_leverage']:.3f}. It is close to the 20 % margin ratio on transfers that the venue had announced two weeks earlier [S9]. This is consistent with margin having been withdrawn down to that floor before the push, as the press reported, but does not prove it. The reading rests on one identification: that the 0.011282 reported as the vault's "entry price" is its break-even price $p_e$ in the sense of Theorem 1, which the 698.5k check at settlement supports. If it were instead the mark price at the moment of transfer, the account would have started with $s$ of about {0.1876 + d['backstop_threshold_b_for_3x'] * 1.1876:.2f}, close to the initial margin at 3x, and no margin would have been withdrawn. The two readings give the same loss figures in the table, which depend only on the 392M tokens and the 0.011282.
 - **What depth would have been needed.** *Estimate, extrapolating a linear book over a move of several hundred percent.* A loss of 12M at $\\delta$ = {be['at_delta']:.2f} exceeds the cost of the push if $D$ < {usd(be['D_break_even'])}, that is if the venues carrying half the oracle weight held less than about {usd(be['D_break_even'] * 0.01)} of asks per 1 % of price. For the inherited position to have been inside the safe cap $4sD$, $D$ would have had to be at least {usd(need['with_s_equal_backstop_threshold'])} with $s=b$, or {usd(need['with_s_equal_implied'])} with the implied $s$: roughly {usd(need['with_s_equal_implied'] * 0.01)} to {usd(need['with_s_equal_backstop_threshold'] * 0.01)} of asks per 1 %.
+"""
+    e = j.get("event")
+    if e:
+        lo_mv, hi_mv = i["token_market_value_low_usd"], i["token_market_value_high_usd"]
+        r_lo, r_hi = e["break_even_reserve_over_market_value"]
+        o_lo, o_hi = e["oi_over_market_value_at_event"]
+        v_lo, v_hi = e["realised_venue_result_usd"]
+        lo, hi = e["winning_legs_low"], e["winning_legs_high"]
+        g_lo, g_hi = e["paper_gain_before_spot_cost_usd"]
+        y_lo, y_hi = e["break_even_quote_reserve_usd"]
+        d_lo, d_hi = e["break_even_linear_depth_usd"]
+        q_lo, q_hi = sorted(e["break_even_cancellation_probability_no_spot_cost"])
+        rows2 = [
+            ("Tokens traded in the busiest minute before the takeover (12:53 UTC); notional at the entry price",
+             "venue candles [S20]", f"{e['opening_tokens'] / 1e6:.1f}M; {usd(e['opening_notional_usd'])}"),
+            ("Tokens traded in the busiest minute of 13:00 to 13:10 UTC (13:03), taken as the takeover",
+             "venue candles [S20]", f"{e['tokens_traded_in_takeover_minute'] / 1e6:.1f}M ({e['takeover_minute_share_of_opening']:.1%} of the row above)"),
+            ("Tokens traded on the perpetual from that minute to the last trade",
+             "venue candles [S20]", f"{e['tokens_traded_after_takeover'] / 1e6:.1f}M ({e['tokens_traded_after_takeover_over_vault_position']:.0%} of the vault's {q / 1e6:.0f}M)"),
+            (f"Highest trade ({e['peak_price']}, $\\delta$ = {e['delta_peak']:.2f}): loss by Theorem 1",
+             f"{q / 1e6:.0f}M x ({e['peak_price']} - {pe})", usd(e["model_vault_loss_at_peak_usd"])),
+            (f"Last trade ({e['last_price']}, $\\delta$ = {e['delta_last']:.2f}): gain of the winning legs",
+             f"{usd(lo['notional_usd'])} to {usd(hi['notional_usd'])} x {e['delta_last']:.3f}",
+             f"{usd(lo['gain_at_last_usd'])} to {usd(hi['gain_at_last_usd'])}"),
+            ("Margin forfeited on the liquidated leg", f"{q / 1e6:.0f}M x ({pe} - {p0})", usd(e["forfeited_margin_usd"])),
+            ("Perpetual fees at today's base rates (open both legs, close the winning legs)",
+             "[S38]", f"{usd(lo['perp_fees_usd'])} to {usd(hi['perp_fees_usd'])}"),
+            ("Funding paid by the winning legs at the 13:00, 14:00 and 15:00 UTC prints",
+             f"hourly rates sum to {e['funding_rate_sum_13_to_15'] * 100:.4f} % [S20]",
+             f"{usd(lo['funding_paid_usd'])} to {usd(hi['funding_paid_usd'])}"),
+            ("Gain on paper at the last trade, before any spot cost", "gain - forfeited margin - fees - funding",
+             f"{usd(g_lo)} to {usd(g_hi)}"),
+            ("Realised result on the venue after the forced settlement",
+             "deposits, withdrawals and balance left [S35, S10]", "about -0.9M to about 0"),
+        ]
+        t2 = ["<!-- cols: 0.46 0.30 0.24 -->", "| Quantity | Source or arithmetic | Value |", "|---|---|---|"]
+        t2 += [f"| {a} | {b} | {c} |" for a, b, c in rows2]
+        txt += f"""
+**The cost and profit side.** The venue's public API still serves the one-minute candles and hourly funding of this market for 26 March 2025 [S20]; `scripts/pull_jelly_history.py` reads them and `data/processed/jelly_event.json` holds the aggregates used here. Trades on the perpetual stop at 15:15 UTC at {e['last_price']}, the price the venue later used for refunds. Candles give traded volume per minute, not positions, so the opening and the takeover are identified by volume and are estimates.
+
+{chr(10).join(t2)}
+
+The size of the winning legs is given as a range because the reports do not reconcile: the press gives longs of {usd(hi['notional_usd'])} [S13]; the vault settled {q / 1e6:.0f}M tokens, {usd(lo['notional_usd'])} at the entry price; the busiest minute before the takeover traded {e['opening_tokens'] / 1e6:.1f}M tokens, and that less the takeover minute is {e['opening_less_takeover_minute_tokens'] / 1e6:.1f}M, above the {q / 1e6:.0f}M settled. The forfeited margin is computed on the {q / 1e6:.0f}M tokens.
+
+What the event data fix, and what they leave open:
+
+- **Timing.** The busiest minute came {e['minutes_opening_to_takeover']} minutes before the minute taken as the takeover, and the highest trade {e['minutes_takeover_to_peak']} minutes after it; the delisting was announced at 15:45 UTC [S7]. The push was held for more than two hours.
+- **Assumption A3 (empty book).** From the takeover to the last trade the whole perpetual market traded {e['tokens_traded_after_takeover_over_vault_position']:.0%} of the vault's position. This is consistent with A3: the vault did not, and on that volume could not, buy its short back on the venue. Traded volume is not resting depth, so this is not a measurement of the book.
+- **Fees and funding (A4).** Fees and the three funding prints while the market traded come to {usd(lo['perp_fees_usd'] + lo['funding_paid_usd'])} to {usd(hi['perp_fees_usd'] + hi['funding_paid_usd'])}, against a gain of {usd(lo['gain_at_last_usd'])} to {usd(hi['gain_at_last_usd'])}. The 16:00 UTC funding print was {e['funding_rate_16'] * 100:.3f} % (longs would receive {usd(-hi['funding_16h_print_usd'])}); it came after the last trade and after the delisting notice, and whether it was applied to these positions is not known, so it is left out. The largest hourly rate that day, in absolute value, was {e['funding_max_abs_hourly_rate'] * 100:.3f} %, against a documented cap of 0.5 % [S39]. The fee rates are today's; those in force in March 2025 were not verified.
+- **The spot side could not be measured.** The token traded mainly in on-chain pools; the composition of the oracle for this market could not be verified (Section 1.2). Minute-level pool history for March 2025 is not served by the free public source tried (the request was refused, HTTP 401), and no order-book history exists for it. What follows is conditional arithmetic, not a measurement. In a constant-product pool with quote-side reserve $y_0$, moving the price by a factor $r$ and marking the tokens bought at the old price costs $y_0(\\sqrt r + 1/\\sqrt r - 2)$ (from the constant-product rule: the reserves go from $(x_0,y_0)$ to $(x_0/\\sqrt r, y_0\\sqrt r)$). This is the mark-to-market cost in the sense of [S31], the $c=\\tfrac12$ convention of Section 5.2, not the round trip. Reading $r$ from the perpetual's trade prices, the factor is {e['amm_cost_factor_last']:.3f} at the last trade and {e['amm_cost_factor_peak']:.3f} at the highest. If the manipulator alone moved such a pool, the cost would exceed the gain on paper when the pools held more than {usd(y_lo)} to {usd(y_hi)} of quote-side reserves, that is {r_lo:.1f} to {r_hi:.1f} times the token's whole market value as reported at the time ({usd(lo_mv, 0)} to {usd(hi_mv, 0)} [S14, S15, S16]). For a linear book the corresponding depth is {usd(d_lo)} to {usd(d_hi)}. Other buyers joined the move and other exchanges listed the token during it (limitation 7), so the manipulator's own cost may have been lower than this arithmetic or negative; none of it can be checked.
+- **Realised outcome.** The forced settlement at the entry price cancelled the gain of the winning legs. The reported cash flows (7.17M in, about 6.26M out, about 0.9M left on the accounts) put the manipulator's result on the venue between about -0.9M and about zero, depending on whether the balance left was recovered [S35, S10]. These figures do not reconcile with the {usd(e['forfeited_margin_usd'])} the vault kept: the reports may not cover all accounts or all flows, and this could not be resolved. The spot-side result is not public. In the terms of Theorem 5, with zero spot cost the expected venue-side gain was zero for a manipulator who put the probability of such a cancellation at {q_lo:.1%} to {q_hi:.1%}.
+- **The cap at the time.** The opening position was {o_lo:.0%} to {o_hi:.0%} of the token's market value as reported in the press at the time (9M in [S15], about 20M in [S14, S16]). The venue said the position "fell within" its cap and that further open interest was then refused [S8]. The cap in force that day is not public, so nothing more can be said about how close the position was to it.
 """
     return txt
 
 
 def market_row(r) -> str:
     m, av = r.get("majority") or {}, r.get("all_venues") or {}
-    flag = "edge" if m.get("minimum_at_edge") else ""
+    flag = " ".join(x for x in ("bound" if m and not (m.get("cap_lower_on_range") and m["cap"] / m["cap_lower_on_range"] < 1 + 1e-9) else "",
+                                "edge" if m.get("minimum_at_edge") else "") if x)
     return (f"| {r['coin']} | {r['max_leverage']:.0f} | {usd(r['oi_usd'])} | {usd(m.get('cap'))} | "
             f"{m.get('delta', 0):.2f} | {m.get('route', '')} | {ratio(r.get('ratio_oi_to_cap'))} | "
             f"{ratio(r.get('ratio_oi_to_cap_all_venues'))} | {len(r['venues_used'])} | {flag} |")
 
 
+def builder_row(r) -> str:
+    return (f"| {r['coin']} | {r['max_leverage']:.0f} | {usd(r['oi_usd'])} | {usd(r['oi_cap_usd'])} | "
+            f"{r['oi_over_cap']:.0%} | {'yes' if r['at_oi_cap'] else 'no'} |")
+
+
+def sweep_cost(r):
+    """Static cost of the push at which the reported minimum lies (cap times gain per unit)."""
+    m = r["majority"]
+    phi = m["delta"] - r["s"] if m["route"] == "exit" else (1 - r["w"]) * m["delta"] - r["w"]
+    return m["cap"] * phi
+
+
 def snapshot_block(t) -> str:
     s, sa, ls = t["summary"], t["summary_all_venues"], t["lighter_summary"]
+    cv, net, tt, vc, bs = t["coverage"], t["net_of_fees"], t["top_tier"], t["venue_caps"], t["builder_summary"]
+    rb, si, tie = cv["robust"], cv["s_initial"], cv["set_at_exactly_half"]
+    fees = net["fees"]
     ev = [r for r in t["hyperliquid"] if r.get("ratio_oi_to_cap") is not None]
     head = ("<!-- cols: 0.11 0.06 0.10 0.10 0.09 0.11 0.12 0.12 0.09 0.08 -->\n"
             "| Market | $L_{\\max}$ | Open interest | $K^*$ | Push at min. | Route | "
@@ -120,27 +202,60 @@ def snapshot_block(t) -> str:
     low = sorted(ev, key=lambda r: r["ratio_oi_to_cap"])[:8]
     edge = sum(1 for r in ev if r["majority"]["minimum_at_edge"])
     status = "\n".join(f"- {k}: {v}" for k, v in sorted(t["status_counts"].items(), key=lambda kv: -kv[1]))
-    lev = [r for r in t["lighter"] if r.get("ratio_oi_to_cap_proxy") is not None]
     cos = sorted(r["closeout_margin"] for r in t["lighter"])
     strategies = sorted({r["strategy_index"] for r in t["lighter"] if r["strategy_index"] is not None})
     complete = "complete" if t["snapshot_complete"] else "INCOMPLETE (some books were not fetched)"
-    not_ev = sorted((r for r in t["hyperliquid"] if r.get("ratio_oi_to_cap") is None), key=lambda r: -r["oi_usd"])
-    oi_all = sum(r["oi_usd"] for r in t["hyperliquid"])
-    oi_ev = sum(r["oi_usd"] for r in ev)
-    below = sum(1 for r in ev if r["ratio_oi_to_cap"] <= 1)
-    big_missing = ", ".join(f"{r['coin']} ({usd(r['oi_usd'])})" for r in not_ev[:6])
+    oi_all = cv["oi_listed_usd"]
+    bg = bound_gap(t)
+    hl_spot = [r for r in ev if r["status"].startswith("upper bound from the aggregated")]
+    not_ev = [r for r in t["hyperliquid"] if r.get("ratio_oi_to_cap") is None]
+    below = [r for r in ev if r.get("classification") == "below_on_range"]
+    undet = [r for r in ev if r.get("classification") == "undetermined"]
+    med = s["median_ratio"]
+    q_need = 1 - med ** -0.5
+    atc = vc["at_cap"]
+    oi_nc = sum(r["oi_usd"] for r in ev if r.get("classification") == "above" and not r.get("at_oi_cap"))
+    at_txt = "; ".join(f"{r['coin']} (open interest {usd(r['oi_usd'])}, "
+                       f"{ratio(r['ratio_oi_to_cap'])} times $K^*$)" for r in atc)
+    bd = [d for d in t["builder_dexes"] if d["markets"]]
+    bd_txt = "; ".join(f"`{d['dex']}`: {d['markets']} market{'s' if d['markets'] != 1 else ''}, open interest {usd(d['oi_usd'])} against an exchange-wide cap of {usd(d['total_oi_cap_usd'])}" for d in sorted(bd, key=lambda d: -d["oi_usd"]))
+    bhead = ("<!-- cols: 0.22 0.12 0.18 0.18 0.16 0.14 -->\n| Market | $L_{\\max}$ | Open interest | Published cap | "
+             "OI / cap | At cap |\n|---|---|---|---|---|---|")
+    old = PREVIOUS
+    sc = sorted(sweep_cost(r) for r in ev)
+    n1k, n10k = sum(1 for x in sc if x < 1e3), sum(1 for x in sc if x < 1e4)
+    no_rb = [r["coin"] for r in ev if not r.get("robust")]
+    rb_low = [r["coin"] for r in ev if r.get("robust") and r["robust"]["ratio_oi_to_cap"] <= 1]
+    si_low = [r["coin"] for r in ev if r.get("s_initial") and r["s_initial"]["ratio_oi_to_cap"] <= 1]
+    no_si = [r["coin"] for r in ev if not r.get("s_initial")]
+    hi_lev = max(r["max_leverage"] for r in ev)
+    sig_hi = (1 / (3 * hi_lev) + fees["perp_taker"] * 2 + fees["perp_maker"] + fees["funding_cap_per_hour"] * fees["hold_hours"]) * 3 * hi_lev
     return f"""
-**Data.** Snapshot `{t['snapshot_id']}` ({complete}). Venue-level data were fetched at {ts(t['venue_level_fetched_at_utc'])}; all order books were fetched between {ts(t['window_start_utc'])} and {ts(t['window_end_utc'])}. The books were therefore not captured at one instant. The raw responses are not redistributed (see `DATA.md`); the snapshot is identified by the file list and SHA-256 hashes in `data/manifests/{t['snapshot_id']}.sha256.csv`, and the table was produced from it by `scripts/compute_table.py`.
+**Data.** Snapshot `{t['snapshot_id']}` ({complete}). Venue-level data were fetched at {ts(t['venue_level_fetched_at_utc'])}; all order books were fetched between {ts(t['window_start_utc'])} and {ts(t['window_end_utc'])}. The books were therefore not captured at one instant. The raw responses are not redistributed (see `DATA.md`); the snapshot is identified by the file list and SHA-256 hashes in `data/manifests/{t['snapshot_id']}.sha256.csv`, and the tables were produced from it by `scripts/compute_table.py`.
 
-**Method.** For each of the {s['markets']} listed Hyperliquid perpetual markets: $s = 1/(3L_{{\\max}})$ and $w=\\max(1/L_{{\\max}},0.1)$ from the `meta` endpoint; open interest (one side, at mark) from `metaAndAssetCtxs`; $C(\\delta)$ from the stored spot books of the eight external venues named in the oracle documentation [S4], with the documented weights, using the cheapest set of venues holding at least half the weight; $K^*$ by the numerical procedure of Section 5.3 on a grid of {t['assumptions']['delta_grid']}, using only pushes whose cost the visible books determine exactly. A second figure requires *all* venues to be moved. A venue is dropped for a market if its mid price differs from the Hyperliquid oracle by more than 5 %.
+**Method.** For each of the {s['markets']} listed validator-operated Hyperliquid perpetual markets: $s = 1/(3L_{{\\max}})$ and $w=\\max(1/L_{{\\max}},0.1)$ from the `meta` endpoint; open interest from `metaAndAssetCtxs`, taken as one-sided and valued at the mark price (the documentation read here does not say whether the figure counts one side or both; one side is the reading under which the published caps of builder-deployed exchanges are consistent, Section 8.3); $C(\\delta)$ from the stored spot books of the eight external venues named in the oracle documentation [S4], with the documented weights. Every venue is pushed to the same target, the Hyperliquid oracle price times $1+\\delta$. A venue is dropped for a market if its mid price differs from the oracle by more than 5 %. One venue's endpoint (Bitfinex) returns prices aggregated to three significant figures; its cost is bracketed by treating each level as a bucket of that width.
 
-**Headline.** At the snapshot, open interest exceeded the static safe cap $K^*$ in **{s['exceeding']} of the {s['evaluated']} markets that could be evaluated** ({s['not_evaluated']} of {s['markets']} could not). The median ratio of open interest to $K^*$ was {ratio(s['median_ratio'])} (smallest {ratio(s['min_ratio'])}, largest {ratio(s['max_ratio'])}). Requiring every venue to be moved, {sa['exceeding']} of {sa['evaluated']} evaluable markets still exceeded the cap (median ratio {ratio(sa['median_ratio'])}). In {edge} of the {s['evaluated']} evaluated markets the minimum lies at the edge of the visible book range, so the true static cap may be lower still.
+Public endpoints return a limited number of price levels, so at a given push a venue's cost is known only if its asks are visible up to the target and its bids absorb the inventory; otherwise only a lower bound is known. For each push on a grid of {t['assumptions']['delta_grid']} the calculation takes the cheapest set of venues holding at least half the observed oracle weight, *among the venues whose cost is known*. That is the cost of a strategy the visible books allow, so the reported $K^*$, the minimum over the grid of that cost divided by $\\varphi$, is an **upper bound on the static cap, given the oracle composition assumed**: open interest above it is above the static cap. Three things about the composition are not known, and each is handled by a second, deliberately unfavourable calculation ("strict" below):
 
-**Coverage.** The evaluated markets hold {usd(oi_ev)} of the {usd(oi_all)} of open interest listed ({oi_ev / oi_all:.0%}). Most of the markets that could not be evaluated are the deepest ones, for which public endpoints return too few price levels to cover a push as large as the backstop threshold; two (HYPE and PURR) are set aside because their oracle is documented as based on Hyperliquid's own spot market [S4, S21]. The largest markets not evaluated are {big_missing}. Nothing is claimed about them.
+- *The tie rule.* With the documented weights a set of venues can hold exactly half the weight, and whether that moves the median is not documented. In {tie['markets']} of the {s['evaluated']} markets ({tie['oi_usd'] / oi_all:.0%} of open interest) the cheapest set holds exactly half. The strict calculation requires more than half.
+- *Unobserved components.* The documentation also lists Hyperliquid's own spot market (weight 1) and, where there are few spot sources, an external perpetual price. Neither is in the data, and venues dropped by the 5 % check may still be in the oracle. The strict calculation adds one unit of weight for the first two, plus the weight of every dropped venue, as weight that cannot be moved.
+- *Unlisted or refused.* A venue that returned no book is treated as not listing the asset. The stored responses do not distinguish that from a refused request or from a ticker the venue writes differently; if such a venue is in the oracle, both calculations understate the weight to be moved.
 
-**How to read this.** It does *not* say that these markets can be profitably manipulated. It says that the resting depth of the oracle venues, taken alone and with no credit for replenishment, arbitrage, the median construction of the mark price or the venue's own controls, is too small to make current open interest safe by Theorem 3 in all but {below} of the evaluated markets, by a factor of {ratio(s['median_ratio'])} at the median. In other words the static order book is not what protects these markets. The ratio is best read as a *required resilience multiple*: the factor by which the real cost of holding the oracle away from fair value must exceed the static sweep cost for an actor controlling a leg as large as the whole open interest to have no profitable push; by Corollary 4 it is also the largest damage per dollar of static cost. It is useful for ranking markets and for sizing isolation buckets, not as an estimate of exploitability. Section 11 lists the reasons the static cost is a severe underestimate for actively arbitraged assets.
+Next to the upper bound the table carries a lower bound, the cheapest majority with every venue at its lower bound and the unobserved weight moving for free, minimised over the same grid points (not over every push: the cost is a step function, so the infimum between grid points can be slightly lower). The lower bound exists for {bg['both']} markets; the two bounds coincide in {bg['coincide']}, are within a factor of two in {bg['within_2']}, and their median ratio is {bg['median']:.2f} (largest {bg['max']:.1f}). A further figure requires *all* observed venues to be moved and is reported only where every venue's cost is known.
 
-Ten largest evaluated markets by open interest (USD; "Push at min." is the $\\delta$ at which $C/\\varphi$ is smallest):
+The two markets whose oracle is documented as Hyperliquid's own spot market ({', '.join(r['coin'] for r in hl_spot) or 'none evaluated'}) [S4, S21] are evaluated from the Hyperliquid spot book, read at five aggregation levels to cover the range and bracketed in the same bucket-wise way, which gives an upper bound. The documentation adds an external perpetual price as a second input of equal weight for such oracles; under the at-least-half convention moving the spot market alone moves the median, under the strict convention it does not, and so these two markets have no strict figure.
+
+**Headline.** At the snapshot, open interest exceeded the static safe cap in **{cv['above']['markets']} of the {s['evaluated']} markets evaluated**, which hold {cv['above']['oi_usd'] / 1e6:,.1f}M of the {oi_all / 1e6:,.1f}M of open interest listed ({cv['above']['oi_usd'] / oi_all:.2%}). The median ratio of open interest to $K^*$ was {ratio(med)} (smallest {ratio(s['min_ratio'])}, largest {ratio(s['max_ratio'])}). Under the strict calculation the count is **{rb['above']} of {rb['evaluated']}**, holding {rb['oi_above_usd'] / oi_all:.1%} of listed open interest, with a median ratio of {ratio(rb['median_ratio'])} (largest {ratio(rb['max_ratio'])}); {len(no_rb)} markets ({', '.join(no_rb)}) have no strict figure, and the first of the Hyperliquid-spot markets among them, HYPE, holds most of the open interest that the strict count does not cover. The count is stable across the two calculations; the magnitudes are not, and the ratios should be read with that in mind.
+
+In {len(below)} market{'s' if len(below) != 1 else ''} ({', '.join(r['coin'] for r in below) or 'none'}) open interest was at or below the lower bound at every grid point; in {len(undet)} ({', '.join(r['coin'] for r in undet) or 'none'}) it lay between the bounds; {len(not_ev)} ({', '.join(r['coin'] for r in not_ev) or 'none'}) could not be evaluated because no half of the oracle weight was visible beyond the backstop threshold. Requiring every observed venue to be moved, {sa['exceeding']} of the {sa['evaluated']} markets where that could be computed still exceeded the cap (median ratio {ratio(sa['median_ratio'])}). In {edge} markets the minimum lies at the edge of the visible range. The first version of this paper, on snapshot `{old['snapshot_id']}` and counting only markets whose cheapest majority was fully visible, reported {old['exceeding']} of {old['evaluated']} markets holding {old['oi_share']:.0%} of open interest.
+
+All of these figures apply Theorem 3, that is an uncapped backstop ($V=\\infty$). The venue has since March 2025 capped its liquidator and added ADL beyond the cap (Section 1.3); under Theorem 4 the loss is then at most $V$ and the profit at most $(V-s^2D)^+$, but $V$ is not published (Section 8.4).
+
+**How to read this.** It does *not* say that these markets can be profitably manipulated. It says that the resting depth of the oracle venues, taken alone and with no credit for replenishment, arbitrage, the median construction of the mark price or the venue's own controls, is too small to make current open interest safe by Theorem 3, by a factor of {ratio(rb['median_ratio'])} to {ratio(med)} at the median. In other words the static order book is not what protects these markets. For the largest assets the static figure is far from reality: it prices a push of a few percent on the most actively arbitraged markets in existence as if nobody responded. The ratio is best read as a *required resilience multiple*: the factor by which the real cost of holding the oracle away from fair value must exceed the static sweep cost for an actor controlling a leg as large as the whole open interest to have no profitable push; by Corollary 4 it is also the largest loss per dollar of static spot cost. It is useful for ranking markets and for sizing isolation buckets, not as an estimate of exploitability. Section 11 lists the reasons the static cost is a severe underestimate for actively arbitraged assets.
+
+The largest ratios say the least. They come from markets where the spot pairs given oracle weight here are nearly empty: the static cost of the push at the minimum is below 1,000 dollars in {n1k} markets and below 10,000 in {n10k} (median {usd(sc[len(sc) // 2])}). Whether pairs that thin really carry the documented weight in the venue's oracle is exactly what limitation 5 says is not known; under the strict calculation the largest ratio falls from {ratio(s['max_ratio'])} to {ratio(rb['max_ratio'])}.
+
+Ten largest markets by open interest (USD; "Push at min." is the $\\delta$ at which $C/\\varphi$ is smallest; "bound" marks a market where upper and lower bounds differ, "edge" a minimum at the edge of the visible range):
 
 {head}
 {chr(10).join(market_row(r) for r in by_oi)}
@@ -159,9 +274,49 @@ Status of all {s['markets']} markets:
 
 {status}
 
-The full table, including the per-route caps, the closed-form value $4s\\hat D$ with $\\hat D$ read at $\\delta=2s$, the venues used and excluded, and the depth of the perpetual's own book within $s$ of the mid, is in `data/processed/{t['snapshot_id']}/hyperliquid_markets.csv` and on the web page.
+Here "evaluated" means that, at the push where the reported minimum lies, the cheapest majority of the observed venues was fully visible and none of its books was price-aggregated.
 
-**Lighter.** The public market-details endpoint [S28], fetched at {ts(t['lighter_fetched_at_utc']) if t['lighter_fetched_at_utc'] else 'n/a'}, listed {ls['markets']} active perpetual markets assigned to {len(strategies)} distinct strategy indices, with close-out margin fractions between {cos[0]:.3f} and {cos[-1]:.3f} (median {cos[len(cos) // 2]:.3f}). With $s$ equal to the close-out fraction the linear cap is $4sD$, so $K^*/D$ ranges from {4 * cos[0]:.3f} to {4 * cos[-1]:.2f}. The collateral allocated to each strategy is not published in the sources found, so Theorem 4 could not be evaluated numerically. As a proxy only, applying the same spot books to the {ls['evaluated']} Lighter markets whose ticker matches an evaluated Hyperliquid market (which assumes, without verification, that Lighter's index providers draw on the same venues), reported open interest exceeded the proxy cap in {ls['exceeding']} of {ls['evaluated']} (median ratio {ratio(ls['median_ratio'])}). Lighter's per-order book endpoint was deliberately not used because its responses contain account identifiers.
+The full table, including the per-route caps, the lower bound, the strict figure, the figures net of fees, at the highest margin tier and at initial margin, the closed-form value $4s\\hat D$ with $\\hat D$ read at $\\delta=2s$, the venues used and excluded, and the depth of the perpetual's own book within $s$ of the mid, is in `data/processed/{t['snapshot_id']}/hyperliquid_markets.csv` and on the web page.
+
+### 8.1 After fees and funding
+
+Theorem 5 with the venue's base perpetual fees ({fees['perp_taker'] * 100:.3f} % taker, {fees['perp_maker'] * 100:.3f} % maker [S38]), an assumed spot fee of {fees['spot'] * 100:.2f} % per side, and funding paid by the winning leg at the documented cap of {fees['funding_cap_per_hour'] * 100:.1f} % per hour [S39] for {fees['hold_hours']:.0f} hour at the pushed price. One hour at the cap is a round figure, not a worst case: the March 2025 push was held for more than two hours, at funding rates a tenth of the cap or less. With these costs taken off, open interest still exceeds the fee-adjusted static cap in **{net['exceeding']} of {net['evaluated']} markets** (median ratio {ratio(net['median_ratio'])}). The adjustment is small for low-leverage markets, where the forfeited margin dominates, and not small for the highest-leverage ones: at {hi_lev:.0f}x, $\\sigma$ is {sig_hi:.1f} times $s$. It does not change the count. This is Theorem 5 with $q=0$, a statement about static books with the gain paid out; it is not a forecast.
+
+Between that count and a manipulation that pays in practice stand everything the static model leaves out (Section 11) and, among the venue's own controls, two that the model can at least name. First, the position has to be admitted. A new leg adds to open interest, so what matters is the headroom between current open interest and the venue's cap, which is not public; a market at its cap admits nothing. Section 8.3 compares levels (is the venue's cap above or below $K^*$), not headroom. Second, the gain must survive the venue's response. For a linear book Theorem 5 gives the cap $4sD/(1-q)^2$ when the gain is cancelled with probability $q$: the median market is inside that cap only if $q \\ge$ {q_need:.0%} ({1 - rb['median_ratio'] ** -0.5:.0%} on the strict figure). The venue settled one manipulated market at the entry price in March 2025 (Section 1.2). No source read here says that this is now a rule, or that the on-chain delisting vote [S40] can set the settlement price; the documented settlement on delisting is the one-hour average of the oracle [S22], which would pay a push that is held for the hour. What $q$ a manipulator should assume cannot be measured.
+
+### 8.2 Margin tiers and the starting margin
+
+{tt['markets_with_tiers']} markets, holding {usd(tt['oi_usd'])} of open interest, have more than one margin tier. By Proposition 1 tiers do not change the cap when the leg can be split across accounts. For a single account holding the whole leg, the most favourable case for the venue is the margin of the highest tier; evaluated with that margin, open interest still exceeds the bound in {tt['exceeding_at_top_tier']} of the {tt['markets_with_tiers']}.
+
+The tables take $s=b$, the lowest margin ratio an open account can have. Section 2 explains why an account cannot simply withdraw down to that level and how it can get there otherwise. With $s=1/L_{{\\max}}$ instead, the initial margin at maximum leverage and the level the documented withdrawal rule enforces, open interest exceeds the bound in **{si['above']} of the {si['evaluated']}** markets where the visible books reach far enough to evaluate it (median ratio {ratio(si['median_ratio'])}); the exception{'s are' if len(si_low) != 1 else ' is'} {', '.join(si_low) or 'none'}, and {', '.join(no_si) or 'none'} could not be evaluated at that margin.
+
+### 8.3 The venue's own open-interest caps
+
+*Validator-operated markets.* The API does not return these caps (Section 1.1). Two things can still be said. Both compare the *level* of the cap with $K^*$; none says how much new open interest a market would admit.
+
+- **Markets not at their cap.** By Proposition 2, on the natural reading of the endpoint, their cap is above current open interest. In {vc['not_at_cap_above_K_star']} of them open interest is itself above $K^*$ ({rb['above_not_at_cap']} on the strict figure), so the venue's cap is above $K^*$ whatever its value. In at least {vc['not_at_cap_above_K_star']} of {s['evaluated']} evaluated markets, holding {oi_nc / oi_all:.2%} of listed open interest, **the venue's own cap does not keep open interest inside the static safe cap** ({rb['above_not_at_cap']} of {rb['evaluated']} and {rb['oi_above_not_at_cap_usd'] / oi_all:.1%} on the strict figure).
+- **Markets at their cap.** `perpsAtOpenInterestCap` named {len(atc)} listed markets at the snapshot: {at_txt}. For these Proposition 2 gives only that the cap is at most current open interest. The contracts now open were admitted under the cap at some earlier time, and their value today is {' and '.join(ratio(r['ratio_oi_to_cap']) for r in atc)} times today's $K^*$; the cap is below $K^*$ today only if the cap, the price or the books have moved by that factor since. (The endpoint also names delisted markets, among them JELLY, with zero open interest.)
+The venue has said caps would be "dynamic relative to market cap" [S8]. The rule and its level are not published and are not estimated here.
+
+In summary, the venue's cap can be below $K^*$ (the market protected by it, in the model's terms) in at most {s['evaluated'] - vc['not_at_cap_above_K_star']} of {s['evaluated']} markets, holding {1 - oi_nc / oi_all:.2%} of open interest; the venue allows open interest above $K^*$ in at least {vc['not_at_cap_above_K_star']} ({oi_nc / oi_all:.2%} of open interest); and current open interest is already above $K^*$ in {cv['above']['markets']} ({cv['above']['oi_usd'] / oi_all:.2%}). On the strict figure the last two counts are {rb['above_not_at_cap']} and {rb['above']} of {rb['evaluated']}.
+
+*Builder-deployed exchanges.* Here the caps are published [S41, S42]. At the snapshot {bs['markets']} builder-deployed markets were listed with {usd(bs['oi_usd'])} of open interest against per-market caps summing to {usd(bs['caps_sum_usd'])}: {bd_txt}. {'None was' if bs['at_cap'] == 0 else str(bs['at_cap']) + ' were'} reported at its cap; the median market used {bs['utilisation_median']:.0%} of its cap and the fullest {bs['utilisation_max']:.0%}, taking open interest on one side as the venue reports it. (The documentation defines the capped quantity as the 'sum of absolute position size times mark price' [S42]; if that counts both sides these fractions double, and the fullest market would then be above its cap without being reported at it, so the one-sided reading is the one consistent with the data.) These markets are mostly equities, indices, commodities and rates whose oracle is set by the deployer, not a weighted median of the eight spot venues, and each exchange has its own backstop with a fall-back to ADL [S23]. $K^*$ cannot be computed for them from the data collected here: the cost of moving a deployer's price feed for a listed equity is not a spot order-book sweep. The comparison of cap with $K^*$ therefore cannot be made where the caps are public, and the caps are not public where $K^*$ can be computed. The six largest by open interest:
+
+{bhead}
+{chr(10).join(builder_row(r) for r in t['builder'][:6])}
+
+The full list is in `data/processed/{t['snapshot_id']}/builder_markets.csv`.
+
+### 8.4 The venue's changes since March 2025, in the model's terms
+
+- **A capped liquidator with ADL beyond it** [S8, S40]. This is the bucket of Theorem 4: the vault's loss is limited to some $V$ and, on the exit route, the manipulator's profit to $(V - s^2D)^+$. The announced cap is on the liquidator vault, which serves a group of markets, not on one market; neither the cap nor the ADL threshold is published, so $V$ is unknown and Theorem 4 cannot be evaluated. For scale: a bucket removes the profit motive on the exit route at any size only if $V \\le s^2 D$, and $s^2D=sK^*/4$ for a linear book, a small fraction of $K^*$. The ranking of ADL by profit and leverage [S6] supports the theorem's assumption that the manipulator's own winning leg is the one deleveraged.
+- **Caps "dynamic relative to market cap"** [S8]. This lowers $K$. Section 8.3 could bound the caps only from below.
+- **Delisting by on-chain validator vote** [S40]. The documented consequence of delisting is settlement at the one-hour average of the oracle [S22]. In the model that is a requirement to hold the push for an hour, which raises the real cost of the push and is outside the static $C$. Settlement at the entry price, as in March 2025, is the event of probability $q$ in Theorem 5; it was a discretionary act, and no source read here makes it a rule.
+- **Margin tiers** [S3]. Proposition 1: no effect on a leg split across accounts; a larger $s$ for a single account, hence, for a linear book, a proportionally larger cap.
+- **A higher margin requirement on withdrawals** [S9]. This acts on both $w$ and $s$: it closes the withdraw route further (with the documented $w=\\max(1/L,0.1)$ that route does not bind, Corollary 1), and it prevents an account from withdrawing its margin down towards $b$, which is the reason Section 8.2 also reports $s=1/L_{{\\max}}$.
+- **Not in the model at all:** the rejection of orders that "would increase open interest too quickly" [S41] and the limits on market-order size [S21], both of which slow the building of a position.
+
+**Lighter.** The public market-details endpoint [S28], fetched at {ts(t['lighter_fetched_at_utc']) if t['lighter_fetched_at_utc'] else 'n/a'}, listed {ls['markets']} active perpetual markets assigned to {len(strategies)} distinct strategy indices, with close-out margin fractions between {cos[0]:.3f} and {cos[-1]:.3f} (median {cos[len(cos) // 2]:.3f}). With $s$ equal to the close-out fraction the linear cap is $4sD$, so $K^*/D$ ranges from {4 * cos[0]:.3f} to {4 * cos[-1]:.2f}. The collateral allocated to each strategy is not published in the sources found, so Theorem 4 could not be evaluated numerically. As a proxy only, applying the same spot books to the {ls['evaluated']} Lighter markets whose ticker matches an evaluated Hyperliquid market (which assumes, without verification, that Lighter's index providers draw on the same venues, and that its reported open interest is one-sided), reported open interest exceeded the proxy bound in {ls['exceeding']} of {ls['evaluated']} (median ratio {ratio(ls['median_ratio'])}). Lighter's per-order book endpoint was deliberately not used because its responses contain account identifiers.
 """
 
 
@@ -176,12 +331,16 @@ def tests_block() -> str:
 
 def readme_block(t, j) -> str:
     s, sa = t["summary"], t["summary_all_venues"]
-    d = j["derived"]
-    oi_all = sum(r["oi_usd"] for r in t["hyperliquid"])
-    oi_ev = sum(r["oi_usd"] for r in t["hyperliquid"] if r.get("ratio_oi_to_cap") is not None)
+    cv, net, tt, vc, bs = t["coverage"], t["net_of_fees"], t["top_tier"], t["venue_caps"], t["builder_summary"]
+    d, e = j["derived"], j["event"]
+    oi_all = cv["oi_listed_usd"]
+    n_above_cap = vc["not_at_cap_above_K_star"] + vc["at_cap_above_K_star"]
     return f"""
-- **Calibration (March 2025 incident).** Inherited position {j['inputs']['vault_tokens']['value'] / 1e6:.0f}M tokens, break-even {j['inputs']['vault_entry_price']['value']}: the loss formula gives {usd(d['loss_at_refund_price']['model_vault_loss_usd'])} at the refund price and {usd(d['loss_at_peak_price_approx']['model_vault_loss_usd'])} at the approximate peak, against reported peak losses of 10M to 13.5M; at the settlement price it gives +{usd(d['model_vault_gain_at_settlement_usd'])} against a reported +700k.
-- **Snapshot `{t['snapshot_id']}`** (books fetched {ts(t['window_start_utc'])} to {ts(t['window_end_utc'])}). Open interest exceeded the static safe cap in {s['exceeding']} of {s['evaluated']} evaluable Hyperliquid markets ({s['not_evaluated']} of {s['markets']} not evaluable); median ratio {ratio(s['median_ratio'])}. Requiring all oracle venues to be moved: {sa['exceeding']} of {sa['evaluated']}, median ratio {ratio(sa['median_ratio'])}. The evaluable markets hold {oi_ev / oi_all:.0%} of listed open interest ({usd(oi_ev)} of {usd(oi_all)}); the deepest markets, including BTC and ETH, could not be evaluated from public book snapshots. This measures how little the *static* order book protects; it is not an estimate of exploitability (see Limitations).
+- **Calibration (March 2025 incident).** Inherited position {j['inputs']['vault_tokens']['value'] / 1e6:.0f}M tokens, break-even {j['inputs']['vault_entry_price']['value']}: the loss formula gives {usd(d['loss_at_refund_price']['model_vault_loss_usd'])} at the refund price and {usd(d['loss_at_peak_price_approx']['model_vault_loss_usd'])} at the approximate peak, against reported peak losses of 10M to 13.5M; at the settlement price it gives +{usd(d['model_vault_gain_at_settlement_usd'])} against a reported +700k. On the profit side, the venue's minute data and the reported position sizes put the longs' paper gain at the last traded price at {usd(e['paper_gain_before_spot_cost_usd'][0])} to {usd(e['paper_gain_before_spot_cost_usd'][1])} after forfeited margin, fees and funding; the spot-side cost is not measurable from public data, and the settlement at the entry price removed the gain.
+- **Snapshot `{t['snapshot_id']}`** (books fetched {ts(t['window_start_utc'])} to {ts(t['window_end_utc'])}). Open interest exceeded the static safe cap in **{cv['above']['markets']} of {s['evaluated']}** evaluated Hyperliquid markets ({s['markets'] - s['evaluated']} of {s['markets']} not evaluated), holding {cv['above']['oi_usd'] / oi_all:.2%} of listed open interest ({cv['above']['oi_usd'] / 1e6:,.1f}M of {oi_all / 1e6:,.1f}M); median ratio {ratio(s['median_ratio'])}. The cap reported is an upper bound on the static cap where public books are truncated (upper and lower bounds coincide in {bound_gap(t)['coincide']} markets). Requiring all oracle venues to be moved: {sa['exceeding']} of {sa['evaluated']}, median ratio {ratio(sa['median_ratio'])}. Requiring a strict majority and treating unobserved oracle weight as unmovable: {cv['robust']['above']} of {cv['robust']['evaluated']}, median ratio {ratio(cv['robust']['median_ratio'])}. With the starting margin at initial margin instead of the backstop threshold: {cv['s_initial']['above']} of {cv['s_initial']['evaluated']}.
+- **After fees and one hour of funding at the venue's cap** (Theorem 5): {net['exceeding']} of {net['evaluated']}, median ratio {ratio(net['median_ratio'])}. **At the highest margin tier**: {tt['exceeding_at_top_tier']} of {tt['markets_with_tiers']} tiered markets.
+- **The venue's own open-interest caps.** Not published for validator-operated markets. Because a market not reported at its cap has a cap above its open interest, the venue's cap is above the static safe cap in at least {vc['not_at_cap_above_K_star']} of {s['evaluated']} markets. Only two listed markets were reported at their cap. Builder-deployed exchanges publish their caps ({bs['markets']} markets, {usd(bs['oi_usd'])} open against {usd(bs['caps_sum_usd'])} of caps, none at cap), but the static cap cannot be computed for them.
+- This measures how little the *static* order book protects; it is not an estimate of exploitability (see Limitations). The previous version reported {PREVIOUS['exceeding']} of {PREVIOUS['evaluated']} markets covering {PREVIOUS['oi_share']:.0%} of open interest; the count now covers almost all of it.
 """
 
 
@@ -213,16 +372,25 @@ def main() -> int:
                          "rt": m.get("route"), "edge": m.get("minimum_at_edge", False),
                          "r": r.get("ratio_oi_to_cap"), "ka": av.get("cap"),
                          "ra": r.get("ratio_oi_to_cap_all_venues"), "kl": ln.get("cap"),
-                         "v": len(r["venues_used"]), "st": r["status"]})
+                         "v": len(r["venues_used"]), "st": r["status"],
+                         "x": bool(m.get("cap_lower_on_range") and m["cap"] / m["cap_lower_on_range"] < 1 + 1e-9),
+                         "rr": (r.get("robust") or {}).get("ratio_oi_to_cap"),
+                         "rs": (r.get("s_initial") or {}).get("ratio_oi_to_cap"), "kn": (r.get("net") or {}).get("cap"),
+                         "rn": r.get("net_ratio"), "cl": r.get("classification"),
+                         "klo": m.get("cap_lower_on_range")})
         payload = {"snapshot_id": t["snapshot_id"], "complete": t["snapshot_complete"],
                    "venue_time": ts(t["venue_level_fetched_at_utc"]),
                    "window": [ts(t["window_start_utc"]), ts(t["window_end_utc"])],
                    "summary": t["summary"], "summary_all": t["summary_all_venues"],
                    "status_counts": t["status_counts"], "markets": slim,
-                   "oi_all": sum(r["oi_usd"] for r in t["hyperliquid"]),
-                   "oi_evaluated": sum(r["oi_usd"] for r in t["hyperliquid"]
-                                       if r.get("ratio_oi_to_cap") is not None),
-                   "jelly": {"inputs": {k: v["value"] for k, v in j["inputs"].items()}, "derived": j["derived"]}}
+                   "coverage": t["coverage"], "bound_gap": bound_gap(t), "net": t["net_of_fees"], "top_tier": t["top_tier"],
+                   "venue_caps": {k: v for k, v in t["venue_caps"].items() if k not in ("largest_ratios",)},
+                   "builder_summary": t["builder_summary"],
+                   "builder": [{"c": b["coin"], "L": b["max_leverage"], "oi": b["oi_usd"],
+                                "cap": b["oi_cap_usd"], "u": b["oi_over_cap"]} for b in t["builder"]],
+                   "previous": PREVIOUS,
+                   "jelly": {"inputs": {k: v["value"] for k, v in j["inputs"].items()}, "derived": j["derived"],
+                             "event": j["event"]}}
         html = tpl.read_text(encoding="utf-8").replace(
             "/*__DATA__*/null", json.dumps(payload, separators=(",", ":")).replace("</", "<\\/"))
         (ROOT / "site" / "index.html").write_text(html, encoding="utf-8", newline="\n")

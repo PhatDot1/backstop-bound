@@ -114,3 +114,15 @@ def test_cost_curve_equals_direct_walk(a, b, d):
     assert fast.cost == pytest.approx(slow.cost, rel=1e-9, abs=1e-7)
     assert fast.asks_covered == slow.asks_covered
     assert fast.bids_exhausted == slow.bids_exhausted
+
+
+def test_cheapest_majority_on_a_subset_keeps_the_full_threshold():
+    """Searching only venues with known cost, against the whole oracle's
+    weight, gives an upper bound on the true cheapest majority."""
+    w = {"a": 3.0, "b": 2.0, "c": 2.0, "d": 1.0}
+    costs = {"a": 9.0, "b": 1.0, "c": 5.0, "d": 0.5}
+    full, _ = cheapest_majority(costs, w)
+    sub = {k: costs[k] for k in ("a", "c", "d")}             # "b" unknown
+    ub, chosen = cheapest_majority(sub, w, total=8.0)
+    assert sum(w[v] for v in chosen) >= 4.0 and ub >= full
+    assert cheapest_majority({"d": 0.5}, w, total=8.0) == (float("inf"), ())

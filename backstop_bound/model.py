@@ -108,6 +108,12 @@ def attacker_profit_withdraw(N: float, delta: float, cost: float, w: float,
     attacker's own fully margined account).
 
     profit = min( N ((1 - w) delta - w)^+ , V ) - cost.
+
+    A finite bucket ``V`` caps this route only when the other side is the
+    attacker's own account, which is then auto-deleveraged on the reversion.
+    Against third parties the money has left before the loss appears and the
+    bucket does not cap the profit (Remark 3 of the paper): leave ``V`` at its
+    default in that case.
     """
     return min(N * max((1.0 - w) * delta - w, 0.0), V) - cost
 
@@ -216,6 +222,94 @@ def max_profit_bucket(D: float, s: float, V: float, c: float = 1.0) -> float:
     """Supremum over all notionals and pushes of the attacker's profit when the
     vault's loss is capped at V: (V - c D s^2)^+ ."""
     return max(V - c * D * s * s, 0.0)
+
+
+# --------------------------------------------------------------------------
+# Theorem 5: fees, funding and discretionary settlement
+# --------------------------------------------------------------------------
+
+def gain_coefficients(s: float, q: float = 0.0, fee_open: float = 0.0, fee_close: float = 0.0,
+                      funding: float = 0.0) -> Tuple[float, float]:
+    """(alpha, sigma) such that the manipulator's expected venue-side gain per
+    unit of notional on the exit route is ``alpha * delta - sigma``:
+
+        (1 - q) * (delta - fee_close * (1 + delta)) - funding * (1 + delta) - s - fee_open.
+
+    ``q`` is the probability that the venue cancels the winning leg's gain by
+    settling at the entry price; ``fee_open`` the fees on opening both legs;
+    ``fee_close`` the fee rate on closing the winning leg; ``funding`` the net
+    funding paid by the winning leg per unit of its notional at the pushed
+    price (negative if received), paid whether or not the gain is cancelled.
+    """
+    _check_nonneg(s=s, fee_open=fee_open, fee_close=fee_close)
+    if not 0.0 <= q < 1.0:
+        raise ValueError("q must be in [0, 1)")
+    alpha = (1.0 - q) * (1.0 - fee_close) - funding
+    if not alpha > 0.0:
+        raise ValueError("fees and funding leave no gain at any push")
+    return alpha, s + fee_open + (1.0 - q) * fee_close + funding
+
+
+def safe_cap_affine(E: float, kappa: float, alpha: float, sigma: float) -> float:
+    """inf over delta of (E delta^2 + kappa delta) / (alpha delta - sigma):
+    the safe cap for a linear book with a proportional spot fee (cost
+    ``E delta^2 + kappa delta``) and gain ``alpha delta - sigma`` per unit of
+    notional. Equals ``4 E sigma / alpha^2`` when ``kappa = 0``.
+    """
+    _check_pos(E=E, alpha=alpha)
+    _check_nonneg(kappa=kappa, sigma=sigma)
+    d = (sigma + math.sqrt(sigma * sigma + alpha * kappa * sigma / E)) / alpha
+    return (2.0 * E * d + kappa) / alpha
+
+
+def safe_cap_intervention(D: float, s: float, q: float, c: float = 1.0) -> float:
+    """Linear book, exit route, gain cancelled with probability q:
+    K*(q) = 4 c s D / (1 - q)^2."""
+    alpha, sigma = gain_coefficients(s, q)
+    return safe_cap_affine(c * D, 0.0, alpha, sigma)
+
+
+def intervention_probability_needed(ratio: float) -> float:
+    """Smallest q for which a notional ``ratio`` times the static linear cap
+    is inside K*(q): q = 1 - ratio^(-1/2) (0 if the ratio is at most 1)."""
+    _check_nonneg(ratio=ratio)
+    return 0.0 if ratio <= 1.0 else 1.0 - ratio ** -0.5
+
+
+# --------------------------------------------------------------------------
+# Proposition 1: tiered margin
+# --------------------------------------------------------------------------
+
+def maintenance_margin_tiered(notional: float, tiers: Iterable[Tuple[float, float]]) -> float:
+    """Maintenance margin of one position under a tier schedule.
+
+    ``tiers`` is a list of (lower bound of notional, maximum leverage), the
+    first with lower bound 0. Rate of tier n is 1 / (2 * leverage_n); the
+    deduction makes the margin continuous in the notional (the documented
+    Hyperliquid rule).
+    """
+    _check_nonneg(notional=notional)
+    ts = sorted((float(lo), float(lev)) for lo, lev in tiers)
+    if not ts or ts[0][0] != 0.0:
+        raise ValueError("the first tier must start at 0")
+    rate_prev, ded, out = None, 0.0, 0.0
+    for lo, lev in ts:
+        rate = 1.0 / (2.0 * lev)
+        if rate_prev is not None:
+            ded += lo * (rate - rate_prev)
+        if notional >= lo:
+            out = notional * rate - ded
+        rate_prev = rate
+    return out
+
+
+def backstop_fraction_tiered(notional: float, tiers: Iterable[Tuple[float, float]],
+                             ratio: float = 2.0 / 3.0) -> float:
+    """b(N): the backstop threshold of one account holding notional N, as a
+    fraction of N. Non-decreasing in N, between the first and last tiers'
+    ``ratio / (2 * leverage)``."""
+    _check_pos(notional=notional)
+    return ratio * maintenance_margin_tiered(notional, tiers) / notional
 
 
 def safe_cap_numeric(cost_fn: Callable[[float], float], s: float,

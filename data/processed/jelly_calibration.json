@@ -59,6 +59,46 @@
    "value": 3,
    "source": "S20",
    "note": "meta endpoint, market flagged delisted"
+  },
+  "long_notional_usd": {
+   "value": 4060000.0,
+   "source": "S13",
+   "note": "the two long legs together, citing the venue's report"
+  },
+  "attacker_deposits_usd": {
+   "value": 7170000.0,
+   "source": "S35,S10",
+   "note": ""
+  },
+  "attacker_withdrawals_usd": {
+   "value": 6260000.0,
+   "source": "S35,S10",
+   "note": ""
+  },
+  "attacker_balance_left_usd": {
+   "value": 900000.0,
+   "source": "S35,S10",
+   "note": "left on the two long accounts"
+  },
+  "token_market_value_low_usd": {
+   "value": 9000000.0,
+   "source": "S15",
+   "note": "'very low capitalization ($9 million)'"
+  },
+  "token_market_value_high_usd": {
+   "value": 20000000.0,
+   "source": "S14,S16",
+   "note": "'around $20 million'"
+  },
+  "perp_fee_open": {
+   "value": 0.0006,
+   "source": "S38",
+   "note": "taker plus maker, today's base tier"
+  },
+  "perp_fee_close": {
+   "value": 0.00045,
+   "source": "S38",
+   "note": "taker, today's base tier"
   }
  },
  "derived": {
@@ -123,6 +163,77 @@
   "settlement_gain_model_vs_reported": [
    698544.0000000002,
    703000.0
+  ]
+ },
+ "event": {
+  "opening_tokens": 430763868.0,
+  "opening_notional_usd": 4092256.746,
+  "tokens_traded_in_takeover_minute": 33615065.0,
+  "opening_less_takeover_minute_tokens": 397148803.0,
+  "takeover_minute_share_of_opening": 0.07803594381318908,
+  "tokens_traded_after_takeover": 78624658.0,
+  "tokens_traded_after_takeover_over_vault_position": 0.20057310714285714,
+  "peak_price": 0.051695,
+  "last_price": 0.037555,
+  "delta_peak": 4.441578947368421,
+  "delta_last": 2.953157894736842,
+  "model_vault_loss_at_peak_usd": 15841895.999999998,
+  "model_vault_loss_at_last_usd": 10299016.0,
+  "minutes_opening_to_takeover": 10,
+  "minutes_takeover_to_peak": 56,
+  "funding_rate_sum_13_to_15": 0.0001115578,
+  "funding_rate_16": -0.0005013943,
+  "funding_max_abs_hourly_rate": 0.0005013943,
+  "forfeited_margin_usd": 698544.0000000002,
+  "winning_legs_low": {
+   "notional_usd": 3724000.0,
+   "gain_at_last_usd": 10997560.0,
+   "gain_at_peak_usd": 16540440.0,
+   "perp_fees_usd": 8859.101999999999,
+   "funding_paid_usd": 1642.304846168,
+   "funding_16h_print_usd": -7381.306271108001,
+   "paper_gain_before_spot_cost_usd": 10288514.593153832,
+   "break_even_cancellation_probability_no_spot_cost": 0.9360909071156132
+  },
+  "winning_legs_high": {
+   "notional_usd": 4060000.0,
+   "gain_at_last_usd": 11989821.05263158,
+   "gain_at_peak_usd": 18032810.52631579,
+   "perp_fees_usd": 9658.419473684211,
+   "funding_paid_usd": 1790.482727025263,
+   "funding_16h_print_usd": -8047.288791809474,
+   "paper_gain_before_spot_cost_usd": 11279828.150430871,
+   "break_even_cancellation_probability_no_spot_cost": 0.9413507450059839
+  },
+  "paper_gain_before_spot_cost_usd": [
+   10288514.593153832,
+   11279828.150430871
+  ],
+  "amm_cost_factor_last": 0.49120858553929203,
+  "amm_cost_factor_peak": 0.7614034724952985,
+  "break_even_quote_reserve_usd": [
+   13512565.892871419,
+   22963418.153709352
+  ],
+  "break_even_reserve_over_market_value": [
+   0.675628294643571,
+   2.5514909059677056
+  ],
+  "break_even_linear_depth_usd": [
+   521528.3315456961,
+   1293388.9542038927
+  ],
+  "realised_venue_result_usd": [
+   -910000.0,
+   -10000.0
+  ],
+  "break_even_cancellation_probability_no_spot_cost": [
+   0.9360909071156132,
+   0.9413507450059839
+  ],
+  "oi_over_market_value_at_event": [
+   0.2046128373,
+   0.45469519399999997
   ]
  }
 }

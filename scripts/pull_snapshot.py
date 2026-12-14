@@ -5,6 +5,11 @@ Pulls, from PUBLIC unauthenticated endpoints only:
 
 * Hyperliquid ``/info``: ``meta``, ``metaAndAssetCtxs``, ``perpsAtOpenInterestCap``
   and, per market, ``l2Book`` (full precision and 3 significant figures);
+* Hyperliquid builder-deployed exchanges: ``perpDexs`` and, per exchange,
+  ``metaAndAssetCtxs``, ``perpDexLimits`` (open-interest caps) and
+  ``perpsAtOpenInterestCap``;
+* Hyperliquid spot books (``spotMeta``, then ``l2Book`` at every aggregation
+  level) for the perps whose oracle is documented as Hyperliquid-spot based;
 * Lighter ``/api/v1/orderBookDetails`` (market-level parameters and open interest);
 * spot order books of the venues named in Hyperliquid's oracle documentation
   (Binance, OKX, Bybit, Kraken, KuCoin, Gate, MEXC, Bitfinex).
@@ -24,11 +29,11 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import re
 import sys
 import threading
 import time
 import urllib.error
-import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -39,9 +44,19 @@ UA = "backstop-bound-research/0.1 (read-only public market data)"
 HL = "https://api.hyperliquid.xyz/info"
 LIGHTER = "https://mainnet.zklighter.elliot.ai/api/v1/orderBookDetails"
 
+# Perps whose oracle is documented as based on Hyperliquid's own spot market.
+HL_SPOT_ORACLE = ("HYPE", "PURR")
+
 # Hyperliquid perps quoted per 1000 units of the underlying token.
 K_PREFIX = {"kPEPE": "PEPE", "kBONK": "BONK", "kSHIB": "SHIB", "kFLOKI": "FLOKI",
             "kLUNC": "LUNC", "kNEIRO": "NEIRO", "kDOGS": "DOGS"}
+
+
+def snapshots(raw: Path) -> list:
+    """Snapshot folders (named by UTC start time), oldest first."""
+    if not raw.exists():
+        return []
+    return sorted(p for p in raw.iterdir() if p.is_dir() and re.fullmatch(r"\d{8}T\d{6}Z", p.name))
 
 
 def spot_ticker(coin: str) -> str:
@@ -198,7 +213,7 @@ def main() -> int:
     args = ap.parse_args()
 
     RAW.mkdir(parents=True, exist_ok=True)
-    existing = sorted(p for p in RAW.iterdir() if p.is_dir())
+    existing = snapshots(RAW)
     if args.new or not existing:
         snap = RAW / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         snap.mkdir(parents=True)
@@ -215,6 +230,35 @@ def main() -> int:
         fetch_once(snap / "lighter" / "orderBookDetails.json.gz", LIGHTER)
     except Exception as e:
         print(f"lighter orderBookDetails unavailable: {e!r}")
+
+    # --- builder-deployed exchanges: caps, contexts, at-cap lists ---------------
+    try:
+        dexs = fetch_once(snap / "hyperliquid" / "perpDexs.json.gz", HL, {"type": "perpDexs"})["response"]
+        for d in dexs:
+            if not d:
+                continue
+            name = d["name"]
+            for typ in ("metaAndAssetCtxs", "perpDexLimits", "perpsAtOpenInterestCap"):
+                fetch_once(snap / "hyperliquid" / "dex" / name / f"{typ}.json.gz", HL, {"type": typ, "dex": name})
+                time.sleep(MIN_INTERVAL["hyperliquid"])
+    except Exception as e:
+        print(f"builder-dex data incomplete: {e!r}")
+    # --- Hyperliquid spot books for perps with a Hyperliquid-spot oracle ---------
+    try:
+        sm = fetch_once(snap / "hyperliquid" / "spotMeta.json.gz", HL, {"type": "spotMeta"})["response"]
+        tok = {t["name"]: t["index"] for t in sm["tokens"]}
+        for coin in HL_SPOT_ORACLE:
+            pair = next((u["name"] for u in sm["universe"] if u["tokens"] == [tok.get(coin), 0]), None)
+            if pair is None:
+                continue
+            for sig in (None, 5, 4, 3, 2):
+                body = {"type": "l2Book", "coin": pair}
+                if sig:
+                    body["nSigFigs"] = sig
+                fetch_once(snap / "hyperliquid" / "spot_l2Book" / f"{coin}_sig{sig or 'full'}.json.gz", HL, body)
+                time.sleep(MIN_INTERVAL["hyperliquid"])
+    except Exception as e:
+        print(f"Hyperliquid spot books incomplete: {e!r}")
 
     meta, ctxs = mac["response"]
     rows = []

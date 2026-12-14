@@ -150,15 +150,18 @@ def test_bucket_isolation(D, v_mult, n_mult):
 
 
 def test_perp_book_absorption_reduces_vault_loss_not_total_loss():
-    """Third-party asks on the perp book take part of the liquidation: the
-    vault's loss falls, the makers bear the difference, the attacker's profit
-    is unchanged."""
+    """Third-party asks on the perp book take part of the liquidation: total
+    first-round loss is conserved and the attacker's profit is unchanged.
+    Every fill here is below the final price (asserted), which is the
+    condition of Remark 1 under which the vault's loss falls."""
     D, s, N, d = 1e6, M.backstop_fraction(3), 3e6, 0.4
     books = {k: linear_book(1.0, D, 0.9, 2000) for k in W3}
     base = run_attack(books, W3, hl_params(3), notional=N, short_margin_ratio=s, target_move=d, steps=40)
     asks = [(1.0 + 0.002 * i, 50_000.0) for i in range(1, 30)]
     r = run_attack(books, W3, hl_params(3), notional=N, short_margin_ratio=s, target_move=d,
                    perp_asks=asks, steps=40)
+    # hypothesis of Remark 1: every resting ask is at or below the final price
+    assert max(px for px, _ in asks) <= 1.0 * (1 + r.peak_oracle_move)
     assert r.third_party_pnl_peak < 0
     # first-round losses are conserved: vault + makers = N (delta - s)
     assert r.vault_loss_peak - r.third_party_pnl_peak == pytest.approx(
@@ -172,6 +175,32 @@ def test_perp_book_absorption_reduces_vault_loss_not_total_loss():
     assert M.vault_loss_from_breakeven(r.vault_qty, p_peak, r.vault_breakeven) == \
         pytest.approx(r.vault_loss_peak, rel=1e-9)
 
+
+
+def test_absorption_above_final_price_can_raise_vault_loss():
+    """Remark 1, the condition is needed: Q = 10, p0 = 100, s = 1/10, transfer
+    at 120, final price 125. With one fill of 5 at 130 the vault loses 175
+    against 150 with no fill; the total is conserved either way."""
+    Q, p0, s, p1, p = 10.0, 100.0, 0.1, 120.0, 125.0
+    N = Q * p0
+    delta = p / p0 - 1
+
+    def outcome(fills):
+        qa = sum(q for q, _ in fills)
+        equity = s * N - Q * (p1 - p0) - sum(q * (x - p1) for q, x in fills)
+        vault = equity - (Q - qa) * (p - p1)
+        makers = sum(q * (x - p) for q, x in fills)
+        return vault, makers
+
+    v0, m0 = outcome([])
+    v1, m1 = outcome([(5.0, 130.0)])
+    assert v0 == pytest.approx(-150.0) and m0 == 0.0
+    assert v1 == pytest.approx(-175.0) and m1 == pytest.approx(25.0)
+    assert v0 == pytest.approx(-M.vault_loss(N, delta, s))
+    assert v1 + m1 == pytest.approx(-N * (delta - s))
+    # a fill at or below the final price does not raise the loss
+    v2, m2 = outcome([(5.0, 122.0)])
+    assert v2 >= v0 and v2 + m2 == pytest.approx(-N * (delta - s))
 
 @given(D=st.floats(1e4, 1e7), w=st.sampled_from([0.0, 0.1, 0.2, 1 / 3]), d=st.floats(0.05, 0.8),
        n_mult=st.floats(0.2, 5.0))

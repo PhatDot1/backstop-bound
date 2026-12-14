@@ -37,7 +37,18 @@ SPECIAL = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "#": r"\#", "_": r
 
 
 def esc(text: str) -> str:
-    return "".join(SPECIAL.get(ch, ch) for ch in text)
+    """Escape TeX specials and turn straight double quotes into TeX quotes: a
+    quote opens when it follows the start of the fragment, a space or an
+    opening bracket and is followed by a non-space character."""
+    out = []
+    for i, ch in enumerate(text):
+        if ch == '"':
+            prev = text[i - 1] if i else " "
+            nxt = text[i + 1] if i + 1 < len(text) else " "
+            out.append("``" if (prev.isspace() or prev in "([") and not nxt.isspace() else "''")
+        else:
+            out.append(SPECIAL.get(ch, ch))
+    return "".join(out)
 
 
 def esc_url(u: str) -> str:

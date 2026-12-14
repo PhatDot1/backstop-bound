@@ -23,6 +23,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from pull_snapshot import snapshots  # noqa: E402
 RAW = ROOT / "data" / "raw"
 OUT = ROOT / "data" / "manifests"
 
@@ -40,7 +42,7 @@ def main() -> int:
     if args.snapshot:
         snap = RAW / args.snapshot
     else:
-        snaps = sorted(p for p in RAW.iterdir() if p.is_dir()) if RAW.exists() else []
+        snaps = snapshots(RAW)
         if not snaps:
             print("no raw snapshot under data/raw/ (see DATA.md)")
             return 2

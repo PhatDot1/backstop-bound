@@ -180,21 +180,33 @@ def weighted_median_upper(prices: Sequence[float], weights: Sequence[float]) -> 
     return min(prices)  # pragma: no cover
 
 
-def cheapest_majority(costs: Dict[str, float], weights: Dict[str, float]
-                      ) -> Tuple[float, Tuple[str, ...]]:
+def cheapest_majority(costs: Dict[str, float], weights: Dict[str, float],
+                      total: Optional[float] = None, strict: bool = False) -> Tuple[float, Tuple[str, ...]]:
     """Cheapest set of venues whose combined weight is at least half the total.
 
     Moving exactly that set to the target price moves the (upper) weighted
     median to the target. Exhaustive search; the venue count is small.
+
+    ``total`` is the weight of the whole oracle. By default it is the weight of
+    the venues in ``costs``; pass it explicitly to search a subset of the
+    venues (for example only those whose cost is known exactly) while keeping
+    the majority threshold of the full oracle. Returns ``(inf, ())`` if the
+    subset cannot reach half the total. With ``strict`` the set must hold more
+    than half the total (the tie-breaking rule least favourable to the
+    manipulator).
     """
     names = sorted(costs)
     if not names:
         raise ValueError("no venues")
-    total = sum(weights[n] for n in names)
+    if total is None:
+        total = sum(weights[n] for n in names)
+    need = total / 2.0 + 1e-12 if strict else total / 2.0 - 1e-12
+    if sum(weights[n] for n in names) < need:
+        return float("inf"), ()
     best, best_set = float("inf"), tuple(names)
     for r in range(1, len(names) + 1):
         for sub in combinations(names, r):
-            if sum(weights[n] for n in sub) >= total / 2.0 - 1e-12:
+            if sum(weights[n] for n in sub) >= need:
                 c = sum(costs[n] for n in sub)
                 if c < best:
                     best, best_set = c, sub

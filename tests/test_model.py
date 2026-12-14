@@ -186,3 +186,73 @@ def test_withdraw_route_formula():
     assert M.attacker_profit_withdraw(1e6, 0.5, 0.0, 0.1) == pytest.approx(350_000.0)
     assert M.attacker_profit_withdraw(1e6, 0.05, 10.0, 0.1) == pytest.approx(-10.0)
     assert M.safe_cap_withdraw(1e6, 0.1) == pytest.approx(4 * 0.1 * 1e6 / 0.81)
+
+
+# ---- Theorem 5: fees, funding, discretionary settlement ---------------------
+
+@given(E=pos, kappa=st.floats(min_value=0.0, max_value=1e7), alpha=st.floats(min_value=0.05, max_value=1.0),
+       sigma=st.floats(min_value=0.005, max_value=0.5))
+@settings(max_examples=80)
+def test_safe_cap_affine_is_the_infimum(E, kappa, alpha, sigma):
+    f = lambda d: (E * d * d + kappa * d) / (alpha * d - sigma)
+    closed = M.safe_cap_affine(E, kappa, alpha, sigma)
+    d0 = (sigma + math.sqrt(sigma * sigma + alpha * kappa * sigma / E)) / alpha
+    assert f(d0) == pytest.approx(closed, rel=1e-9)
+    lo = sigma / alpha
+    for i in range(1, 400):                       # nothing on a wide grid is lower
+        d = lo + (d0 - lo) * i / 100.0
+        assert f(d) >= closed * (1 - 1e-9)
+
+
+def test_safe_cap_affine_reduces_to_linear_and_intervention():
+    assert M.safe_cap_affine(7.0, 0.0, 1.0, 0.1) == pytest.approx(M.safe_cap_linear(7.0, 0.1))
+    assert M.safe_cap_intervention(7.0, 0.1, 0.5) == pytest.approx(4 * M.safe_cap_linear(7.0, 0.1))
+    assert M.safe_cap_intervention(7.0, 0.1, 0.0) == pytest.approx(M.safe_cap_linear(7.0, 0.1))
+    assert M.intervention_probability_needed(100.0) == pytest.approx(0.9)
+    assert M.intervention_probability_needed(0.5) == 0.0
+    # at q = needed, a notional of ratio * cap is exactly at the cap
+    r = 37.0
+    q = M.intervention_probability_needed(r)
+    assert M.safe_cap_intervention(3.0, 0.2, q) == pytest.approx(r * M.safe_cap_linear(3.0, 0.2))
+
+
+@given(N=pos, D=pos, s=ratio, q=st.floats(min_value=0.0, max_value=0.95), d=st.floats(min_value=0.0, max_value=5.0))
+@settings(max_examples=100)
+def test_intervention_cap_is_a_threshold(N, D, s, q, d):
+    """Expected profit N((1-q) delta - s) - D delta^2 is never positive at or
+    below K*(q), and is positive at the best push just above it."""
+    K = M.safe_cap_intervention(D, s, q)
+    profit = lambda n, x: n * ((1 - q) * x - s) - D * x * x
+    assert profit(min(N, K), d) <= 1e-9 * max(N, K)
+    n = K * 1.01
+    assert profit(n, n * (1 - q) / (2 * D)) > 0
+
+
+def test_gain_coefficients():
+    a, sg = M.gain_coefficients(0.1, q=0.25, fee_open=0.0006, fee_close=0.00045, funding=0.005)
+    d = 0.7
+    direct = (1 - 0.25) * (d - 0.00045 * (1 + d)) - 0.005 * (1 + d) - 0.1 - 0.0006
+    assert a * d - sg == pytest.approx(direct)
+    with pytest.raises(ValueError):
+        M.gain_coefficients(0.1, q=1.0)
+
+
+# ---- Proposition 1: tiered margin ---------------------------------------------
+
+def test_tiered_margin_matches_documented_rule():
+    tiers = [(0.0, 40.0), (150e6, 20.0)]
+    assert M.maintenance_margin_tiered(100e6, tiers) == pytest.approx(100e6 / 80)
+    # continuous at the boundary, then 2.5 % on the excess
+    assert M.maintenance_margin_tiered(150e6, tiers) == pytest.approx(150e6 / 80)
+    assert M.maintenance_margin_tiered(250e6, tiers) == pytest.approx(150e6 / 80 + 100e6 / 40)
+    assert M.backstop_fraction_tiered(1e6, tiers) == pytest.approx(M.backstop_fraction(40))
+
+
+@given(n1=st.floats(min_value=1e3, max_value=1e10), n2=st.floats(min_value=1e3, max_value=1e10))
+@settings(max_examples=100)
+def test_tiered_backstop_fraction_is_monotone_and_bounded(n1, n2):
+    tiers = [(0.0, 25.0), (20e6, 10.0), (100e6, 5.0)]
+    lo, hi = sorted((n1, n2))
+    b_lo, b_hi = M.backstop_fraction_tiered(lo, tiers), M.backstop_fraction_tiered(hi, tiers)
+    assert b_lo <= b_hi * (1 + 1e-12)
+    assert M.backstop_fraction(25) * (1 - 1e-12) <= b_lo and b_hi <= M.backstop_fraction(5) * (1 + 1e-12)
