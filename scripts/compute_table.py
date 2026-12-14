@@ -195,7 +195,11 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--snapshot", default=None)
     args = ap.parse_args()
-    snaps = sorted(p for p in RAW.iterdir() if p.is_dir())
+    snaps = sorted(p for p in RAW.iterdir() if p.is_dir()) if RAW.exists() else []
+    if not snaps and not args.snapshot:
+        print("no raw snapshot under data/raw/: raw exchange data are not redistributed (see DATA.md); "
+              "collect one with scripts/pull_snapshot.py --new")
+        return 2
     snap = RAW / args.snapshot if args.snapshot else snaps[-1]
     manifest = json.loads((snap / "manifest.json").read_text())
     mac = load(snap / "hyperliquid" / "metaAndAssetCtxs.json.gz")

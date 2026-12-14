@@ -1,6 +1,6 @@
 # A loss bound and a safe open-interest cap for liquidation-backstop vaults
 
-*Working paper, version 0.1 (December 2026). Author: see `CITATION.cff` (placeholder).*
+*Working paper, version 0.1 (December 2026). Author: Patrick S J Loughran.*
 
 ## Abstract
 
@@ -253,7 +253,7 @@ What this does and does not show. Theorem 1 is an accounting identity, so given 
 ## 8. Snapshot of public order books
 
 <!-- GENERATED:SNAPSHOT:BEGIN -->
-**Data.** Snapshot `20261214T163430Z` (complete). Venue-level data were fetched at 2026-12-14 16:34:30 UTC; all order books were fetched between 2026-12-14 16:34:30 UTC and 2026-12-14 16:59:35 UTC. The books were therefore not captured at one instant. Raw responses are stored under `data/raw/20261214T163430Z/`; the table is produced by `scripts/compute_table.py`.
+**Data.** Snapshot `20261214T163430Z` (complete). Venue-level data were fetched at 2026-12-14 16:34:30 UTC; all order books were fetched between 2026-12-14 16:34:30 UTC and 2026-12-14 16:59:35 UTC. The books were therefore not captured at one instant. The raw responses are not redistributed (see `DATA.md`); the snapshot is identified by the file list and SHA-256 hashes in `data/manifests/20261214T163430Z.sha256.csv`, and the table was produced from it by `scripts/compute_table.py`.
 
 **Method.** For each of the 179 listed Hyperliquid perpetual markets: $s = 1/(3L_{\max})$ and $w=\max(1/L_{\max},0.1)$ from the `meta` endpoint; open interest (one side, at mark) from `metaAndAssetCtxs`; $C(\delta)$ from the stored spot books of the eight external venues named in the oracle documentation [S4], with the documented weights, using the cheapest set of venues holding at least half the weight; $K^*$ by the numerical procedure of Section 5.3 on a grid of 120 geometric points up to 5.0, using only pushes whose cost the visible books determine exactly. A second figure requires *all* venues to be moved. A venue is dropped for a market if its mid price differs from the Hyperliquid oracle by more than 5 %.
 
@@ -372,7 +372,7 @@ What appears to be new, to the limited extent of the search carried out for this
 
 ## 12. Reproducing the numbers
 
-See `README.md`. In brief: `pytest` runs the validation and `scripts/record_tests.py` records its result lines; `scripts/pull_snapshot.py` stores a time-stamped raw snapshot; `scripts/compute_table.py` produces the per-market table; `scripts/jelly_calibration.py` produces Section 7; `scripts/build_outputs.py` writes the generated blocks of this paper, the README and the web page.
+See `README.md`. In brief: `pytest` runs the validation and `scripts/record_tests.py` records its result lines; `scripts/pull_snapshot.py` collects a time-stamped raw snapshot into `data/raw/`, which is kept out of the repository (`DATA.md` explains why and lists what is published in its place); `scripts/compute_table.py` produces the per-market table from a raw snapshot; `scripts/jelly_calibration.py` produces Section 7; `scripts/build_outputs.py` writes the generated blocks of this paper, the README and the web page.
 
 ## 13. Sources
 
@@ -397,7 +397,7 @@ All sources were read on 14 December 2026 (UTC). "Second-hand" means the fact is
 - [S17] The Defiant, "Hyperliquid to compensate JELLYJELLY traders and strengthen risk protocols" (only the headline and summary could be retrieved). <https://thedefiant.io/hyperliquid-to-compensate-jellyjelly-traders-and-strengthen-risk-protocols>
 - [S18] crypto.news, report on the risk changes after the incident (28 March 2025). <https://crypto.news/hyperliquid-implements-security-upgrades-following-jelly-liquidation-incident/>
 - [S19] Metaverse Post, report on the compensation and the risk changes (28 March 2025). <https://mpost.io/hyperliquid-to-compensate-users-with-jelly-long-positions-and-strengthen-risk-management-following-whale-manipulation-incident>
-- [S20] Hyperliquid public API, `POST https://api.hyperliquid.xyz/info` with types `meta`, `metaAndAssetCtxs`, `l2Book`, `perpsAtOpenInterestCap`; responses stored under `data/raw/`.
+- [S20] Hyperliquid public API, `POST https://api.hyperliquid.xyz/info` with types `meta`, `metaAndAssetCtxs`, `l2Book`, `perpsAtOpenInterestCap`. The raw responses are not redistributed; see `DATA.md`.
 - [S21] Hyperliquid Docs, "Contract specifications". <https://hyperliquid.gitbook.io/hyperliquid-docs/trading/contract-specifications>
 - [S22] Hyperliquid Docs, "Delisting". <https://hyperliquid.gitbook.io/hyperliquid-docs/trading/delisting>
 - [S23] Hyperliquid Docs, "HIP-3: Builder-deployed perpetuals". <https://hyperliquid.gitbook.io/hyperliquid-docs/hyperliquid-improvement-proposals-hips/hip-3-builder-deployed-perpetuals>
@@ -405,7 +405,7 @@ All sources were read on 14 December 2026 (UTC). "Second-hand" means the fact is
 - [S25] Lighter Docs, "Liquidations and LLP (insurance fund)". <https://docs.lighter.xyz/trading/liquidations-and-llp-insurance-fund>
 - [S26] Lighter Docs, "LLP strategies". <https://docs.lighter.xyz/trading/liquidations-and-llp-insurance-fund/llp-strategies>
 - [S27] Lighter Docs, "Fair price marking". <https://docs.lighter.xyz/trading/fair-price-marking>
-- [S28] Lighter public API, `GET https://mainnet.zklighter.elliot.ai/api/v1/orderBookDetails`; response stored under `data/raw/`.
+- [S28] Lighter public API, `GET https://mainnet.zklighter.elliot.ai/api/v1/orderBookDetails`. The raw response is not redistributed; see `DATA.md`.
 - [S29] Halborn, explanation of the November 2025 incident on Hyperliquid (14 November 2025). <https://halborn.com/blog/post/explained-the-hyperliquid-hack-november-2025>
 - [S30] T. Chitra, "Autodeleveraging: impossibilities and optimization", arXiv:2512.01112 (2025). <https://arxiv.org/abs/2512.01112>
 - [S31] S. Müller, N. Moumeni and A. Messaoudi, "Cost of manipulation in AMM-based oracles", arXiv:2606.03548 (2026). <https://arxiv.org/abs/2606.03548>

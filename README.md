@@ -1,6 +1,6 @@
 # backstop-bound
 
-A loss bound and a safe open-interest cap for the liquidation-backstop vaults of perpetual-futures venues, with proofs, a tested reference implementation, a simulator, and a read-only snapshot of public market data.
+A loss bound and a safe open-interest cap for the liquidation-backstop vaults of perpetual-futures venues, with proofs, a tested reference implementation, a simulator, and per-market tables computed from a read-only snapshot of public market data.
 
 Some venues run a vault that takes over liquidated positions the order book cannot absorb. If the price that drives liquidations can be pushed, the vault can be handed a position and then squeezed, as happened in March 2025. This repository answers three questions about that failure mode:
 
@@ -37,8 +37,8 @@ Proofs, assumptions and limitations are in the paper: [`paper/backstop_bound.md`
 | `paper/` | The paper: `backstop_bound.src.md` (hand-written source), `backstop_bound.md` and `.tex` (generated, with computed numbers filled in), and `backstop_bound.pdf` (built from the `.tex` with tectonic 0.15.0). |
 | `backstop_bound/` | Python package: `model.py` (closed forms), `book.py` (order-book cost functions, weighted-median oracle), `sim.py` (discrete-event simulator on synthetic books). No dependencies. |
 | `tests/` | `pytest` + `hypothesis` tests that validate the closed forms against the simulator. |
-| `scripts/` | `pull_snapshot.py` (read-only data pulls), `compute_table.py` (per-market table), `jelly_calibration.py`, `record_tests.py`, `build_outputs.py` (regenerates paper, README block and web page), `md_to_tex.py`. |
-| `data/raw/<snapshot>/` | Raw API responses, gzip-compressed, each with its URL, request body and UTC fetch time. |
+| `scripts/` | `pull_snapshot.py` (read-only data pulls), `snapshot_manifest.py` (hash manifest of a raw snapshot), `compute_table.py` (per-market table), `jelly_calibration.py`, `record_tests.py`, `build_outputs.py` (regenerates paper, README block and web page), `md_to_tex.py`. |
+| `data/manifests/` | File names, sizes and SHA-256 hashes of the raw snapshot the paper used. The raw API responses themselves are not in the repository: see [`DATA.md`](DATA.md). `pull_snapshot.py` writes new ones to `data/raw/<snapshot>/`, which is git-ignored. |
 | `data/processed/` | `latest.json`, per-snapshot `markets.json` and CSV tables, `jelly_calibration.json`, `pytest_summary.txt`. |
 | `site/index.html` | One self-contained page (no external requests) presenting the result and the latest table. |
 
@@ -57,12 +57,12 @@ uv run python scripts/compute_table.py         # per-market table from the newes
 uv run python scripts/build_outputs.py         # paper .md/.tex, README block, site/index.html
 ```
 
-To rebuild the tables from the snapshot shipped in this repository, skip the `pull_snapshot.py` step. To build the PDF, run any LaTeX engine on `paper/backstop_bound.tex`, for example `tectonic paper/backstop_bound.tex`.
+The raw snapshot behind the published tables is not shipped ([`DATA.md`](DATA.md)). Offline, everything from `build_outputs.py` onwards, the tests and the calibration reproduce from the files in `data/processed/`; `compute_table.py` needs a raw snapshot, either a new one from `pull_snapshot.py` (different books, so different numbers) or a copy of the original, which `scripts/snapshot_manifest.py --verify` checks against the manifest. To build the PDF, run any LaTeX engine on `paper/backstop_bound.tex`, for example `tectonic paper/backstop_bound.tex`.
 
 Where each number comes from:
 
 - **Calibration table**: `scripts/jelly_calibration.py`; inputs are the publicly reported figures listed, with sources, in Section 1.2 of the paper.
-- **Per-market table and headline counts**: `scripts/compute_table.py` applied to `data/raw/<snapshot>/`.
+- **Per-market table and headline counts**: `scripts/compute_table.py` applied to the raw snapshot; its output is `data/processed/<snapshot>/`.
 - **Test summary**: `data/processed/pytest_summary.txt`, written by `scripts/record_tests.py`.
 
 <!-- GENERATED:TESTS:BEGIN -->
@@ -84,6 +84,7 @@ tests/test_sim.py::test_withdraw_and_abandon_route PASSED                [100%]
 - No API keys, no orders, no probing, no account or wallet queries. The simulator runs only on synthetic books and has no network code.
 - Lighter's per-order book endpoint is not used because its responses include account identifiers.
 - A snapshot is fetched over several minutes and is not a single instant; every file carries its own fetch time.
+- Raw responses are not redistributed. [`DATA.md`](DATA.md) lists each source, what its terms say, what is published instead and how to collect a new snapshot.
 
 ## Limitations
 
@@ -102,4 +103,4 @@ Every URL, with the date read and notes on what could not be verified, is in Sec
 
 ## Licence and citation
 
-MIT, see [`LICENSE`](LICENSE). To cite, see [`CITATION.cff`](CITATION.cff); the author field is a placeholder to be replaced before publication.
+MIT, see [`LICENSE`](LICENSE). To cite, see [`CITATION.cff`](CITATION.cff).

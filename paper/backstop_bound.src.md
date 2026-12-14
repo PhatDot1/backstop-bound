@@ -1,6 +1,6 @@
 # A loss bound and a safe open-interest cap for liquidation-backstop vaults
 
-*Working paper, version 0.1 (December 2026). Author: see `CITATION.cff` (placeholder).*
+*Working paper, version 0.1 (December 2026). Author: Patrick S J Loughran.*
 
 ## Abstract
 
@@ -280,7 +280,7 @@ What appears to be new, to the limited extent of the search carried out for this
 
 ## 12. Reproducing the numbers
 
-See `README.md`. In brief: `pytest` runs the validation and `scripts/record_tests.py` records its result lines; `scripts/pull_snapshot.py` stores a time-stamped raw snapshot; `scripts/compute_table.py` produces the per-market table; `scripts/jelly_calibration.py` produces Section 7; `scripts/build_outputs.py` writes the generated blocks of this paper, the README and the web page.
+See `README.md`. In brief: `pytest` runs the validation and `scripts/record_tests.py` records its result lines; `scripts/pull_snapshot.py` collects a time-stamped raw snapshot into `data/raw/`, which is kept out of the repository (`DATA.md` explains why and lists what is published in its place); `scripts/compute_table.py` produces the per-market table from a raw snapshot; `scripts/jelly_calibration.py` produces Section 7; `scripts/build_outputs.py` writes the generated blocks of this paper, the README and the web page.
 
 ## 13. Sources
 
@@ -305,7 +305,7 @@ All sources were read on 14 December 2026 (UTC). "Second-hand" means the fact is
 - [S17] The Defiant, "Hyperliquid to compensate JELLYJELLY traders and strengthen risk protocols" (only the headline and summary could be retrieved). <https://thedefiant.io/hyperliquid-to-compensate-jellyjelly-traders-and-strengthen-risk-protocols>
 - [S18] crypto.news, report on the risk changes after the incident (28 March 2025). <https://crypto.news/hyperliquid-implements-security-upgrades-following-jelly-liquidation-incident/>
 - [S19] Metaverse Post, report on the compensation and the risk changes (28 March 2025). <https://mpost.io/hyperliquid-to-compensate-users-with-jelly-long-positions-and-strengthen-risk-management-following-whale-manipulation-incident>
-- [S20] Hyperliquid public API, `POST https://api.hyperliquid.xyz/info` with types `meta`, `metaAndAssetCtxs`, `l2Book`, `perpsAtOpenInterestCap`; responses stored under `data/raw/`.
+- [S20] Hyperliquid public API, `POST https://api.hyperliquid.xyz/info` with types `meta`, `metaAndAssetCtxs`, `l2Book`, `perpsAtOpenInterestCap`. The raw responses are not redistributed; see `DATA.md`.
 - [S21] Hyperliquid Docs, "Contract specifications". <https://hyperliquid.gitbook.io/hyperliquid-docs/trading/contract-specifications>
 - [S22] Hyperliquid Docs, "Delisting". <https://hyperliquid.gitbook.io/hyperliquid-docs/trading/delisting>
 - [S23] Hyperliquid Docs, "HIP-3: Builder-deployed perpetuals". <https://hyperliquid.gitbook.io/hyperliquid-docs/hyperliquid-improvement-proposals-hips/hip-3-builder-deployed-perpetuals>
@@ -313,7 +313,7 @@ All sources were read on 14 December 2026 (UTC). "Second-hand" means the fact is
 - [S25] Lighter Docs, "Liquidations and LLP (insurance fund)". <https://docs.lighter.xyz/trading/liquidations-and-llp-insurance-fund>
 - [S26] Lighter Docs, "LLP strategies". <https://docs.lighter.xyz/trading/liquidations-and-llp-insurance-fund/llp-strategies>
 - [S27] Lighter Docs, "Fair price marking". <https://docs.lighter.xyz/trading/fair-price-marking>
-- [S28] Lighter public API, `GET https://mainnet.zklighter.elliot.ai/api/v1/orderBookDetails`; response stored under `data/raw/`.
+- [S28] Lighter public API, `GET https://mainnet.zklighter.elliot.ai/api/v1/orderBookDetails`. The raw response is not redistributed; see `DATA.md`.
 - [S29] Halborn, explanation of the November 2025 incident on Hyperliquid (14 November 2025). <https://halborn.com/blog/post/explained-the-hyperliquid-hack-november-2025>
 - [S30] T. Chitra, "Autodeleveraging: impossibilities and optimization", arXiv:2512.01112 (2025). <https://arxiv.org/abs/2512.01112>
 - [S31] S. Müller, N. Moumeni and A. Messaoudi, "Cost of manipulation in AMM-based oracles", arXiv:2606.03548 (2026). <https://arxiv.org/abs/2606.03548>

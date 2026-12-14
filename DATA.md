@@ -1,0 +1,64 @@
+# Data
+
+This repository does not redistribute raw exchange data. It ships the script that collects it, a hash manifest of the snapshot the paper used, and the per-market tables computed from that snapshot by the code in this repository.
+
+## What was collected
+
+One snapshot, `20261214T163430Z`, fetched between 2026-12-14 16:34:30 UTC and 16:59:35 UTC by `scripts/pull_snapshot.py` from public, unauthenticated endpoints (no API key, no account, no orders): 1,795 gzip-compressed JSON files, 10,231,003 bytes.
+
+| Source | Endpoint | Files |
+|---|---|---|
+| Hyperliquid | `POST https://api.hyperliquid.xyz/info`, types `meta`, `metaAndAssetCtxs`, `perpsAtOpenInterestCap`, and `l2Book` per market (full precision and 3 significant figures) | 361 |
+| Lighter | `GET https://mainnet.zklighter.elliot.ai/api/v1/orderBookDetails` (market-level parameters and open interest; no order books) | 1 |
+| Binance | `GET https://api.binance.com/api/v3/depth` | 179 |
+| OKX | `GET https://www.okx.com/api/v5/market/books-full`, fallback `/books` | 179 |
+| Bybit | `GET https://api.bybit.com/v5/market/orderbook` (spot) | 179 |
+| Kraken | `GET https://api.kraken.com/0/public/Depth` | 179 |
+| KuCoin | `GET https://api.kucoin.com/api/v1/market/orderbook/level2_100` | 179 |
+| Gate | `GET https://api.gateio.ws/api/v4/spot/order_book` | 179 |
+| MEXC | `GET https://api.mexc.com/api/v3/depth` | 179 |
+| Bitfinex | `GET https://api-pub.bitfinex.com/v2/book/.../P2` | 179 |
+
+One file per market and venue; where a venue does not list the asset the file records the failed attempts and holds no book. The remaining file is the snapshot's own `manifest.json` (market list and run log).
+
+## What is published instead
+
+- `scripts/pull_snapshot.py`: the collector. It writes to `data/raw/<snapshot-id>/`, which is git-ignored.
+- `data/manifests/20261214T163430Z.sha256.csv`: path, size and SHA-256 of every file of the snapshot, written by `scripts/snapshot_manifest.py`. Anyone holding a copy of the original files can check it with `scripts/snapshot_manifest.py --verify`.
+- `data/processed/20261214T163430Z/` and `data/processed/latest.json`: the per-market tables computed by `scripts/compute_table.py`. They hold no order-book levels. Per market they hold the model inputs and outputs: maximum leverage and margin tiers, oracle price, mark price, 24-hour volume and open interest in USD as returned by Hyperliquid's market-level endpoints; the computed caps and ratios; the names of the venues used; one aggregate of the perpetual's own book (ask notional within the backstop threshold); and, for Lighter, the published margin fractions, open interest and strategy index. Every number in the paper, the README and `site/index.html` is generated from these files by `scripts/build_outputs.py`.
+- `data/processed/jelly_calibration.json`: arithmetic on publicly reported figures, each with its source key (Section 13 of the paper). No source text is stored in the repository; the paper quotes short phrases with attribution.
+
+## How to collect a snapshot again
+
+```
+uv run python scripts/pull_snapshot.py --new     # re-run without --new until "complete: True"
+uv run python scripts/snapshot_manifest.py       # manifest of the new snapshot
+uv run python scripts/compute_table.py           # per-market tables
+uv run python scripts/build_outputs.py           # paper, README block, web page
+```
+
+Order books change continuously, so a new snapshot gives different numbers from the published ones. Read the terms below before collecting, and again before publishing anything collected.
+
+## What the terms say
+
+Read on 2026-12-15. None of the terms that could be read clearly permits redistribution of the data, and several forbid it, so none of the raw responses is published. This is a record of what was read, not legal advice. Where a page could not be loaded this is stated and nothing is inferred from it.
+
+**Hyperliquid.** Terms of Use, "Last updated on June 15, 2026", <https://app.hyperliquid.xyz/terms> (the page is rendered in the browser; the text was read from the script the page loads). The terms govern the website interface. They contain no clause on the API, no licence to data and no clause on storing or redistributing market data. The nearest provisions: "4.2 Any content, information, or data made available through the Interface may be incomplete, outdated, or subject to other inaccuracies." and, among prohibited activities, "3.1.8 Automated or High-Frequency Abuses. Activity that employs bots, scripts, or other automated methods to interact with the Interface in ways that exceed reasonable usage, bypass rate limits, cause denial-of-service conditions, or disrupt the normal functioning of Hyperliquid or related systems." Silent on redistribution: not published.
+
+**Lighter.** Terms of Service (Elliot Technologies, Inc.), "Last updated December 29, 2025", <https://lighter.xyz/terms>. Section 5 covers the API but not the data it returns: "You will not use the API in any way that causes, or may cause, damage to the Services or impairment of the availability or accessibility of the Services". There is no licence to data and no clause on storing or redistributing market data. Silent on redistribution: not published.
+
+**OKX.** OKX API Agreement, "Last Updated: 28 July 2026", <https://www.okx.com/help/okx-api-agreement>. Section 9.4: "You may not: (a) resell, redistribute, publish, display, or otherwise make Market Data available to any third party, whether for commercial gain or otherwise, without OKX's prior written consent". On public endpoints: "The restrictions in this Section 9.4 apply equally to Market Data accessed through public endpoints as to Market Data accessed through authenticated endpoints. The fact that Market Data is publicly accessible does not grant any right to redistribute, resell, or commercially exploit that data." The same section limits use to "your own personal, non-commercial trading and account management purposes" and restricts automated extraction beyond "what is reasonably necessary for your personal trading use". Redistribution forbidden: not published.
+
+**Bybit.** "API Terms & Conditions. Schedule - Trading Application Programming Interface Agreement" (PDF, no date in the document), <https://www.bybit.com/common-static/compliance/legal/BYBIT/df1923006718fbba8ba70d7d762b9866.pdf>. "Service Data" is "any data, or information within the dataset and content that is given by using the API". Section 5.1: "These terms do not grant you any rights over: ... b. any intellectual property found in content accessible through the APIs." Section 6.7: "You or your API Client shall not, under any circumstances, through your API Client or otherwise, repackage or resell the services, or any part thereof, API or Service Data." Section 6.9: "You or your API Client shall not commercially exploit the APIs." The help-centre article of the same title (<https://www.bybit.com/en/help-center/article/API-Terms>) did not return its body text. No permission to redistribute: not published.
+
+**Kraken.** Terms of Service, "Last updated: December 2, 2026", <https://www.kraken.com/legal/global-terms>. Section 9: "You will not: ... use (except as expressly permitted in these Terms), license, sublicense, sell, resell, transfer, assign, distribute or otherwise commercially exploit or make available to any third party Our Content in any way, ... use any web scraping, web harvesting, or data extraction methods to extract any data from Our Content". "Our Content" is defined as "collectively (1) our services and Platforms, (2) all content, materials, software, and trademarks found on them, (3) the selection and arrangement of them, and (4) all intellectual property rights in them." No separate API terms page was found (<https://www.kraken.com/legal/api> returns HTTP 404). Redistribution forbidden: not published.
+
+**KuCoin.** Terms of Use, "Last updated: 10/29/2026 11:30:00", <https://www.kucoin.com/legal/terms-of-use>. Article 91: "The Users are not allowed to resell or make commercial use of the Platform or any content thereof; the Users may not: collect and use product catalogues, descriptions and prices, make any derivatives of the Platform or content thereof; download or copy account information or use any data collection robots or similar data collection and extraction tools for other commercial interests. Without the written permission of the Platform, it is strictly prohibited to systematically obtain the content of the Platform to directly or indirectly create or edit collections, compilations, databases, or personal name and address records (whether or not through robots, spiders, automatic instruments, or manual operations)." No API-specific terms were found. Redistribution forbidden: not published.
+
+**Gate.** User Agreement, "Last updated on 22 July 2026", <https://www.gate.com/legal/user-agreement>. A direct request was refused (HTTP 403); the page was read through a retrieval tool that returns excerpts, so the following are fragments, not whole clauses. Clause 16.2: "We grant you a limited, non-exclusive, non-sublicensable, and non-transferable license" ... "solely as necessary to allow you to access and use our Services and Sites for non-commercial or personal use." Clause 2.2: "You are prohibited from using any of our Services for resale purposes or for any other third parties". No API-specific agreement could be loaded. No permission to redistribute: not published.
+
+**MEXC.** User Agreement, "Last Updated: 22 August, 2023", <https://www.mexc.com/support/articles/360031501631>. A direct request was refused (HTTP 403); the page was read through a retrieval tool, and the clause below is reassembled from the consecutive fragments it returned. Clause 17(e): "Without prior written consent from MEXC, you may not modify, replicate, duplicate, copy, download, store, further transmit, disseminate, transfer, disassemble, broadcast, publish, remove or alter any copyright statement or label, or license, sub-license, sell, mirror, design, rent, lease, private label, grant security interests in the properties or any part of the properties, or create their derivative works or otherwise take advantage of any part of the properties." Clause 17(d) prohibits, without written consent, "Data feeding or streaming services that make use of any market data of MEXC." Redistribution forbidden: not published.
+
+**Binance.** The Terms of Use at <https://www.binance.com/en/terms> could not be loaded (the response carried navigation only), so what they say about data from `api.binance.com` is not known. What could be read is the separate "Binance Vision Dataset Terms", "Version: 1.0. Last Updated: August 26, 2026", <https://data.binance.vision/Binance_Vision-Terms_of_Use.pdf>, which cover the historical datasets "made available through data.binance.vision and associated endpoints", not the REST depth endpoint this snapshot used. For those datasets: "3.1. Datasets are provided to you under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International Public License" and "4.3. You shall not license, sub-license, sell, rent, lease, host, or commercially exploit the Datasets or any derivative real-time or historical data feeds." Terms for the endpoint used not read: not published.
+
+**Bitfinex.** The pages "Bitfinex API Terms of Service" (<https://www.bitfinex.com/legal/general/api-terms/>) and "Market Data Terms" (<https://www.bitfinex.com/legal/general/market-data/>) exist but returned no body text to the tools used. Not read: not published.
