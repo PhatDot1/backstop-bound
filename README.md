@@ -40,7 +40,7 @@ Proofs, assumptions and limitations are in the paper: [`paper/backstop_bound.md`
 
 ## Machine-checked
 
-The algebraic results have been formalised and proved in Lean 4 in a separate repository named `perp-lean` (files `Backstop.lean`, `BackstopFees.lean`, `NotionalBook.lean`; commit `e0b204f`, 393 theorems audited for the axioms they use).
+The algebraic results have been formalised and proved in Lean 4 in a separate repository named `perp-lean` (`perp-lean` v0.4.0, 394 audited statements; files `Backstop.lean`, `BackstopFees.lean`, `NotionalBook.lean`).
 
 - **Formalised:** Theorem 1 (loss formula, break-even price, transfer condition, budget bound); Remark 1 (conservation for any fills; the vault's loss does not rise when every fill is at or below the final price); Theorem 2; Theorem 3 (general statement and the quadratic cost, with attainment); Corollary 1, Corollary 2 for the quadratic cost, Corollaries 3 and 4, Corollary 5 for integer exponents; Theorem 4's profit bound and piecewise cap; Theorem 5 parts 1 to 4 and Corollary 6; Proposition 1 and Proposition 2 (the threshold form, its one-direction remark, the headroom and band bounds, and the one-side reading of a two-sided cap); the finite weighted-median cost bounds and the constant-product formula.
 - **Not formalised:** Theorem 1's equality clause (one direction only) and the loss after auto-deleveraging; uniqueness of the minimiser in Theorem 3; Corollary 2's generalisation by a limit; Corollary 5 for real exponents; Theorem 4's supremum, equality case, continuity and monotonicity; Theorem 5's case of positive alpha with non-positive sigma beyond the quadratic cost, and uniqueness; Section 5.2's integral formula and first-order claims.
@@ -113,14 +113,14 @@ Result of the test run recorded with this version (one line per test is in `data
 
 ```
 tests/test_book.py: 10 passed of 10
-tests/test_cap_unit.py: 8 passed of 8
+tests/test_cap_unit.py: 9 passed of 9
 tests/test_model.py: 22 passed of 22
 tests/test_oi_unit.py: 15 passed of 15
 tests/test_reservoir_model.py: 16 passed of 16
 tests/test_reservoir_results.py: 12 passed of 12
 tests/test_sim.py: 8 passed of 8
 tests/test_tables.py: 20 passed of 20
-111 passed in 9.66s
+112 passed in 10.99s
 ```
 <!-- GENERATED:TESTS:END -->
 

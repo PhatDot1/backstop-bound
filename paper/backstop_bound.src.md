@@ -1,6 +1,6 @@
 # A loss bound and a safe open-interest cap for liquidation-backstop vaults
 
-*Working paper, version 0.3.0 (December 2026). Author: Patrick S J Loughran.*
+*Working paper, version 0.3.1 (December 2026). Author: Patrick S J Loughran.*
 
 ## Abstract
 
@@ -316,9 +316,9 @@ The simulator implements the same model as the theorems, so these tests check th
 
 ### 9.1 Machine-checked statements
 
-The algebraic statements of Sections 4 to 6 have been formalised and proved in Lean 4, in a separate repository named `perp-lean` (files `Backstop.lean`, `BackstopFees.lean` and `NotionalBook.lean`, commit `e0b204f`, in which 393 theorems are audited for the axioms they use), against this paper and `docs/THEOREMS.md`. The statements there are over an arbitrary linearly ordered field, for an upward push against a short; a square root is replaced by a non-negative number with the stated square, and an infimum by a greatest-lower-bound statement on an explicit set.
+The algebraic statements of Sections 4 to 6 have been formalised and proved in Lean 4, in a separate repository named `perp-lean` (`perp-lean` v0.4.0, 394 audited statements; files `Backstop.lean`, `BackstopFees.lean` and `NotionalBook.lean`), against this paper and `docs/THEOREMS.md`. The statements there are over an arbitrary linearly ordered field, for an upward push against a short; a square root is replaced by a non-negative number with the stated square, and an infimum by a greatest-lower-bound statement on an explicit set.
 
-Formalised as stated: Theorem 1 (the loss formula and its path independence, the break-even price, the transfer condition, the budget bound); the conservation in Remark 1 for any fills, and the statement that the vault's loss does not rise when every fill is at or below the final price, together with the counterexample quoted there; Theorem 2; Theorem 3 in general and for the quadratic cost, including attainment of both infima; Corollary 1 for $L_{\max}>1$; Corollary 2 for the quadratic cost; Corollaries 3 and 4; Theorem 4's profit bound and piecewise cap, and $K^*(V)\ge 4sE$; Theorem 5 parts 1 to 4 and Corollary 6; Proposition 1; Proposition 2 in the form with a threshold (`cap_bounds_threshold`), with the remark that an unlisted market's cap is above its open interest whenever a market that has reached its cap is listed (`cap_above_of_unlisted`, `listed_of_at_cap`), the headroom of an unlisted market (`unlisted_headroom`), the bounds when the threshold is known only to lie in a band (`cap_bounds_threshold_band`, `listed_cap_le_mul`) and the one-side reading of a two-sided cap (`cap_bounds_one_side`); the finite weighted-median cost bounds and the constant-product formula of Section 5.2.
+Formalised as stated: Theorem 1 (the loss formula and its path independence, the break-even price, the transfer condition, the budget bound); the conservation in Remark 1 for any fills, and the statement that the vault's loss does not rise when every fill is at or below the final price, together with the counterexample quoted there; Theorem 2; Theorem 3 in general and for the quadratic cost, including attainment of both infima; Corollary 1 for $L_{\max}>1$; Corollary 2 for the quadratic cost; Corollaries 3 and 4; Theorem 4's profit bound and piecewise cap, and $K^*(V)\ge 4sE$; Theorem 5 parts 1 to 4 and Corollary 6; Proposition 1; Proposition 2 in the form with a threshold (`cap_bounds_threshold`), with the remark that an unlisted market's cap is above its open interest whenever a market that has reached its cap is listed (`cap_above_of_unlisted`, `listed_of_at_cap`), the headroom of an unlisted market (`unlisted_headroom`), the bounds when the threshold is known only to lie in a band (`cap_bounds_threshold_band`, `listed_cap_le_mul`) and the one-side reading of a two-sided cap (`cap_bounds_one_side`); the finite weighted-median cost bounds of Section 5.2 and the constant-product formula of Section 7.1.
 
 Not formalised:
 

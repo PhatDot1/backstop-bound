@@ -25,7 +25,7 @@ Two findings of these readings were declined. `griefing_factor` divides by zero 
 
 ## 4. Machine-checked statements
 
-The algebraic statements are proved in Lean 4 in the repository `perp-lean` (commit `e0b204f`, 393 theorems audited for the axioms they use), including Proposition 2 in its threshold form. What is and is not formalised is listed in `docs/THEOREMS.md`, Section 9. The formalisation covers algebra and order-book combinatorics, not the modelling assumptions and not any number computed from data.
+The algebraic statements are proved in Lean 4 in the repository `perp-lean` (v0.4.0, 394 audited statements), including Proposition 2 in its threshold form. What is and is not formalised is listed in `docs/THEOREMS.md`, Section 9. The formalisation covers algebra and order-book combinatorics, not the modelling assumptions and not any number computed from data.
 
 ## 5. The takeover study (Section 7.2)
 

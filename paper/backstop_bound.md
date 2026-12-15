@@ -1,6 +1,6 @@
 # A loss bound and a safe open-interest cap for liquidation-backstop vaults
 
-*Working paper, version 0.3.0 (December 2026). Author: Patrick S J Loughran.*
+*Working paper, version 0.3.1 (December 2026). Author: Patrick S J Loughran.*
 
 ## Abstract
 
@@ -491,7 +491,7 @@ The tables take $s=b$, the lowest margin ratio an open account can have. Section
 
 *Units.* Proposition 2 uses no number in the venue's unit; it needs only that the venue compares its cap with open interest in one and the same unit. On the market measured both are two-sided. For validator-operated markets the unit of the cap is not known and that much is assumed. A cap on the two-sided figure is a cap of half that amount on each side, and it is this one-side equivalent that is compared below with $K^*$, a cap on one side. The price at which the venue values open interest for its test can differ from the mark price used here (on the testnet it fitted the larger of the oracle price and the order's price). The smallest ratio of open interest to $K^*$ among the markets counted in the first item is 2.49, so a difference of a few per cent in price changes no count.
 
-- **Markets not on the list.** By Proposition 2 (i) their cap is above current open interest. This uses only that a market whose open interest has reached its cap is listed, which holds for any threshold $\theta\le 1$; where the band begins does not matter. In 174 of them open interest is itself above $K^*$ (169 on the strict figure), so the venue's cap is above $K^*$ whatever its value. In at least 174 of 178 evaluated markets, holding 99.92% of listed open interest, **the venue's own cap does not keep open interest inside the static safe cap** (169 of 174 and 79.9% on the strict figure). If the measured threshold applies, more follows: the cap is above 1.09 times current open interest, so open interest 9% higher than today's would still be inside the venue's cap in each of these markets. How fast it could be added is a separate limit (Section 8.4).
+- **Markets not on the list.** By Proposition 2 (i) their cap is above current open interest. This uses only that a market whose open interest has reached its cap is listed, which holds for any threshold $\theta\le 1$; where the band begins does not matter. In 174 of them open interest is itself above $K^*$ (169 on the strict figure), so the venue's cap is above $K^*$ whatever its value. In at least 174 of 178 evaluated markets, holding 99.92% of listed open interest, **the venue's own cap does not keep open interest inside the static safe cap** (169 of 174 and 79.9% on the strict figure). If the measured threshold applies, more follows: the cap is above 1.08 times current open interest, so open interest 8% higher than today's would still be inside the venue's cap in each of these markets. How fast it could be added is a separate limit (Section 8.4).
 - **Markets on the list.** `perpsAtOpenInterestCap` named 2 listed markets at the snapshot: SAGA (open interest on one side 813.5k, 11.2 times $K^*$); HMSTR (open interest on one side 910.7k, 171 times $K^*$). A listed market need not be full. Proposition 2 (ii) gives a cap below 1.12 times current open interest, and a listed market may still admit new positions, up to about a tenth of its cap. One side of the contracts now open is worth 11.2 and 171 times today's $K^*$, so the cap is below 12.6 and 192 times $K^*$; it is below $K^*$ itself only if the cap, the price or the books have moved by about that factor since those contracts were admitted. (The endpoint also names delisted markets, among them JELLY, with zero open interest.)
 
 The venue has said caps would be "dynamic relative to market cap" [S8]. The rule and its level are not published and are not estimated here.
@@ -550,22 +550,22 @@ Result of the test run recorded with this version (one line per test is in `data
 
 ```
 tests/test_book.py: 10 passed of 10
-tests/test_cap_unit.py: 8 passed of 8
+tests/test_cap_unit.py: 9 passed of 9
 tests/test_model.py: 22 passed of 22
 tests/test_oi_unit.py: 15 passed of 15
 tests/test_reservoir_model.py: 16 passed of 16
 tests/test_reservoir_results.py: 12 passed of 12
 tests/test_sim.py: 8 passed of 8
 tests/test_tables.py: 20 passed of 20
-111 passed in 9.66s
+112 passed in 10.99s
 ```
 <!-- GENERATED:TESTS:END -->
 
 ### 9.1 Machine-checked statements
 
-The algebraic statements of Sections 4 to 6 have been formalised and proved in Lean 4, in a separate repository named `perp-lean` (files `Backstop.lean`, `BackstopFees.lean` and `NotionalBook.lean`, commit `e0b204f`, in which 393 theorems are audited for the axioms they use), against this paper and `docs/THEOREMS.md`. The statements there are over an arbitrary linearly ordered field, for an upward push against a short; a square root is replaced by a non-negative number with the stated square, and an infimum by a greatest-lower-bound statement on an explicit set.
+The algebraic statements of Sections 4 to 6 have been formalised and proved in Lean 4, in a separate repository named `perp-lean` (`perp-lean` v0.4.0, 394 audited statements; files `Backstop.lean`, `BackstopFees.lean` and `NotionalBook.lean`), against this paper and `docs/THEOREMS.md`. The statements there are over an arbitrary linearly ordered field, for an upward push against a short; a square root is replaced by a non-negative number with the stated square, and an infimum by a greatest-lower-bound statement on an explicit set.
 
-Formalised as stated: Theorem 1 (the loss formula and its path independence, the break-even price, the transfer condition, the budget bound); the conservation in Remark 1 for any fills, and the statement that the vault's loss does not rise when every fill is at or below the final price, together with the counterexample quoted there; Theorem 2; Theorem 3 in general and for the quadratic cost, including attainment of both infima; Corollary 1 for $L_{\max}>1$; Corollary 2 for the quadratic cost; Corollaries 3 and 4; Theorem 4's profit bound and piecewise cap, and $K^*(V)\ge 4sE$; Theorem 5 parts 1 to 4 and Corollary 6; Proposition 1; Proposition 2 in the form with a threshold (`cap_bounds_threshold`), with the remark that an unlisted market's cap is above its open interest whenever a market that has reached its cap is listed (`cap_above_of_unlisted`, `listed_of_at_cap`), the headroom of an unlisted market (`unlisted_headroom`), the bounds when the threshold is known only to lie in a band (`cap_bounds_threshold_band`, `listed_cap_le_mul`) and the one-side reading of a two-sided cap (`cap_bounds_one_side`); the finite weighted-median cost bounds and the constant-product formula of Section 5.2.
+Formalised as stated: Theorem 1 (the loss formula and its path independence, the break-even price, the transfer condition, the budget bound); the conservation in Remark 1 for any fills, and the statement that the vault's loss does not rise when every fill is at or below the final price, together with the counterexample quoted there; Theorem 2; Theorem 3 in general and for the quadratic cost, including attainment of both infima; Corollary 1 for $L_{\max}>1$; Corollary 2 for the quadratic cost; Corollaries 3 and 4; Theorem 4's profit bound and piecewise cap, and $K^*(V)\ge 4sE$; Theorem 5 parts 1 to 4 and Corollary 6; Proposition 1; Proposition 2 in the form with a threshold (`cap_bounds_threshold`), with the remark that an unlisted market's cap is above its open interest whenever a market that has reached its cap is listed (`cap_above_of_unlisted`, `listed_of_at_cap`), the headroom of an unlisted market (`unlisted_headroom`), the bounds when the threshold is known only to lie in a band (`cap_bounds_threshold_band`, `listed_cap_le_mul`) and the one-side reading of a two-sided cap (`cap_bounds_one_side`); the finite weighted-median cost bounds of Section 5.2 and the constant-product formula of Section 7.1.
 
 Not formalised:
 

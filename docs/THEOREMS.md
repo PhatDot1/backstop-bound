@@ -142,7 +142,7 @@ If $r\le s$ both alternatives fail for every $N>4sE$ (the first because $2Er\le2
 
 **Cost of a weighted-median oracle (Section 5.2 of the paper), finite form.** *Hypotheses.* A finite index set $I$, weights $\omega_i>0$, costs $c_i\ge0$, $W=\sum_i\omega_i$. $C_{\text{maj}}=\min\{\sum_{i\in S}c_i: S\subseteq I,\ \sum_{i\in S}\omega_i\ge W/2\}$, $C_{\text{all}}=\sum_ic_i$. *Statement.* $C_{\text{maj}}\le C_{\text{all}}$. If $c_i\le\bar c_i$ for all $i$ and $J\subseteq I$, then $C_{\text{maj}}\le\min\{\sum_{i\in S}\bar c_i:S\subseteq J,\ \sum_{i\in S}\omega_i\ge W/2\}$ (the minimum over a subfamily with larger costs: this is the upper bound used in Section 8 of the paper, with $J$ the venues whose cost is fully visible and $\bar c_i=c_i$ on $J$). If $\underline c_i\le c_i$ for all $i$ then $\min_S\sum_{i\in S}\underline c_i\le C_{\text{maj}}$ (the lower bound).
 
-**Constant-product pool (used in Section 7 of the paper).** For $x_0,y_0>0$, $r\ge1$: the reserves $(x_0/\sqrt r,\ y_0\sqrt r)$ have the same product and price ratio $r\,y_0/x_0$; the quote paid is $y_0(\sqrt r-1)$, the tokens received $x_0(1-1/\sqrt r)$, worth $y_0(1-1/\sqrt r)$ at the old price; the difference is $y_0(\sqrt r+1/\sqrt r-2)\ge0$.
+**Constant-product pool (used in Section 7.1 of the paper).** For $x_0,y_0>0$, $r\ge1$: the reserves $(x_0/\sqrt r,\ y_0\sqrt r)$ have the same product and price ratio $r\,y_0/x_0$; the quote paid is $y_0(\sqrt r-1)$, the tokens received $x_0(1-1/\sqrt r)$, worth $y_0(1-1/\sqrt r)$ at the old price; the difference is $y_0(\sqrt r+1/\sqrt r-2)\ge0$.
 
 ## 8. Points at which a statement is easy to misstate
 
@@ -159,7 +159,7 @@ If $r\le s$ both alternatives fail for every $N>4sE$ (the first because $2Er\le2
 
 ## 9. Machine-checked
 
-The statements of this file have been formalised in Lean 4 in a separate repository named `perp-lean` (files `Backstop.lean`, `BackstopFees.lean`, `NotionalBook.lean`; commit `e0b204f`, 393 theorems audited for the axioms they use), over an arbitrary linearly ordered field. A square root is replaced by a non-negative witness with the stated square; an infimum by a greatest-lower-bound statement; no limit is used.
+The statements of this file have been formalised in Lean 4 in a separate repository named `perp-lean` (`perp-lean` v0.4.0, 394 audited statements; files `Backstop.lean`, `BackstopFees.lean`, `NotionalBook.lean`), over an arbitrary linearly ordered field. A square root is replaced by a non-negative witness with the stated square; an infimum by a greatest-lower-bound statement; no limit is used.
 
 **Formalised as stated.**
 
@@ -169,7 +169,7 @@ The statements of this file have been formalised in Lean 4 in a separate reposit
 - Corollary 1 for $L_{\max}>1$ and separately at $L_{\max}=1$; Corollary 2 for the quadratic cost; Corollaries 3 and 4; Corollary 5 for integer exponents.
 - Theorem 4: the profit bound, the piecewise cap, $K^*(V)\ge4sE$.
 - Theorem 5: parts 1 to 4; Corollary 6.
-- Proposition 1; Proposition 2 in the form with a threshold (`cap_bounds_threshold`), with the remark that an unlisted market's cap is above its open interest whenever a market that has reached its cap is listed (`cap_above_of_unlisted`, `listed_of_at_cap`), the headroom of an unlisted market (`unlisted_headroom`), the bounds when the threshold is known only to lie in a band (`cap_bounds_threshold_band`, `listed_cap_le_mul`) and the one-side reading of a two-sided cap (`cap_bounds_one_side`), all in `BackstopFees.lean`; the finite weighted-median bounds; the constant-product formula.
+- Proposition 1; Proposition 2 in the form with a threshold (`cap_bounds_threshold`), with the remark that an unlisted market's cap is above its open interest whenever a market that has reached its cap is listed (`cap_above_of_unlisted`, `listed_of_at_cap`), the headroom of an unlisted market (`unlisted_headroom`), the bounds when the threshold is known only to lie in a band (`cap_bounds_threshold_band`, `listed_cap_le_mul`) and the one-side reading of a two-sided cap (`cap_bounds_one_side`), all in `BackstopFees.lean`; the finite weighted-median bounds; the constant-product formula of Section 7 of this file.
 
 **Not formalised.**
 

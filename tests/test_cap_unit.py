@@ -108,3 +108,12 @@ def test_printed_bounds_are_rounded_in_the_safe_direction():
     assert B.up(1.12) == "1.12" and B.dn(1.09) == "1.09"            # exact values are left alone
     paper = (ROOT / "paper" / "backstop_bound.md").read_text(encoding="utf-8")
     assert "below 12.6 and 192 times $K^*$" in paper and "191 times" not in paper
+
+
+def test_headroom_figures_follow_from_the_band_as_printed():
+    lo, hi = float(B.dn(A["list_not_listed_max_over_cap"], 4)), float(B.up(A["list_listed_min_over_cap"], 4))
+    paper = (ROOT / "paper" / "backstop_bound.md").read_text(encoding="utf-8")
+    assert B.dn(1 / hi) == "1.08" and B.pct_dn(1 / hi - 1) == "8%" and B.up(1 / lo) == "1.12"
+    assert 1.08 * hi < 1 < 1.12 * lo
+    assert "the cap is above 1.08 times current open interest, so open interest 8% higher" in paper
+    assert "a cap below 1.12 times current open interest" in paper

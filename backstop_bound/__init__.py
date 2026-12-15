@@ -24,4 +24,4 @@ from .model import (  # noqa: F401
 )
 from .book import Book, cheapest_majority, linear_book, oracle_cost, weighted_median_upper  # noqa: F401
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
