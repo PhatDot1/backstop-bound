@@ -1,0 +1,41 @@
+{
+ "started_utc": "2026-12-15T12:23:44Z",
+ "poll_seconds": 120.0,
+ "poll_interval_seconds": 2.0,
+ "tolerance": 0.02,
+ "lead_s": 4.0,
+ "lag_s": 1.0,
+ "isolation_s": 6.0,
+ "exchanges": {
+  "validator-operated": {
+   "markets_polled": 179,
+   "markets_with_usable_changes": 21,
+   "changes": 21,
+   "equal_to_size": 0,
+   "twice_size": 10,
+   "below_size": 6,
+   "between_size_and_twice": 5,
+   "above_twice_size": 0,
+   "largest_ratio": 2.0000000000007625,
+   "reading": "both sides"
+  },
+  "xyz": {
+   "markets_polled": 133,
+   "markets_with_usable_changes": 13,
+   "changes": 14,
+   "equal_to_size": 1,
+   "twice_size": 10,
+   "below_size": 2,
+   "between_size_and_twice": 1,
+   "above_twice_size": 0,
+   "largest_ratio": 2.000000000005467,
+   "reading": "both sides"
+  }
+ },
+ "all": {
+  "changes": 35,
+  "twice_size": 20,
+  "between_size_and_twice": 6,
+  "above_twice_size": 0
+ }
+}

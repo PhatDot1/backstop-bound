@@ -30,10 +30,10 @@ def test_headline_counts():
     assert sum(r["ratio_oi_to_cap"] > 1 for r in EV) == 176
     assert T["summary"]["exceeding"] == 176 and T["summary"]["evaluated"] == 178
     assert T["summary"]["median_ratio"] == pytest.approx(statistics.median(r["ratio_oi_to_cap"] for r in EV))
-    assert T["summary"]["median_ratio"] == pytest.approx(81.8, abs=0.05)
-    assert T["summary_all_venues"]["exceeding"] == 116
+    assert T["summary"]["median_ratio"] == pytest.approx(40.9, abs=0.05)
+    assert T["summary_all_venues"]["exceeding"] == 111
     assert T["summary_all_venues"]["evaluated"] == 124
-    assert T["summary_all_venues"]["median_ratio"] == pytest.approx(9.43, abs=0.005)
+    assert T["summary_all_venues"]["median_ratio"] == pytest.approx(4.71, abs=0.005)
 
 
 def test_coverage_of_open_interest():
@@ -42,17 +42,17 @@ def test_coverage_of_open_interest():
     assert cv["oi_listed_usd"] == pytest.approx(total)
     assert cv["above"]["markets"] == 176
     assert cv["above"]["oi_usd"] / total == pytest.approx(0.9999, abs=5e-5)
-    assert [r["coin"] for r in EV if r["classification"] == "below_on_range"] == ["NXPC"]
-    assert [r["coin"] for r in EV if r["classification"] == "undetermined"] == ["ACE"]
+    assert [r["coin"] for r in EV if r["classification"] == "below_on_range"] == ["NXPC", "ACE"]
+    assert [r["coin"] for r in EV if r["classification"] == "undetermined"] == []
     assert [r["coin"] for r in ROWS if r.get("ratio_oi_to_cap") is None] == ["BIGTIME"]
 
 
 def test_strict_majority_with_unobserved_weight():
     rb = T["coverage"]["robust"]
     have = [r for r in EV if r.get("robust")]
-    assert (rb["above"], rb["evaluated"]) == (172, 174) == (sum(r["robust"]["ratio_oi_to_cap"] > 1 for r in have), len(have))
-    assert rb["median_ratio"] == pytest.approx(43.1, abs=0.05)
-    assert rb["above_not_at_cap"] == 170
+    assert (rb["above"], rb["evaluated"]) == (171, 174) == (sum(r["robust"]["ratio_oi_to_cap"] > 1 for r in have), len(have))
+    assert rb["median_ratio"] == pytest.approx(21.5, abs=0.05)
+    assert rb["above_not_at_cap"] == 169
     assert sorted(r["coin"] for r in EV if not r.get("robust")) == ["HYPE", "MOVE", "PURR", "REZ"]
     for r in have:      # requiring more weight can only raise the cap
         assert r["robust"]["cap"] >= r["majority"]["cap"] * (1 - 1e-9)
@@ -62,10 +62,42 @@ def test_strict_majority_with_unobserved_weight():
 def test_initial_margin_variant():
     si = T["coverage"]["s_initial"]
     assert (si["above"], si["evaluated"]) == (174, 175)
-    assert si["median_ratio"] == pytest.approx(52.0, abs=0.05)
+    assert si["median_ratio"] == pytest.approx(26.0, abs=0.05)
     for r in EV:
         if r.get("s_initial"):
             assert r["s_initial"]["cap"] >= r["majority"]["cap"] * (1 - 1e-9)
+
+
+def test_open_interest_is_one_side_of_the_reported_field():
+    """The venue's field counts both sides (scripts/check_oi_unit.py); the model's leg is one side."""
+    assert T["assumptions"]["oi_field_sides"] == 2.0
+    for r in ROWS:
+        assert r["oi_usd"] == pytest.approx(r["oi_reported_usd"] / 2.0)
+    cv = T["coverage"]
+    assert cv["oi_reported_listed_usd"] == pytest.approx(2.0 * cv["oi_listed_usd"])
+    assert cv["oi_reported_listed_usd"] == pytest.approx(5670.7e6, rel=1e-5)      # the field, as in version 0.2.0
+    assert cv["oi_listed_usd"] == pytest.approx(2835.4e6, rel=2e-5)
+    for r in EV:
+        assert r["ratio_oi_to_cap"] == pytest.approx(r["oi_usd"] / r["K_star"])
+    with open(PROC / T["snapshot_id"] / "hyperliquid_markets.csv", newline="") as f:
+        for row in csv.DictReader(f):
+            assert float(row["oi_usd"]) == pytest.approx(float(row["oi_reported_both_sides_usd"]) / 2.0, abs=0.011)
+
+
+def test_unit_check_result_if_stored():
+    p = PROC / "oi_unit_check.json"
+    if not p.exists():
+        pytest.skip("no stored run of scripts/check_oi_unit.py")
+    u = json.loads(p.read_text(encoding="utf-8"))
+    assert u["all"]["above_twice_size"] == 0
+    assert u["all"]["twice_size"] + u["all"]["between_size_and_twice"] > 0     # impossible for a one-sided field
+    assert all(x["reading"] in ("both sides", "undetermined") for x in u["exchanges"].values())
+    # DATA.md quotes the stored run by hand
+    text = (ROOT / "DATA.md").read_text(encoding="utf-8")
+    ex = list(u["exchanges"].values())
+    assert (f"found {u['all']['changes']} isolated changes, of which {u['all']['twice_size']} were exactly twice the traded "
+            f"size ({ex[0]['twice_size']} on validator-operated markets, {ex[1]['twice_size']} on a builder-deployed exchange), "
+            f"{u['all']['between_size_and_twice']} between once and twice") in text
 
 
 def test_classification_is_consistent_with_the_bounds():
@@ -86,7 +118,7 @@ def test_classification_is_consistent_with_the_bounds():
 def test_net_of_fees_and_top_tier():
     n = T["net_of_fees"]
     assert (n["exceeding"], n["evaluated"]) == (176, 178)
-    assert n["median_ratio"] == pytest.approx(75.5, abs=0.05)
+    assert n["median_ratio"] == pytest.approx(37.8, abs=0.05)
     assert n["fees"] == {"perp_taker": 0.00045, "perp_maker": 0.00015, "spot": 0.0010,
                          "funding_cap_per_hour": 0.005, "hold_hours": 1.0}
     for r in EV:   # costs can only raise the cap
@@ -110,9 +142,17 @@ def test_venue_caps():
 def test_builder_exchanges():
     bs = T["builder_summary"]
     assert bs["markets"] == 192 and bs["at_cap"] == 0
-    assert bs["oi_usd"] == pytest.approx(4.26e9, rel=2e-3)
+    assert bs["oi_reported_usd"] == pytest.approx(4.26e9, rel=2e-3)
+    assert bs["oi_usd"] == pytest.approx(bs["oi_reported_usd"] / 2)
     assert bs["caps_sum_usd"] == pytest.approx(20.027e9, rel=1e-6)
-    assert bs["utilisation_max"] == pytest.approx(0.717, abs=1e-3)
+    # the unit of the published caps is not established: both readings are stored
+    assert bs["cap_counts_both_sides"]["utilisation_max"] == pytest.approx(0.717, abs=1e-3)
+    assert bs["cap_counts_one_side"]["utilisation_max"] == pytest.approx(0.359, abs=1e-3)
+    assert bs["cap_counts_both_sides"]["above_cap"] == 0 == bs["cap_counts_one_side"]["above_cap"]
+    for r in T["builder"]:
+        assert r["oi_usd"] == pytest.approx(r["oi_reported_usd"] / 2)
+        if r["oi_cap_usd"]:
+            assert r["oi_one_side_over_cap"] == pytest.approx(r["oi_reported_over_cap"] / 2)
     with open(PROC / T["snapshot_id"] / "builder_markets.csv", newline="") as f:
         assert sum(1 for _ in csv.DictReader(f)) == 192
 
@@ -149,8 +189,8 @@ def test_jelly_event_figures():
 
 def test_intervention_probability_quoted_for_the_median_market():
     q = model.intervention_probability_needed(T["summary"]["median_ratio"])
-    assert q == pytest.approx(0.89, abs=0.005)
-    assert model.intervention_probability_needed(T["coverage"]["robust"]["median_ratio"]) == pytest.approx(0.85, abs=0.005)
+    assert q == pytest.approx(0.84, abs=0.005)
+    assert model.intervention_probability_needed(T["coverage"]["robust"]["median_ratio"]) == pytest.approx(0.78, abs=0.005)
 
 
 @pytest.mark.parametrize("path", ["paper/backstop_bound.md", "README.md", "site/index.html"])
@@ -163,6 +203,7 @@ def test_text_quotes_the_stored_headline(path):
 def test_abstract_matches_tables():
     src = (ROOT / "paper" / "backstop_bound.src.md").read_text(encoding="utf-8")
     abstract = src.split("## Abstract")[1].split("## 1.")[0]
-    assert "176 of the 178" in abstract and "at least 174 of the 178" in abstract and "172 of 174" in abstract
-    assert "from about 82 to about 43" in abstract
+    assert "176 of the 178" in abstract and "at least 174 of the 178" in abstract and "171 of 174" in abstract
+    assert "from about 41 to about 22" in abstract
+    assert round(T["summary"]["median_ratio"]) == 41 and round(T["coverage"]["robust"]["median_ratio"]) == 22
     assert T["coverage"]["above"]["oi_usd"] / T["coverage"]["oi_listed_usd"] > 0.999

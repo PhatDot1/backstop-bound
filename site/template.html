@@ -154,7 +154,7 @@ ul{padding-left:20px;max-width:76ch} li{margin-bottom:6px}
   <div class="card"><div class="v" id="h5">&nbsp;</div><div class="k" id="h5k"></div></div>
   <div class="card"><div class="v" id="h6">&nbsp;</div><div class="k" id="h6k"></div></div>
 </div>
-<div class="note"><strong>Read this before the table.</strong> The cap here uses order books exactly as they stood, with no credit for replenishment, cross-venue arbitrage, the median construction of the mark price, or the venue's own controls, and it compares the cap with the whole open interest as if one actor held it. A ratio above 1 therefore does <em>not</em> mean a market can be profitably manipulated. It means resting depth alone does not make the open interest safe, and (see the next section) that the venue's open-interest cap is not what makes it safe either; the ratio is the multiple by which the real cost of displacing the oracle must exceed the static sweep cost. The largest ratios come from markets whose spot pairs are nearly empty and say the least. Use the ratio to rank markets and to size isolation buckets.</div>
+<div class="note"><strong>Read this before the table.</strong> The cap here uses order books exactly as they stood, with no credit for replenishment, cross-venue arbitrage, the median construction of the mark price, or the venue's own controls, and it compares the cap with one whole side of the open interest as if one actor held it. A ratio above 1 therefore does <em>not</em> mean a market can be profitably manipulated. It means resting depth alone does not make the open interest safe, and (see the next section) that the venue's open-interest cap is not what makes it safe either; the ratio is the multiple by which the real cost of displacing the oracle must exceed the static sweep cost. The largest ratios come from markets whose spot pairs are nearly empty and say the least. Use the ratio to rank markets and to size isolation buckets.</div>
 
 <div class="tools">
   <div class="f"><label for="q">Filter markets</label><input id="q" type="search" placeholder="e.g. SOL"></div>
@@ -165,7 +165,7 @@ ul{padding-left:20px;max-width:76ch} li{margin-bottom:6px}
   <thead><tr>
     <th class="l"><button data-k="c">Market</button></th>
     <th><button data-k="L">Max lev.</button></th>
-    <th><button data-k="oi">Open interest</button></th>
+    <th><button data-k="oi">Open interest (one side)</button></th>
     <th><button data-k="k">K*</button></th>
     <th><button data-k="d">Push at min.</button></th>
     <th class="l"><button data-k="rt">Route</button></th>
@@ -180,21 +180,21 @@ ul{padding-left:20px;max-width:76ch} li{margin-bottom:6px}
   <tbody></tbody>
 </table>
 </div>
-<p class="small muted" style="margin-top:10px">K*: numerical cap on the cheapest majority of oracle venues. Where public books are truncated the figure is an upper bound on the static cap ("bound"), so a ratio above 1 still means open interest is above the cap. "After fees": perpetual and spot fees and one hour of funding at the venue's cap, all charged to the manipulator. "Strict": more than half the oracle weight must be moved and weight that was not observed counts as unmovable. "All venues": every venue must be moved. 4sD&#x0302;: closed form with depth read at &delta; = 2s. "edge": the minimum sits at the limit of the visible book. "at cap": the venue reports the market at its open-interest cap. Markets that could not be evaluated are listed with the reason.</p>
+<p class="small muted" style="margin-top:10px">Open interest is one side of the market (the long positions, equal to the short positions), valued at the mark price: half the venue's <span class="mono">openInterest</span> field, which counts both sides. K*: numerical cap on the cheapest majority of oracle venues. Where public books are truncated the figure is an upper bound on the static cap ("bound"), so a ratio above 1 still means open interest is above the cap. "After fees": perpetual and spot fees and one hour of funding at the venue's cap, all charged to the manipulator. "Strict": more than half the oracle weight must be moved and weight that was not observed counts as unmovable. "All venues": every venue must be moved. 4sD&#x0302;: closed form with depth read at &delta; = 2s. "edge": the minimum sits at the limit of the visible book. "at cap": the venue reports the market at its open-interest cap. Markets that could not be evaluated are listed with the reason.</p>
 
 <h2 id="venue-caps">The venue's own open-interest caps</h2>
 <p id="capText"></p>
 <h3 style="margin-top:22px">Builder-deployed exchanges, where caps are published</h3>
 <p id="bdText"></p>
 <div class="tablewrap" style="max-height:420px;overflow-y:auto">
-<table id="bd"><thead><tr><th class="l">Market</th><th>Max lev.</th><th>Open interest</th><th>Published cap</th><th>OI / cap</th></tr></thead><tbody></tbody></table>
+<table id="bd"><thead><tr><th class="l">Market</th><th>Max lev.</th><th>Open interest, both sides (as reported)</th><th>Published cap</th><th>Reported / cap</th><th>One side / cap</th></tr></thead><tbody></tbody></table>
 </div>
 
 <h2 id="limits">Limits of the result</h2>
 <ul>
   <li><strong>Static books.</strong> Real books refill and arbitrageurs trade against a displaced price. The static cost is a lower bound that can be far below the true cost for actively traded assets; for the largest markets it is very far below.</li>
   <li><strong>Mark price.</strong> Liquidations use a mark price that is a median of several inputs; the model assumes it follows the oracle.</li>
-  <li><strong>Whole open interest.</strong> One actor rarely controls it all.</li>
+  <li><strong>A whole side of the open interest.</strong> The table uses one side of each market, half the venue's two-sided figure; one actor rarely controls all of it. Earlier versions of this page read the venue's figure as one-sided, which doubled every ratio.</li>
   <li><strong>The venue's response.</strong> Fees, funding and a fixed probability that the gain is cancelled are in the model. Whether a manipulator believes the venue will cancel the gain is the quantity the practical conclusion turns on, and it cannot be measured.</li>
   <li><strong>The venue's caps</strong> for its own markets are not published. The statements above rest on which markets are reported at their cap and on an inference from two of them.</li>
   <li><strong>Oracle composition</strong> per asset is not public; venues are matched by ticker with a 5 % price check. Only upward pushes are tabulated. Builder-deployed markets are not evaluated.</li>
@@ -296,10 +296,12 @@ const DATA = /*__DATA__*/null;
   $('capText').textContent = 'Hyperliquid does not publish the open-interest caps of its validator-operated markets; the API only names the markets currently at their cap. ' +
     'On the natural reading of that list, one statement follows. A market not at its cap has a cap above its open interest, and in ' + VC.not_at_cap_above_K_star +
     ' such markets (' + share(oiNc) + ' of listed open interest) open interest is itself above the static cap. In those markets the venue\'s cap is above the static cap, whatever its value. This compares levels; how much new open interest a market would admit is not public.';
-  $('bdText').textContent = BS.markets + ' builder-deployed markets, ' + usd(BS.oi_usd) + ' of open interest against published caps of ' + usd(BS.caps_sum_usd) +
-    '; ' + BS.at_cap + ' at cap; the median market uses ' + Math.round(100 * BS.utilisation_median) + ' % of its cap. Their prices are set by each deployer, so the static cap cannot be computed for them from spot order books.';
-  $('bd').tBodies[0].innerHTML = DATA.builder.map(b => '<tr><td class="mono">' + b.c + '</td><td>' + b.L + 'x</td><td>' + usd(b.oi) + '</td><td>' + usd(b.cap) +
-    '</td><td>' + (b.u == null ? '—' : Math.round(100 * b.u) + ' %') + '</td></tr>').join('');
+  $('bdText').textContent = BS.markets + ' builder-deployed markets, ' + usd(BS.oi_reported_usd) + ' of open interest as reported (both sides; ' + usd(BS.oi_usd) + ' on one side) against published caps of ' + usd(BS.caps_sum_usd) +
+    '; ' + BS.at_cap + ' at cap. Whether a published cap limits the two-sided figure or one side could not be established, because no market was at its cap, so both readings are shown: the median market uses ' +
+    Math.round(100 * BS.cap_counts_both_sides.utilisation_median) + ' % of its cap and the fullest ' + Math.round(100 * BS.cap_counts_both_sides.utilisation_max) + ' % if the cap counts both sides, ' +
+    Math.round(100 * BS.cap_counts_one_side.utilisation_median) + ' % and ' + Math.round(100 * BS.cap_counts_one_side.utilisation_max) + ' % if it counts one. Their prices are set by each deployer, so the static cap cannot be computed for them from spot order books.';
+  $('bd').tBodies[0].innerHTML = DATA.builder.map(b => '<tr><td class="mono">' + b.c + '</td><td>' + b.L + 'x</td><td>' + usd(b.oi2) + '</td><td>' + usd(b.cap) +
+    '</td><td>' + (b.u2 == null ? '—' : Math.round(100 * b.u2) + ' %') + '</td><td>' + (b.u1 == null ? '—' : Math.round(100 * b.u1) + ' %') + '</td></tr>').join('');
 
   let key = 'r', dir = -1;
   const tb = $('mk').tBodies[0];

@@ -13,6 +13,13 @@ computed from the stored order books, s = 1 / (3 Lmax) is the backstop
 threshold and w = max(1 / Lmax, 0.1) the transfer-margin floor. It then reports
 the ratio of current open interest to K*.
 
+Open interest here is one side of the market: the sum of the long positions,
+which equals the sum of the short positions. That is the quantity N of the
+model (one leg) and the most one actor could hold or the vault inherit.
+Hyperliquid's ``openInterest`` field counts both sides
+(``scripts/check_oi_unit.py``), so the field is halved; the field itself is
+kept next to it as ``oi_reported_usd``.
+
 Public REST books are truncated, so every reported cap is an *upper bound* on
 the static cap: for each push it uses the cheapest set of venues holding half
 the oracle weight among the venues whose cost is known exactly (see
@@ -61,6 +68,10 @@ HL_PRIMARY = {"HYPE", "PURR"}      # oracle documented as Hyperliquid-spot based
 PRICE_TOL = 0.05                   # venue mid must be within 5 % of the Hyperliquid oracle
 GRID_POINTS = 120
 DELTA_CAP = 5.0
+# Hyperliquid's ``openInterest`` counts the long and the short side of every contract: across
+# isolated trades it changes by up to twice the traded size (scripts/check_oi_unit.py). The
+# model's N is one leg, so one side = field / OI_FIELD_SIDES.
+OI_FIELD_SIDES = 2.0
 # Costs outside the order book, used for the "net of fees" figures (Theorem 5).
 # Perp fees: Hyperliquid base tier [S38]. Spot fee: an assumed 0.10 % per side,
 # the base taker tier on the large venues. Funding: the documented cap [S39]
@@ -368,7 +379,13 @@ def spot_ticker(coin: str) -> str:
 
 
 def builder_rows(snap: Path):
-    """Open interest and published caps of builder-deployed exchanges."""
+    """Open interest and published caps of builder-deployed exchanges.
+
+    Whether a published cap limits the two-sided figure the venue reports or
+    one side of it could not be established (no market was at its cap), so the
+    use of the cap is given on both readings: ``oi_reported_over_cap`` if the
+    cap is in the unit of the reported field, ``oi_one_side_over_cap`` if it
+    limits one side."""
     rows, dexs = [], []
     base = snap / "hyperliquid" / "dex"
     for d in sorted(base.iterdir()) if base.exists() else []:
@@ -383,13 +400,17 @@ def builder_rows(snap: Path):
         for a, c in zip(meta["universe"], ctxs):
             if a.get("isDelisted"):
                 continue
-            oi = float(c["openInterest"]) * float(c["markPx"] or 0.0)
+            reported = float(c["openInterest"]) * float(c["markPx"] or 0.0)
+            oi = reported / OI_FIELD_SIDES
             oi_dex += oi
             cap = caps.get(a["name"])
             rows.append({"dex": d.name, "coin": a["name"], "max_leverage": float(a["maxLeverage"]),
-                         "oi_usd": oi, "oi_cap_usd": cap, "at_oi_cap": a["name"] in at,
-                         "oi_over_cap": oi / cap if cap else None})
+                         "oi_usd": oi, "oi_reported_usd": reported, "oi_cap_usd": cap,
+                         "at_oi_cap": a["name"] in at,
+                         "oi_reported_over_cap": reported / cap if cap else None,
+                         "oi_one_side_over_cap": oi / cap if cap else None})
         dexs.append({"dex": d.name, "markets": len(rows) - n0, "oi_usd": oi_dex,
+                     "oi_reported_usd": oi_dex * OI_FIELD_SIDES,
                      "total_oi_cap_usd": float(lim["totalOiCap"]) if lim else None,
                      "oi_size_cap_per_market": float(lim["oiSzCapPerPerp"]) if lim else None})
     return rows, dexs
@@ -399,7 +420,8 @@ def coverage(rows):
     """Open interest by class. 'above': open interest exceeds an upper bound on
     the static cap. 'below_on_range': it is at or below a lower bound valid for
     every push examined. 'undetermined': between the two."""
-    out = {"oi_listed_usd": sum(r["oi_usd"] for r in rows), "markets": len(rows)}
+    out = {"oi_listed_usd": sum(r["oi_usd"] for r in rows),
+           "oi_reported_listed_usd": sum(r["oi_reported_usd"] for r in rows), "markets": len(rows)}
     for k in ("above", "below_on_range", "undetermined"):
         rs = [r for r in rows if r.get("classification") == k]
         out[k] = {"markets": len(rs), "oi_usd": sum(r["oi_usd"] for r in rs)}
@@ -442,12 +464,18 @@ def venue_caps(rows):
 
 def builder_summary(b_rows):
     capped = [r for r in b_rows if r["oi_cap_usd"]]
-    u = sorted(r["oi_over_cap"] for r in capped)
-    return {"markets": len(b_rows), "oi_usd": sum(r["oi_usd"] for r in b_rows),
-            "markets_with_cap": len(capped), "caps_sum_usd": sum(r["oi_cap_usd"] for r in capped),
-            "at_cap": sum(1 for r in b_rows if r["at_oi_cap"]),
-            "utilisation_median": statistics.median(u) if u else None, "utilisation_max": u[-1] if u else None,
-            "above_90pct_of_cap": sum(1 for x in u if x >= 0.9)}
+    out = {"markets": len(b_rows), "oi_usd": sum(r["oi_usd"] for r in b_rows),
+           "oi_reported_usd": sum(r["oi_reported_usd"] for r in b_rows),
+           "markets_with_cap": len(capped), "caps_sum_usd": sum(r["oi_cap_usd"] for r in capped),
+           "at_cap": sum(1 for r in b_rows if r["at_oi_cap"]),
+           "cap_unit": "not established: no market was at its cap; both readings are reported"}
+    for name, key in (("cap_counts_both_sides", "oi_reported_over_cap"), ("cap_counts_one_side", "oi_one_side_over_cap")):
+        u = sorted(r[key] for r in capped)
+        out[name] = {"utilisation_median": statistics.median(u) if u else None,
+                     "utilisation_max": u[-1] if u else None,
+                     "above_90pct_of_cap": sum(1 for x in u if x >= 0.9),
+                     "above_cap": sum(1 for x in u if x > 1.0)}
+    return out
 
 
 def summarise(rs, key_ratio):
@@ -485,11 +513,13 @@ def main() -> int:
         tiers = (tables.get(a.get("marginTableId"), {}).get("marginTiers")
                  or [{"lowerBound": "0.0", "maxLeverage": lmax}])
         oracle, mark = float(c["oraclePx"]), float(c["markPx"])
-        oi_usd = float(c["openInterest"]) * mark
+        oi_reported = float(c["openInterest"]) * mark       # both sides, as the venue reports it
+        oi_usd = oi_reported / OI_FIELD_SIDES               # one side: the model's N
         s = M.backstop_fraction(lmax)
         w = max(1.0 / lmax, 0.1)
         row = {"coin": coin, "max_leverage": lmax, "margin_tiers": tiers, "s": s, "w": w,
-               "oracle_px": oracle, "mark_px": mark, "oi_usd": oi_usd, "at_oi_cap": coin in at_cap,
+               "oracle_px": oracle, "mark_px": mark, "oi_usd": oi_usd, "oi_reported_usd": oi_reported,
+               "at_oi_cap": coin in at_cap,
                "day_volume_usd": float(c["dayNtlVlm"])}
         books, excluded, times = load_books(snap, coin, oracle)
         upper_only = False
@@ -582,7 +612,7 @@ def main() -> int:
             lr = {"symbol": sym, "initial_margin": im, "maintenance_margin": mm, "closeout_margin": co,
                   "oi_usd": float(d["open_interest_usd"]) if d.get("open_interest_usd") else None,
                   "strategy_index": d.get("strategy_index"), "cap_over_depth": 4.0 * co,
-                  "K_star_proxy": None, "ratio_oi_to_cap_proxy": None,
+                  "K_star_proxy": None, "ratio_oi_to_cap_proxy": None, "ratio_half_oi_to_cap_proxy": None,
                   "proxy_status": "no matching spot books in snapshot"}
             hl = by_coin.get(hl_name)
             if hl and hl.get("venues_used") and hl_name not in HL_PRIMARY and 0 < co and 0 < im < 1:
@@ -596,6 +626,8 @@ def main() -> int:
                         lr["K_star_proxy"] = cm["cap"]
                         lr["ratio_oi_to_cap_proxy"] = (lr["oi_usd"] / cm["cap"]
                                                        if (lr["oi_usd"] and cm["cap"] > 0) else None)
+                        if lr["ratio_oi_to_cap_proxy"] is not None:
+                            lr["ratio_half_oi_to_cap_proxy"] = lr["ratio_oi_to_cap_proxy"] / 2.0
                         lr["proxy_status"] = ("evaluated; minimum at edge of visible range"
                                               if cm["minimum_at_edge"] else "evaluated")
             lighter_rows.append(lr)
@@ -615,7 +647,9 @@ def main() -> int:
             "oracle_weights": WEIGHTS, "price_tolerance": PRICE_TOL,
             "s": "1 / (3 * maxLeverage)  (two thirds of maintenance margin)",
             "w": "max(1 / maxLeverage, 0.1)  (transfer margin requirement)",
-            "attackable_notional": "current open interest (one-sided, at mark)",
+            "attackable_notional": "one side of current open interest at mark: the venue's field, which "
+                                   "counts both sides, divided by two",
+            "oi_field_sides": OI_FIELD_SIDES,
             "direction": "upward push only",
             "delta_grid": f"{GRID_POINTS} geometric points up to {DELTA_CAP}",
         },
@@ -631,6 +665,7 @@ def main() -> int:
         "builder_summary": builder_summary(b_rows),
         "builder": sorted(b_rows, key=lambda r: -r["oi_usd"]),
         "lighter_summary": summarise(lighter_rows, "ratio_oi_to_cap_proxy"),
+        "lighter_summary_half": summarise(lighter_rows, "ratio_half_oi_to_cap_proxy"),
         "hyperliquid": sorted(rows, key=lambda r: -(r.get("ratio_oi_to_cap") or -1)),
         "lighter": sorted(lighter_rows, key=lambda r: -(r.get("ratio_oi_to_cap_proxy") or -1)),
     }
@@ -647,7 +682,8 @@ def main() -> int:
                      "ratio_oi_to_cap", "K_star_all_venues", "ratio_oi_to_cap_all_venues",
                      "perp_asks_within_s_usd", "status", "venues_used", "classification", "K_star_lower_on_range",
                      "K_star_net_of_fees", "ratio_net_of_fees", "K_star_top_tier",
-                     "K_star_strict_majority_with_unobserved_weight", "K_star_at_initial_margin"])
+                     "K_star_strict_majority_with_unobserved_weight", "K_star_at_initial_margin",
+                     "oi_reported_both_sides_usd"])
         for r in result["hyperliquid"]:
             m, av, ln = r.get("majority") or {}, r.get("all_venues") or {}, r.get("linear") or {}
             wr.writerow([r["coin"], r["max_leverage"], f"{r['s']:.6f}", f"{r['w']:.6f}", f"{r['oi_usd']:.2f}",
@@ -659,17 +695,20 @@ def main() -> int:
                          m.get("cap_lower_on_range", "") if m.get("cap_lower_on_range") is not None else "",
                          (r.get("net") or {}).get("cap", ""), (r.get("net") or {}).get("ratio_oi_to_cap", ""),
                          (r.get("top_tier") or {}).get("cap", "") or "",
-                         (r.get("robust") or {}).get("cap", ""), (r.get("s_initial") or {}).get("cap", "")])
+                         (r.get("robust") or {}).get("cap", ""), (r.get("s_initial") or {}).get("cap", ""),
+                         f"{r['oi_reported_usd']:.2f}"])
     with open(out_dir / "lighter_markets.csv", "w", newline="", encoding="utf-8") as f:
         wr = csv.writer(f)
         keys = ["symbol", "initial_margin", "maintenance_margin", "closeout_margin", "oi_usd", "strategy_index",
-                "cap_over_depth", "K_star_proxy", "ratio_oi_to_cap_proxy", "proxy_status"]
+                "cap_over_depth", "K_star_proxy", "ratio_oi_to_cap_proxy", "ratio_half_oi_to_cap_proxy",
+                "proxy_status"]
         wr.writerow(keys)
         for r in result["lighter"]:
             wr.writerow([r[k] if r[k] is not None else "" for k in keys])
     with open(out_dir / "builder_markets.csv", "w", newline="", encoding="utf-8") as f:
         wr = csv.writer(f)
-        keys = ["dex", "coin", "max_leverage", "oi_usd", "oi_cap_usd", "oi_over_cap", "at_oi_cap"]
+        keys = ["dex", "coin", "max_leverage", "oi_usd", "oi_reported_usd", "oi_cap_usd",
+                "oi_reported_over_cap", "oi_one_side_over_cap", "at_oi_cap"]
         wr.writerow(keys)
         for r in result["builder"]:
             wr.writerow([r[k] if r[k] is not None else "" for k in keys])
@@ -677,7 +716,7 @@ def main() -> int:
                                               "window_end_utc", "summary", "summary_all_venues",
                                               "status_counts", "coverage", "net_of_fees", "top_tier",
                                               "venue_caps", "builder_summary", "builder_dexes",
-                                              "lighter_summary")}, indent=1))
+                                              "lighter_summary", "lighter_summary_half")}, indent=1))
     return 0
 
 

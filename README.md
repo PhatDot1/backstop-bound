@@ -30,10 +30,11 @@ Proofs, assumptions and limitations are in the paper: [`paper/backstop_bound.md`
 
 <!-- GENERATED:RESULTS:BEGIN -->
 - **Calibration (March 2025 incident).** Inherited position 392M tokens, break-even 0.011282: the loss formula gives 10.30M at the refund price and 15.18M at the approximate peak, against reported peak losses of 10M to 13.5M; at the settlement price it gives +698.5k against a reported +700k. On the profit side, the venue's minute data and the reported position sizes put the longs' paper gain at the last traded price at 10.29M to 11.28M after forfeited margin, fees and funding; the spot-side cost is not measurable from public data, and the settlement at the entry price removed the gain.
-- **Snapshot `20261214T221248Z`** (books fetched 2026-12-14 22:12:48 UTC to 2026-12-14 22:28:44 UTC). Open interest exceeded the static safe cap in **176 of 178** evaluated Hyperliquid markets (1 of 179 not evaluated), holding 99.99% of listed open interest (5,670.2M of 5,670.7M); median ratio 81.8. The cap reported is an upper bound on the static cap where public books are truncated (upper and lower bounds coincide in 28 markets). Requiring all oracle venues to be moved: 116 of 124, median ratio 9.43. Requiring a strict majority and treating unobserved oracle weight as unmovable: 172 of 174, median ratio 43.1. With the starting margin at initial margin instead of the backstop threshold: 174 of 175.
-- **After fees and one hour of funding at the venue's cap** (Theorem 5): 176 of 178, median ratio 75.5. **At the highest margin tier**: 33 of 33 tiered markets.
-- **The venue's own open-interest caps.** Not published for validator-operated markets. Because a market not reported at its cap has a cap above its open interest, the venue's cap is above the static safe cap in at least 174 of 178 markets. Only two listed markets were reported at their cap. Builder-deployed exchanges publish their caps (192 markets, 4.26bn open against 20.03bn of caps, none at cap), but the static cap cannot be computed for them.
-- This measures how little the *static* order book protects; it is not an estimate of exploitability (see Limitations). The previous version reported 160 of 161 markets covering 16% of open interest; the count now covers almost all of it.
+- **Snapshot `20261214T221248Z`** (books fetched 2026-12-14 22:12:48 UTC to 2026-12-14 22:28:44 UTC). Open interest exceeded the static safe cap in **176 of 178** evaluated Hyperliquid markets (1 of 179 not evaluated), holding 99.99% of listed open interest (2,835.1M of 2,835.4M on one side); median ratio 40.9. The cap reported is an upper bound on the static cap where public books are truncated (upper and lower bounds coincide in 28 markets). Requiring all oracle venues to be moved: 111 of 124, median ratio 4.71. Requiring a strict majority and treating unobserved oracle weight as unmovable: 171 of 174, median ratio 21.5. With the starting margin at initial margin instead of the backstop threshold: 174 of 175.
+- **After fees and one hour of funding at the venue's cap** (Theorem 5): 176 of 178, median ratio 37.8. **At the highest margin tier**: 33 of 33 tiered markets.
+- **The venue's own open-interest caps.** Not published for validator-operated markets. Because a market not reported at its cap has a cap above its open interest, the venue's cap is above the static safe cap in at least 174 of 178 markets. Only two listed markets were reported at their cap. Builder-deployed exchanges publish their caps (192 markets, 4.26bn of reported two-sided open interest against 20.03bn of caps, none at cap; the fullest market uses 72% of its cap if the cap counts both sides and 36% if it counts one, which could not be established), but the static cap cannot be computed for them.
+- **Correction in 0.2.1: open interest is one side.** Hyperliquid's `openInterest` field counts both sides of every contract; the model's leg is one side, so the field is halved. Version 0.2.0 read the field as one side and reported 176 of 178 markets (median ratio 81.8), 172 of 174 on the strict reading (median 43.1), and 176 of 178 after fees (median 75.5). The counts move little; every ratio is half what it was. For the median market the gain would have to be cancelled with probability at least 84% (was 89%) for it to be inside the cap of Theorem 5. Evidence and a script that repeats the check: Section 8 of the paper and `scripts/check_oi_unit.py`.
+- This measures how little the *static* order book protects; it is not an estimate of exploitability (see Limitations). Version 0.1 reported 160 of 161 markets covering 16% of open interest; the count now covers almost all of it.
 <!-- GENERATED:RESULTS:END -->
 
 ## Machine-checked
@@ -50,11 +51,11 @@ The algebraic results have been formalised and proved in Lean 4 in a separate re
 |---|---|
 | `paper/` | The paper: `backstop_bound.src.md` (hand-written source), `backstop_bound.md` and `.tex` (generated, with computed numbers filled in), and `backstop_bound.pdf` (built from the `.tex` with tectonic 0.15.0). |
 | `backstop_bound/` | Python package: `model.py` (closed forms), `book.py` (order-book cost functions, weighted-median oracle), `sim.py` (discrete-event simulator on synthetic books). No dependencies. |
-| `tests/` | `pytest` + `hypothesis` tests that validate the closed forms against the simulator, and `test_tables.py`, which pins the headline figures quoted in the paper to the stored tables. |
+| `tests/` | `pytest` + `hypothesis` tests that validate the closed forms against the simulator, and `test_tables.py`, which pins the headline figures quoted in the paper to the stored tables; `test_oi_unit.py` checks the arithmetic of the open-interest unit check on synthetic data. |
 | `docs/` | `THEOREMS.md` (precise statements for formal verification) and `REVIEW.md` (review log). |
-| `scripts/` | `pull_snapshot.py` (read-only data pulls), `snapshot_manifest.py` (hash manifest of a raw snapshot), `compute_table.py` (per-market tables), `pull_jelly_history.py` (minute data of the March 2025 market), `jelly_calibration.py`, `record_tests.py`, `build_outputs.py` (regenerates paper, README block and web page), `md_to_tex.py`. |
+| `scripts/` | `pull_snapshot.py` (read-only data pulls), `snapshot_manifest.py` (hash manifest of a raw snapshot), `compute_table.py` (per-market tables), `pull_jelly_history.py` (minute data of the March 2025 market), `jelly_calibration.py`, `check_oi_unit.py` (short live poll: does the venue's open-interest field count one side or both), `record_tests.py`, `build_outputs.py` (regenerates paper, README block and web page), `md_to_tex.py`. |
 | `data/manifests/` | File names, sizes and SHA-256 hashes of the raw snapshots the paper has used. The raw API responses themselves are not in the repository: see [`DATA.md`](DATA.md). `pull_snapshot.py` writes new ones to `data/raw/<snapshot>/`, which is git-ignored. |
-| `data/processed/` | `latest.json`, per-snapshot `markets.json` and CSV tables, `jelly_event.json`, `jelly_calibration.json`, `pytest_summary.txt`. |
+| `data/processed/` | `latest.json`, per-snapshot `markets.json` and CSV tables, `jelly_event.json`, `jelly_calibration.json`, `oi_unit_check.json` (counts from the last run of `check_oi_unit.py`), `pytest_summary.txt`. |
 | `site/index.html` | One self-contained page (no external requests) presenting the result and the latest table. |
 
 ## Reproducing every number
@@ -68,6 +69,7 @@ uv run pytest                                  # validation of the theorems; pin
 uv run python scripts/record_tests.py          # same run, result lines saved to data/processed/pytest_summary.txt
 uv run python scripts/pull_jelly_history.py    # minute data of the March 2025 market (network)
 uv run python scripts/jelly_calibration.py     # Section 7 of the paper
+uv run python scripts/check_oi_unit.py --out data/processed/oi_unit_check.json   # unit of the open-interest field (network, 3 to 5 minutes)
 uv run python scripts/pull_snapshot.py --new   # new raw snapshot (re-run without --new until "complete: True")
 uv run python scripts/snapshot_manifest.py     # hash manifest of the new snapshot
 uv run python scripts/compute_table.py         # per-market tables from the newest snapshot (a few minutes)
@@ -80,24 +82,25 @@ Where each number comes from:
 
 - **Calibration table**: `scripts/jelly_calibration.py`; inputs are the publicly reported figures listed, with sources, in Section 1.2 of the paper.
 - **Per-market table and headline counts**: `scripts/compute_table.py` applied to the raw snapshot; its output is `data/processed/<snapshot>/`.
+- **Unit of open interest**: `scripts/check_oi_unit.py`; its stored result is `data/processed/oi_unit_check.json`. The counts of two earlier checks quoted beside it in the paper were made on data that is not in this repository and are typed into `scripts/build_outputs.py`.
 - **Test summary**: `data/processed/pytest_summary.txt`, written by `scripts/record_tests.py`.
 
 <!-- GENERATED:TESTS:BEGIN -->
 Output of the test run recorded with this version (`data/processed/pytest_summary.txt`):
 
 ```
-tests/test_tables.py::test_intervention_probability_quoted_for_the_median_market PASSED [ 92%]
-tests/test_tables.py::test_text_quotes_the_stored_headline[paper/backstop_bound.md] PASSED [ 94%]
-tests/test_tables.py::test_text_quotes_the_stored_headline[README.md] PASSED [ 96%]
+tests/test_tables.py::test_intervention_probability_quoted_for_the_median_market PASSED [ 94%]
+tests/test_tables.py::test_text_quotes_the_stored_headline[paper/backstop_bound.md] PASSED [ 95%]
+tests/test_tables.py::test_text_quotes_the_stored_headline[README.md] PASSED [ 97%]
 tests/test_tables.py::test_text_quotes_the_stored_headline[site/index.html] PASSED [ 98%]
 tests/test_tables.py::test_abstract_matches_tables PASSED                [100%]
-============================= 56 passed in 15.23s =============================
+============================= 67 passed in 10.28s =============================
 ```
 <!-- GENERATED:TESTS:END -->
 
 ## Data and conduct
 
-- Public, unauthenticated endpoints only: Hyperliquid `POST /info` (`meta`, `metaAndAssetCtxs`, `l2Book`, `perpsAtOpenInterestCap`, `perpDexs`, `perpDexLimits`, `spotMeta`, `candleSnapshot`, `fundingHistory`), Lighter `GET /api/v1/orderBookDetails`, and the public spot order-book endpoints of Binance, OKX, Bybit, Kraken, KuCoin, Gate, MEXC and Bitfinex.
+- Public, unauthenticated endpoints only: Hyperliquid `POST /info` (`meta`, `metaAndAssetCtxs`, `l2Book`, `perpsAtOpenInterestCap`, `perpDexs`, `perpDexLimits`, `spotMeta`, `candleSnapshot`, `fundingHistory`, `recentTrades`), Lighter `GET /api/v1/orderBookDetails`, and the public spot order-book endpoints of Binance, OKX, Bybit, Kraken, KuCoin, Gate, MEXC and Bitfinex.
 - No API keys, no orders, no probing, no account or wallet queries. The simulator runs only on synthetic books and has no network code.
 - Lighter's per-order book endpoint is not used because its responses include account identifiers.
 - A snapshot is fetched over several minutes and is not a single instant; every file carries its own fetch time.
@@ -109,7 +112,7 @@ The paper's Section 11 is the full list. The ones that matter most when reading 
 
 - **Static books.** The cost of moving the oracle is computed from order books as they stand, with no replenishment and no arbitrage. For actively traded assets this is far below the real cost, so the static cap is far below what is safe in practice. A ratio above 1 is not a claim that a market can be exploited.
 - **Mark price equals oracle.** Real mark prices are medians of several inputs; the model gives that no credit.
-- **Whole open interest.** The table compares the cap with total open interest, a ceiling on what one actor could hold.
+- **A whole side of the open interest.** The table compares the cap with one side of each market's open interest (the long positions, equal to the short positions), a ceiling on what one actor could hold. Hyperliquid's `openInterest` field counts both sides, so the table uses half of it; `scripts/check_oi_unit.py` repeats the check of that unit from public data. Version 0.2.0 read the field as one side.
 - **Oracle composition** per asset is not public: venues are matched by ticker, with a 5 % price check. Only upward pushes are tabulated. Public endpoints truncate books; where they do, the cap shown is an upper bound on the static cap.
 - **The venue's response.** Fees, funding and a fixed probability that the venue cancels the gain are in the model (Theorem 5). How likely a manipulator thinks that is cannot be measured, and the practical conclusion turns on it.
 - **The venue's own caps** for validator-operated markets are not published. What is said about them rests only on which markets are reported at their cap.

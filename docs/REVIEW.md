@@ -1,4 +1,4 @@
-# Review log, version 0.2
+# Review log, versions 0.2 and 0.2.1
 
 Before this version was committed it was read four times by reviewers who were given the files and no account of the author's conclusions, with instructions to be hostile. The reviewers were automated (language-model agents working read-only); no person is named because none took part. Each reading had a different brief. This file records what each found and what was changed. Findings are grouped; "changed" means the paper, the code or the tables were altered, "stated" means the limit is now written into the paper, "declined" means nothing was changed and why.
 
@@ -60,7 +60,7 @@ Recomputed independently from the stored tables and found to match: all headline
 | Quote-pair choice, symbol mapping, and "not listed" against "refused" are not distinguished. | Stated (limitation 5, Section 8). Not fixed: it needs venue symbol tables and a new snapshot. |
 | Section 7: a "lower bound" above the figure used; "upper bound" from one candle; A3 "close to exact"; funding sign driven by a print after trading stopped; break-even probability not computed with Theorem 5's formula. | Changed (all five). |
 | `docs/REVIEW.md` was cited before it existed; `DATA.md` understated what two files hold. | Changed. |
-| One-sidedness of open interest is asserted. | Stated, with the one piece of evidence there is. |
+| One-sidedness of open interest is asserted. | Stated, with the one piece of evidence there is. (Wrong: see "Correction in version 0.2.1" below. The assertion was false and the evidence offered for it was circular.) |
 
 ## Reading D: protocol risk engineer
 
@@ -75,6 +75,30 @@ Checked and found consistent: the backstop threshold, A2, the mapping of the cap
 | "Two things stand between that count and a profitable manipulation" contradicted the paper's own caveats. | Changed. |
 | Defences neither modelled nor listed: the limit on the growth of open interest, market-order size limits. | Stated in Section 8.4 and limitation 3. |
 | Passages that read as operational guidance: the per-market push size and venue set, the table of highest ratios, the remark on splitting across accounts, Corollary 3. | Partly changed: the remark on accounts and Section 8.1 were reworded as worst-case assumptions. The per-market tables were left exactly as they are, because whether they ship is a decision that has not been taken; the reviewer's recommendation is to publish ratios without push sizes and venue sets, or only for markets where the bound is not dominated by nearly empty pairs. |
+
+## Correction in version 0.2.1: open interest was read as one side and counts both
+
+Version 0.2.0 took Hyperliquid's `openInterest` field as one side of the market and compared it directly with $K^*$, which is a cap on one leg. The field counts both sides. Every ratio of open interest to a cap in version 0.2.0 was therefore twice too large, and so was every open-interest total in dollars. Reading C had flagged that the one-sidedness was only asserted; the response was to state the assumption and to support it by an argument from the published caps of builder-deployed exchanges (doubling the fractions would have put the fullest market above its cap without its being reported there). That argument assumed the field was one side in order to conclude it. It should have been tested, and was not.
+
+How it was found. Not by the four readings. The unit was checked afterwards against trades: a trade of size $q$ changes one side of the market by at most $q$, so a one-sided field cannot change by more than $q$ across it. Three checks, two of them made with other tools on data that is not in this repository, all show changes of exactly $2q$ and none above $2q$: a live poll of 200 seconds (84 such cases on validator-operated markets, 39 on a builder-deployed exchange); a recording of 21 markets with 1,980 isolated blocks of trades (39 % at exactly twice the traded size, none above, traded sizes reproducing the venue's daily-volume field at 0.98 to 1.00); and `scripts/check_oi_unit.py` in this repository, whose stored run is `data/processed/oi_unit_check.json` and whose counts are quoted in Section 8 of the paper.
+
+| What changed | Version 0.2.0 | Version 0.2.1 |
+|---|---|---|
+| Open interest compared with $K^*$ | the field | half the field (one side) |
+| Markets above the static cap | 176 of 178 | 176 of 178 |
+| Listed open interest (one side) held by them | 5,670.2M of 5,670.7M (two-sided figures) | 2,835.1M of 2,835.4M (99.99 % in both) |
+| Median ratio of open interest to $K^*$ | 81.8 | 40.9 |
+| Strict reading of the oracle | 172 of 174, median 43.1 | 171 of 174, median 21.5 (kNEIRO falls below) |
+| After fees and one hour of funding | 176 of 178, median 75.5 | 176 of 178, median 37.8 |
+| Every observed venue moved | 116 of 124, median 9.43 | 111 of 124, median 4.71 |
+| Starting margin at initial margin | 174 of 175, median 52.0 | 174 of 175, median 26.0 |
+| Markets where the venue's cap could be below $K^*$ | at most 4 of 178 | at most 4 of 178 |
+| Probability of cancellation that puts the median market inside the cap (Theorem 5) | 89 % (85 % strict) | 84 % (78 % strict) |
+| ACE | between the bounds | at or below the lower bound |
+
+What did not change, and why. The caps $K^*$ are computed from spot order books and margin parameters and do not use open interest; they are identical. The theorems are statements about one leg and were always so. The statements about the venue's unpublished caps (Proposition 2) use only the yes-or-no "at cap" list and hold in whatever unit the venue keeps its caps, provided it compares like with like. The calibration against March 2025 (Section 7) does not use the field at all: its inputs are the tokens the vault inherited, reported position sizes, prices, and traded volume from candles.
+
+What remains open. The unit of the *published caps* of builder-deployed exchanges: the documentation's wording reads as two-sided, which would make the caps directly comparable with the reported field, but no builder-deployed market was at its cap in the snapshot or in a later look, so the data cannot confirm it. Both readings are now tabulated side by side. The unit of Lighter's reported open interest was not checked; the proxy count is given on both readings.
 
 ## What the review did not settle
 

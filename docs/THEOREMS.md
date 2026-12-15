@@ -14,7 +14,7 @@ Conventions. All quantities are real. $x^+ = \max\{x,0\}$. $\inf\emptyset = +\in
 |---|---|---|
 | $p_0$ | $p_0>0$ | oracle price when the push begins |
 | $Q$ | $Q>0$ | size of each leg in contracts |
-| $N$ | $N = Qp_0 > 0$ | entry notional of each leg |
+| $N$ | $N = Qp_0 > 0$ | entry notional of each leg (one side: the long leg and the short leg each have notional $N$) |
 | $\delta$ | $\delta\ge0$ | relative push: the price is $p=p_0(1+\delta)$ |
 | $s$ | $s\ge0$ ($s>0$ where stated) | equity of the losing account divided by $N$ when the push begins |
 | $b$ | $0\le b\le s$ ($b>0$ in the paper) | backstop threshold: the account is transferred when equity $<b\,\times$ current notional |
@@ -22,7 +22,7 @@ Conventions. All quantities are real. $x^+ = \max\{x,0\}$. $\inf\emptyset = +\in
 | $V$ | $0<V\le\infty$ | largest loss the backstop absorbs before auto-deleveraging |
 | $C$ | $C:[0,\infty)\to[0,\infty)$, non-decreasing, $C(0)=0$ | spot-side cost of holding the price at $p_0(1+\delta)$ |
 | $E$ | $E>0$ | coefficient of a quadratic cost, $C(\delta)=E\delta^2$ ($E=cD$ in the paper) |
-| $K$ | $K\ge0$ | open-interest cap: admissible legs have $0<N\le K$ |
+| $K$ | $K\ge0$ | open-interest cap, on one side of the market: admissible legs have $0<N\le K$ |
 
 ## 1. Accounting model (definitions used by Theorems 1 and 2)
 
