@@ -296,12 +296,12 @@ const DATA = /*__DATA__*/null;
   const CU = DATA.cap_unit;
   $('capText').textContent = 'Hyperliquid does not publish the open-interest caps of its validator-operated markets; the API only has a list of markets “at their open-interest cap”. ' +
     'A market that is not on that list has a cap above its open interest, and in ' + VC.not_at_cap_above_K_star +
-    ' such markets (' + share(oiNc) + ' of listed open interest) open interest is itself above the static cap. In those markets the venue\'s cap is above the static cap, whatever its value. ' +
-    'On the one market where it was measured, on the venue\'s testnet, the list began at about nine tenths of the cap (not listed at ' + CU.list_not_listed_max_over_cap.toFixed(3) +
-    ' of the cap, listed at ' + CU.list_listed_min_over_cap.toFixed(3) + '), so a listed market is not necessarily full; the count above does not depend on that threshold. Whether validator-operated markets use the same threshold is not established.';
+    ' such markets (' + DATA.share_not_listed_above + ' of listed open interest) open interest is itself above the static cap. In those markets the venue\'s cap is above the static cap, whatever its value. ' +
+    'On the one market where it was measured, on the venue\'s testnet, the list began at about nine tenths of the cap (not listed at ' + CU.not_listed_at +
+    ' of the cap, listed at ' + CU.listed_at + '), so a listed market is not necessarily full; the count above does not depend on that threshold. Whether validator-operated markets use the same threshold is not established.';
   $('bdText').textContent = BS.markets + ' builder-deployed markets, ' + usd(BS.oi_reported_usd) + ' of open interest as reported (both sides; ' + usd(BS.oi_usd) + ' on one side) against published caps of ' + usd(BS.caps_sum_usd) +
-    '; ' + BS.at_cap + ' on the “at cap” list. A published cap limits the two-sided figure: on the venue\'s testnet a market with a cap of ' + usd(CU.cap) + ' accepted orders up to ' + CU.largest_accepted_over_cap.toFixed(3) +
-    ' of the cap in the reported figure and refused them from ' + CU.smallest_refused_over_cap.toFixed(3) + ' (one market, one day; the main network is assumed to run the same software). On that reading the median market uses ' +
+    '; ' + BS.at_cap + ' on the “at cap” list. A published cap limits the two-sided figure: on the venue\'s testnet a market with a cap of ' + usd(CU.cap) + ' accepted orders up to ' + CU.accepted_up_to +
+    ' of the cap in the reported figure and refused them from ' + CU.refused_from + ' (one market, one day; the main network is assumed to run the same software). On that reading the median market uses ' +
     Math.round(100 * BS.utilisation_median) + ' % of its cap and the fullest ' + Math.round(100 * BS.utilisation_max) + ' %. Their prices are set by each deployer, so the static cap cannot be computed for them from spot order books.';
   $('bd').tBodies[0].innerHTML = DATA.builder.map(b => '<tr><td class="mono">' + b.c + '</td><td>' + b.L + 'x</td><td>' + usd(b.oi2) + '</td><td>' + usd(b.cap) +
     '</td><td>' + (b.u2 == null ? '—' : Math.round(100 * b.u2) + ' %') + '</td></tr>').join('');

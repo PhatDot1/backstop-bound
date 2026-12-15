@@ -1,4 +1,4 @@
-# Review log, versions 0.2 to 0.2.3
+# Review log, versions 0.2 to 0.2.4
 
 Before this version was committed it was read four times by reviewers who were given the files and no account of the author's conclusions, with instructions to be hostile. The reviewers were automated (language-model agents working read-only); no person is named because none took part. Each reading had a different brief. This file records what each found and what was changed. Findings are grouped; "changed" means the paper, the code or the tables were altered, "stated" means the limit is now written into the paper, "declined" means nothing was changed and why.
 
@@ -124,6 +124,11 @@ Version 0.2.2 left one question open: whether the published per-market cap of a 
 - **Assumed, not established.** That the main network runs the same exchange software as the testnet; that validator-operated markets are listed and capped by the same rule as a builder-deployed one; the price rule. Nothing was learned about the cap on a whole exchange or the cap on size, which were not reached. One market, one cap value, one day.
 - **Formalisation.** The Lean statement of Proposition 2 is the case theta = 1. The general case is that statement applied to theta times the cap, then divided by theta; it has not been formalised and the paper says so.
 - **Conduct.** Earlier versions said that no orders were sent anywhere. That remains true of the main network. The README now states the testnet experiment: 51 orders with test funds, the script that sent them, and that the stored log omits account addresses and order ids. A second market was not tested: the other candidate with a small cap refused both test accounts (the refusals are in the raw log, not in the reduced one).
+
+## Version 0.2.4: rounding of printed bounds, and Proposition 2 machine-checked
+
+- **A bound was rounded the wrong way.** Version 0.2.3 said the cap of the second listed market is below 191 times the static cap; the bound is 170.79 / 0.8929506 = 191.27, so 191 is not an upper bound. `scripts/build_outputs.py` now rounds every printed lower bound down and every printed upper bound up. The same fault was found and corrected in: the share of open interest in the 174 markets (99.93 % was 99.9296 %, now "at least 99.92 %"; its complement "at most 0.07 %" now 0.08 %); the strict share (80.0 % was 79.998 %, now 79.9 %); the two ends of the band in which the list begins (0.893 and 0.917 were 0.8929506 and 0.917415, now 0.8929 and 0.9175); the largest accepted and smallest refused values of the testnet run (990.81 and 1,000.67 dollars were 990.8082 and 1,000.674, now 990.80 and 1,000.68; "accepted up to 0.991" in the README, the web page and `DATA.md` now 0.990; the upper end of the refusals, 1.015, now 1.016). No count changed. The figures quoted in the entry for 0.2.3 above are left as they were written. Tables of per-market values round to the nearest figure and say so; the CSV holds full precision.
+- **Proposition 2 in its threshold form is machine-checked** (`perp-lean`, commit `e0b204f`, 393 theorems audited): the general statement, the one-direction remark behind the unchanged counts, the headroom of an unlisted market, the bounds for a threshold known only within a band, and the one-side reading of a two-sided cap. The paper, `docs/THEOREMS.md` and the README no longer say it is unformalised.
 
 ## What the review did not settle
 

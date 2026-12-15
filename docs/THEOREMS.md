@@ -140,7 +140,7 @@ If $r\le s$ both alternatives fail for every $N>4sE$ (the first because $2Er\le2
 
 *Proof sketch.* (i) $d_j=\sum_{i\le j}n_i(\rho_i-\rho_{i-1})\ge0$; on tier $j$, $\mathrm{mm}(N)/N=\rho_j-d_j/N$ is non-decreasing; at $n_j$ the two pieces agree by the definition of $d_j$. (ii) For $s\le s'$ and $\delta>s'$: $C/(\delta-s)\le C/(\delta-s')$, and the infimum on the left is over a larger set. (iii) $\neg P(N)\iff N\le K^*(b(N))$ (Theorem 3 for the single value $N$), then (i) and (ii).
 
-**Proposition 2 (unpublished cap).** *Hypotheses.* Reals $K_v>0$, $O\ge0$, $K^*$, a threshold $0<\theta\le1$ and a Boolean $A$ ("on the venue's 'at cap' list") with $A\iff O\ge\theta K_v$. *Statement.* $\neg A\Rightarrow K_v>O/\theta\ge O$; $\neg A\wedge O>K^*\Rightarrow K_v>K^*$; $A\Rightarrow K_v\le O/\theta$. *Remarks.* The conclusion $\neg A\Rightarrow K_v>O$ needs only $O\ge K_v\Rightarrow A$. Versions up to 0.2.2 stated the case $\theta=1$ ($A\iff O\ge K_v$; $\neg A\Rightarrow K_v>O$; $A\Rightarrow K_v\le O$), which is the form that was formalised; the general form is that statement applied to $\theta K_v$ in place of $K_v$, then divided by $\theta$. The value of $\theta$ is empirical (between 0.893 and 0.917 on the one testnet market where it was measured, Section 8.3 of the paper).
+**Proposition 2 (unpublished cap).** *Hypotheses.* Reals $K_v>0$, $O\ge0$, $K^*$, a threshold $0<\theta\le1$ and a Boolean $A$ ("on the venue's 'at cap' list") with $A\iff O\ge\theta K_v$. *Statement.* $\neg A\Rightarrow K_v>O/\theta\ge O$; $\neg A\wedge O>K^*\Rightarrow K_v>K^*$; $A\Rightarrow K_v\le O/\theta$. *Remarks.* The conclusion $\neg A\Rightarrow K_v>O$ needs only $O\ge K_v\Rightarrow A$. Versions up to 0.2.2 stated the case $\theta=1$ ($A\iff O\ge K_v$; $\neg A\Rightarrow K_v>O$; $A\Rightarrow K_v\le O$). The general form, the one-direction remark, the headroom bound $K_v-O>(1/\theta-1)O$ and the band form (for $0<\theta_{lo}\le\theta\le\theta_{hi}$: $\neg A\Rightarrow K_v>O/\theta_{hi}$, $A\Rightarrow K_v\le O/\theta_{lo}$) are formalised (Section 9). The value of $\theta$ is empirical (between 0.8929 and 0.9175 on the one testnet market where it was measured, Section 8.3 of the paper).
 
 **Cost of a weighted-median oracle (Section 5.2 of the paper), finite form.** *Hypotheses.* A finite index set $I$, weights $\omega_i>0$, costs $c_i\ge0$, $W=\sum_i\omega_i$. $C_{\text{maj}}=\min\{\sum_{i\in S}c_i: S\subseteq I,\ \sum_{i\in S}\omega_i\ge W/2\}$, $C_{\text{all}}=\sum_ic_i$. *Statement.* $C_{\text{maj}}\le C_{\text{all}}$. If $c_i\le\bar c_i$ for all $i$ and $J\subseteq I$, then $C_{\text{maj}}\le\min\{\sum_{i\in S}\bar c_i:S\subseteq J,\ \sum_{i\in S}\omega_i\ge W/2\}$ (the minimum over a subfamily with larger costs: this is the upper bound used in Section 8 of the paper, with $J$ the venues whose cost is fully visible and $\bar c_i=c_i$ on $J$). If $\underline c_i\le c_i$ for all $i$ then $\min_S\sum_{i\in S}\underline c_i\le C_{\text{maj}}$ (the lower bound).
 
@@ -158,7 +158,7 @@ If $r\le s$ both alternatives fail for every $N>4sE$ (the first because $2Er\le2
 
 ## 9. Machine-checked
 
-The statements of this file have been formalised in Lean 4 in a separate repository named `perp-lean` (files `Backstop.lean`, `BackstopFees.lean`, `NotionalBook.lean`; commit `c3d6225`), over an arbitrary linearly ordered field. A square root is replaced by a non-negative witness with the stated square; an infimum by a greatest-lower-bound statement; no limit is used.
+The statements of this file have been formalised in Lean 4 in a separate repository named `perp-lean` (files `Backstop.lean`, `BackstopFees.lean`, `NotionalBook.lean`; commit `e0b204f`, 393 theorems audited for the axioms they use), over an arbitrary linearly ordered field. A square root is replaced by a non-negative witness with the stated square; an infimum by a greatest-lower-bound statement; no limit is used.
 
 **Formalised as stated.**
 
@@ -168,7 +168,7 @@ The statements of this file have been formalised in Lean 4 in a separate reposit
 - Corollary 1 for $L_{\max}>1$ and separately at $L_{\max}=1$; Corollary 2 for the quadratic cost; Corollaries 3 and 4; Corollary 5 for integer exponents.
 - Theorem 4: the profit bound, the piecewise cap, $K^*(V)\ge4sE$.
 - Theorem 5: parts 1 to 4; Corollary 6.
-- Propositions 1 and 2; the finite weighted-median bounds; the constant-product formula.
+- Proposition 1; Proposition 2 in the form with a threshold (`cap_bounds_threshold`), with the remark that an unlisted market's cap is above its open interest whenever a market that has reached its cap is listed (`cap_above_of_unlisted`, `listed_of_at_cap`), the headroom of an unlisted market (`unlisted_headroom`), the bounds when the threshold is known only to lie in a band (`cap_bounds_threshold_band`, `listed_cap_le_mul`) and the one-side reading of a two-sided cap (`cap_bounds_one_side`), all in `BackstopFees.lean`; the finite weighted-median bounds; the constant-product formula.
 
 **Not formalised.**
 

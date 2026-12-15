@@ -9,6 +9,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+import build_outputs as B  # noqa: E402
 import check_cap_unit as C  # noqa: E402
 
 LOG = json.loads((ROOT / "data" / "processed" / "cap_unit_testnet.json").read_text(encoding="utf-8"))
@@ -70,8 +71,8 @@ def test_bracket_does_not_depend_on_the_price_used():
 
 def test_the_list_begins_below_the_cap():
     assert A["list_consistent_with_threshold"]
-    assert A["list_not_listed_max_over_cap"] == pytest.approx(0.893, abs=5e-4)
-    assert A["list_listed_min_over_cap"] == pytest.approx(0.917, abs=5e-4)
+    assert A["list_not_listed_max_over_cap"] == pytest.approx(0.8929506, abs=1e-7)
+    assert A["list_listed_min_over_cap"] == pytest.approx(0.917415, abs=1e-7)
     assert A["accepted_while_listed"] == 3                  # listed markets still admitted orders
 
 
@@ -86,11 +87,24 @@ def test_post_field_on_synthetic_orders():
 
 def test_documents_quote_the_stored_result():
     paper = (ROOT / "paper" / "backstop_bound.md").read_text(encoding="utf-8")
-    assert f"{A['largest_accepted']:,.2f} dollars, {A['largest_accepted_over_cap']:.4f} of the cap" in paper
-    assert f"{A['smallest_refused']:,.2f}, {A['smallest_refused_over_cap']:.4f} of the cap" in paper
+    # bounds are rounded in the direction that keeps them bounds (scripts/build_outputs.py)
+    assert f"{B.dn(A['largest_accepted'])} dollars, {B.dn(A['largest_accepted_over_cap'], 4)} of the cap" in paper
+    assert f"{B.up(A['smallest_refused'])}, {B.up(A['smallest_refused_over_cap'], 4)} of the cap" in paper
+    assert "990.80 dollars, 0.9908 of the cap" in paper and "1,000.68, 1.0007 of the cap" in paper
     data = (ROOT / "DATA.md").read_text(encoding="utf-8")   # written by hand
-    assert f"accepted up to {A['largest_accepted_over_cap']:.3f} of the cap" in data
-    assert f"refused from {A['smallest_refused_over_cap']:.3f}" in data
-    assert f"not at {A['list_not_listed_max_over_cap']:.3f}, listed at {A['list_listed_min_over_cap']:.3f}" in data
+    assert f"accepted up to {B.dn(A['largest_accepted_over_cap'], 3)} of the cap" in data
+    assert f"refused from {B.up(A['smallest_refused_over_cap'], 3)}" in data
+    assert f"not at {B.dn(A['list_not_listed_max_over_cap'], 4)}, listed at {B.up(A['list_listed_min_over_cap'], 4)}" in data
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert f"({A['orders_sent']} orders, refused ones included" in readme
+
+
+def test_printed_bounds_are_rounded_in_the_safe_direction():
+    assert B.up(191.269, 0) == "192" and B.dn(191.269, 0) == "191"
+    assert B.ratio_up(170.79411370771604 / 0.8929506) == "192"      # an upper bound: not 191
+    assert B.ratio_up(12.5975) == "12.6" and B.ratio_dn(12.5975) == "12.5"
+    assert B.dn(0.8929506, 4) == "0.8929" and B.up(0.917415, 4) == "0.9175"
+    assert B.pct_dn(0.999295696, 2) == "99.92%" and B.pct_up(0.000704304, 2) == "0.08%"
+    assert B.up(1.12) == "1.12" and B.dn(1.09) == "1.09"            # exact values are left alone
+    paper = (ROOT / "paper" / "backstop_bound.md").read_text(encoding="utf-8")
+    assert "below 12.6 and 192 times $K^*$" in paper and "191 times" not in paper

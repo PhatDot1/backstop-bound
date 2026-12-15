@@ -1,6 +1,6 @@
 # A loss bound and a safe open-interest cap for liquidation-backstop vaults
 
-*Working paper, version 0.2.3 (December 2026). Author: Patrick S J Loughran.*
+*Working paper, version 0.2.4 (December 2026). Author: Patrick S J Loughran.*
 
 ## Abstract
 
@@ -244,7 +244,7 @@ Nothing in the documentation read here ties the tiers to the actor and not to th
 
 *Proof.* Not listed means $O<\theta K_v$, and $\theta\le 1$ gives $O/\theta\ge O$. Listed means $O\ge\theta K_v$. $\blacksquare$
 
-Versions of this paper up to 0.2.2 stated the proposition with $\theta=1$: listed exactly when open interest has reached the cap. That was the reading of the endpoint's name; the rule is not documented. It has since been measured on one builder-deployed market of the venue's testnet (Section 8.3), where the list began between 0.893 and 0.917 of the cap while orders were refused only at the cap. What follows and what weakens:
+Versions of this paper up to 0.2.2 stated the proposition with $\theta=1$: listed exactly when open interest has reached the cap. That was the reading of the endpoint's name; the rule is not documented. It has since been measured on one builder-deployed market of the venue's testnet (Section 8.3), where the list began between 0.8929 and 0.9175 of the cap while orders were refused only at the cap. What follows and what weakens:
 
 - *The conclusion $K_v>O$ of part (i) does not depend on $\theta$.* It uses one direction only, that every market whose open interest has reached its cap is listed, which holds for any $\theta\le 1$. This is the part that allows the comparison of Section 8.3 without knowing any cap, and the counts built on it are unchanged. With $\theta<1$ it is stronger than before: an unlisted market has headroom $K_v-O>(1/\theta-1)\,O$.
 - *Part (ii) is weaker by the factor $1/\theta$.* A listed market is no longer known to be at its cap: its open interest lies at $\theta K_v$ or above, and the cap can be up to $O/\theta$. It is still only an upper bound: open interest can fall only as positions close, so a cap that has been lowered since the positions were opened can sit well below $O$.
@@ -309,9 +309,9 @@ The simulator implements the same model as the theorems, so these tests check th
 
 ### 9.1 Machine-checked statements
 
-The algebraic statements of Sections 4 to 6 have been formalised and proved in Lean 4, in a separate repository named `perp-lean` (files `Backstop.lean`, `BackstopFees.lean` and `NotionalBook.lean`, commit `c3d6225`), against this paper and `docs/THEOREMS.md`. The statements there are over an arbitrary linearly ordered field, for an upward push against a short; a square root is replaced by a non-negative number with the stated square, and an infimum by a greatest-lower-bound statement on an explicit set.
+The algebraic statements of Sections 4 to 6 have been formalised and proved in Lean 4, in a separate repository named `perp-lean` (files `Backstop.lean`, `BackstopFees.lean` and `NotionalBook.lean`, commit `e0b204f`, in which 393 theorems are audited for the axioms they use), against this paper and `docs/THEOREMS.md`. The statements there are over an arbitrary linearly ordered field, for an upward push against a short; a square root is replaced by a non-negative number with the stated square, and an infimum by a greatest-lower-bound statement on an explicit set.
 
-Formalised as stated: Theorem 1 (the loss formula and its path independence, the break-even price, the transfer condition, the budget bound); the conservation in Remark 1 for any fills, and the statement that the vault's loss does not rise when every fill is at or below the final price, together with the counterexample quoted there; Theorem 2; Theorem 3 in general and for the quadratic cost, including attainment of both infima; Corollary 1 for $L_{\max}>1$; Corollary 2 for the quadratic cost; Corollaries 3 and 4; Theorem 4's profit bound and piecewise cap, and $K^*(V)\ge 4sE$; Theorem 5 parts 1 to 4 and Corollary 6; Proposition 1; Proposition 2 in the form with $\theta=1$ (the general form is that statement applied to $\theta K_v$ in place of $K_v$, followed by a division by $\theta$, and has not been formalised); the finite weighted-median cost bounds and the constant-product formula of Section 5.2.
+Formalised as stated: Theorem 1 (the loss formula and its path independence, the break-even price, the transfer condition, the budget bound); the conservation in Remark 1 for any fills, and the statement that the vault's loss does not rise when every fill is at or below the final price, together with the counterexample quoted there; Theorem 2; Theorem 3 in general and for the quadratic cost, including attainment of both infima; Corollary 1 for $L_{\max}>1$; Corollary 2 for the quadratic cost; Corollaries 3 and 4; Theorem 4's profit bound and piecewise cap, and $K^*(V)\ge 4sE$; Theorem 5 parts 1 to 4 and Corollary 6; Proposition 1; Proposition 2 in the form with a threshold (`cap_bounds_threshold`), with the remark that an unlisted market's cap is above its open interest whenever a market that has reached its cap is listed (`cap_above_of_unlisted`, `listed_of_at_cap`), the headroom of an unlisted market (`unlisted_headroom`), the bounds when the threshold is known only to lie in a band (`cap_bounds_threshold_band`, `listed_cap_le_mul`) and the one-side reading of a two-sided cap (`cap_bounds_one_side`); the finite weighted-median cost bounds and the constant-product formula of Section 5.2.
 
 Not formalised:
 
