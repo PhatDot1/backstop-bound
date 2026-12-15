@@ -9,3 +9,5 @@ paper/*.log
 paper/*.out
 .tools/
 data/raw/
+steps.json
+scan.json

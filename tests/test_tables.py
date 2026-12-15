@@ -151,11 +151,15 @@ def test_venue_caps():
     vc = T["venue_caps"]
     at = [r["coin"] for r in ROWS if r["at_oi_cap"]]
     assert sorted(at) == ["HMSTR", "SAGA"]
-    # Proposition 2 (i): not at cap and OI above K*  =>  venue cap above K*
+    # Proposition 2 (i): not on the 'at cap' list and OI above K*  =>  venue cap above K*,
+    # whatever the threshold at which the list begins
     assert sum(1 for r in EV if not r["at_oi_cap"] and r["ratio_oi_to_cap"] > 1) == 174
     assert vc["not_at_cap_above_K_star"] == 174 and vc["at_cap_above_K_star"] == 2
     # no market-value figure of any kind is stored
-    assert set(vc) == {"at_cap", "markets", "not_at_cap_above_K_star", "at_cap_above_K_star"}
+    assert set(vc) == {"at_cap", "markets", "not_at_cap_above_K_star", "at_cap_above_K_star",
+                       "smallest_ratio_not_at_cap_above_K_star"}
+    # the price the venue uses in its test may differ from the mark by a few per cent: no count is near 1
+    assert vc["smallest_ratio_not_at_cap_above_K_star"] == pytest.approx(2.49, abs=0.005)
     assert all(not any("market_value" in k for k in r) for r in ROWS + vc["at_cap"])
 
 
@@ -165,14 +169,16 @@ def test_builder_exchanges():
     assert bs["oi_reported_usd"] == pytest.approx(4.26e9, rel=2e-3)
     assert bs["oi_usd"] == pytest.approx(bs["oi_reported_usd"] / 2)
     assert bs["caps_sum_usd"] == pytest.approx(20.027e9, rel=1e-6)
-    # the unit of the published caps is not established: both readings are stored
-    assert bs["cap_counts_both_sides"]["utilisation_max"] == pytest.approx(0.717, abs=1e-3)
-    assert bs["cap_counts_one_side"]["utilisation_max"] == pytest.approx(0.359, abs=1e-3)
-    assert bs["cap_counts_both_sides"]["above_cap"] == 0 == bs["cap_counts_one_side"]["above_cap"]
+    # a published cap limits the reported two-sided figure (tests/test_cap_unit.py): one reading
+    assert bs["utilisation_max"] == pytest.approx(0.717, abs=1e-3)
+    assert bs["utilisation_median"] == pytest.approx(0.046, abs=1e-3)
+    assert bs["above_cap"] == 0 == bs["above_90pct_of_cap"]
+    assert "cap_counts_one_side" not in bs and "cap_counts_both_sides" not in bs
     for r in T["builder"]:
         assert r["oi_usd"] == pytest.approx(r["oi_reported_usd"] / 2)
+        assert "oi_one_side_over_cap" not in r
         if r["oi_cap_usd"]:
-            assert r["oi_one_side_over_cap"] == pytest.approx(r["oi_reported_over_cap"] / 2)
+            assert r["oi_over_cap"] == pytest.approx(r["oi_reported_usd"] / r["oi_cap_usd"])
     with open(PROC / T["snapshot_id"] / "builder_markets.csv", newline="") as f:
         assert sum(1 for _ in csv.DictReader(f)) == 192
 

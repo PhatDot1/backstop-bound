@@ -5,8 +5,8 @@ type: software
 authors:
   - family-names: "Loughran"
     given-names: "Patrick S J"
-version: 0.2.2
-date-released: 2026-12-15
+version: 0.2.3
+date-released: 2026-12-16
 license: MIT
 repository-code: "https://github.com/PhatDot1/backstop-bound"
 abstract: >-

@@ -381,11 +381,12 @@ def spot_ticker(coin: str) -> str:
 def builder_rows(snap: Path):
     """Open interest and published caps of builder-deployed exchanges.
 
-    Whether a published cap limits the two-sided figure the venue reports or
-    one side of it could not be established (no market was at its cap), so the
-    use of the cap is given on both readings: ``oi_reported_over_cap`` if the
-    cap is in the unit of the reported field, ``oi_one_side_over_cap`` if it
-    limits one side."""
+    A published per-market cap limits the two-sided figure the venue reports
+    (measured on a builder-deployed market of the venue's testnet, see
+    scripts/check_cap_unit.py), so the use of a cap, ``oi_over_cap``, is the
+    reported two-sided notional divided by the cap. ``at_oi_cap`` says whether
+    the market is on the venue's 'at cap' list, which on the testnet began at
+    about 0.9 of the cap."""
     rows, dexs = [], []
     base = snap / "hyperliquid" / "dex"
     for d in sorted(base.iterdir()) if base.exists() else []:
@@ -407,8 +408,7 @@ def builder_rows(snap: Path):
             rows.append({"dex": d.name, "coin": a["name"], "max_leverage": float(a["maxLeverage"]),
                          "oi_usd": oi, "oi_reported_usd": reported, "oi_cap_usd": cap,
                          "at_oi_cap": a["name"] in at,
-                         "oi_reported_over_cap": reported / cap if cap else None,
-                         "oi_one_side_over_cap": oi / cap if cap else None})
+                         "oi_over_cap": reported / cap if cap else None})
         dexs.append({"dex": d.name, "markets": len(rows) - n0, "oi_usd": oi_dex,
                      "oi_reported_usd": oi_dex * OI_FIELD_SIDES,
                      "total_oi_cap_usd": float(lim["totalOiCap"]) if lim else None,
@@ -451,15 +451,20 @@ def top_tier_summary(rows):
 
 def venue_caps(rows):
     """What is public about the venue's own caps on its validator-operated
-    markets: which markets are reported at their cap. A market at its cap has
-    a cap at most current open interest; for the others the cap is only known
-    to exceed open interest (Proposition 2 of the paper)."""
+    markets: which markets are on its 'at cap' list. Proposition 2 of the
+    paper: a market not on the list has a cap above its open interest; a
+    listed market has a cap of at most open interest divided by the listing
+    threshold (about 0.9 where it was measured, on the testnet). The keys keep
+    the name 'at_cap' for 'on the list'."""
     at = [r for r in rows if r["at_oi_cap"]]
     return {"at_cap": [{"coin": r["coin"], "oi_usd": r["oi_usd"], "K_star": r.get("K_star"),
                         "ratio_oi_to_cap": r.get("ratio_oi_to_cap")} for r in at],
             "markets": len(rows),
             "not_at_cap_above_K_star": sum(1 for r in rows if not r["at_oi_cap"] and r.get("classification") == "above"),
-            "at_cap_above_K_star": sum(1 for r in at if r.get("classification") == "above")}
+            "at_cap_above_K_star": sum(1 for r in at if r.get("classification") == "above"),
+            "smallest_ratio_not_at_cap_above_K_star": min(
+                (r["ratio_oi_to_cap"] for r in rows if not r["at_oi_cap"] and r.get("classification") == "above"),
+                default=None)}
 
 
 def builder_summary(b_rows):
@@ -468,13 +473,13 @@ def builder_summary(b_rows):
            "oi_reported_usd": sum(r["oi_reported_usd"] for r in b_rows),
            "markets_with_cap": len(capped), "caps_sum_usd": sum(r["oi_cap_usd"] for r in capped),
            "at_cap": sum(1 for r in b_rows if r["at_oi_cap"]),
-           "cap_unit": "not established: no market was at its cap; both readings are reported"}
-    for name, key in (("cap_counts_both_sides", "oi_reported_over_cap"), ("cap_counts_one_side", "oi_one_side_over_cap")):
-        u = sorted(r[key] for r in capped)
-        out[name] = {"utilisation_median": statistics.median(u) if u else None,
-                     "utilisation_max": u[-1] if u else None,
-                     "above_90pct_of_cap": sum(1 for x in u if x >= 0.9),
-                     "above_cap": sum(1 for x in u if x > 1.0)}
+           "cap_unit": "both sides: the cap is compared with the reported two-sided notional "
+                       "(one builder-deployed market on the venue's testnet, scripts/check_cap_unit.py)"}
+    u = sorted(r["oi_over_cap"] for r in capped)
+    out.update({"utilisation_median": statistics.median(u) if u else None,
+                "utilisation_max": u[-1] if u else None,
+                "above_90pct_of_cap": sum(1 for x in u if x >= 0.9),
+                "above_cap": sum(1 for x in u if x > 1.0)})
     return out
 
 
@@ -705,7 +710,7 @@ def main() -> int:
     with open(out_dir / "builder_markets.csv", "w", newline="", encoding="utf-8") as f:
         wr = csv.writer(f)
         keys = ["dex", "coin", "max_leverage", "oi_usd", "oi_reported_usd", "oi_cap_usd",
-                "oi_reported_over_cap", "oi_one_side_over_cap", "at_oi_cap"]
+                "oi_over_cap", "at_oi_cap"]
         wr.writerow(keys)
         for r in result["builder"]:
             wr.writerow([r[k] if r[k] is not None else "" for k in keys])

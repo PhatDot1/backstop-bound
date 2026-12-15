@@ -131,7 +131,8 @@
   ],
   "markets": 179,
   "not_at_cap_above_K_star": 174,
-  "at_cap_above_K_star": 2
+  "at_cap_above_K_star": 2,
+  "smallest_ratio_not_at_cap_above_K_star": 2.492830974415298
  },
  "builder_dexes": [
   {
@@ -222,19 +223,11 @@
   "markets_with_cap": 192,
   "caps_sum_usd": 20027000000.0,
   "at_cap": 0,
-  "cap_unit": "not established: no market was at its cap; both readings are reported",
-  "cap_counts_both_sides": {
-   "utilisation_median": 0.045684006069159996,
-   "utilisation_max": 0.7171103590613331,
-   "above_90pct_of_cap": 0,
-   "above_cap": 0
-  },
-  "cap_counts_one_side": {
-   "utilisation_median": 0.022842003034579998,
-   "utilisation_max": 0.35855517953066657,
-   "above_90pct_of_cap": 0,
-   "above_cap": 0
-  }
+  "cap_unit": "both sides: the cap is compared with the reported two-sided notional (one builder-deployed market on the venue's testnet, scripts/check_cap_unit.py)",
+  "utilisation_median": 0.045684006069159996,
+  "utilisation_max": 0.7171103590613331,
+  "above_90pct_of_cap": 0,
+  "above_cap": 0
  },
  "builder": [
   {
@@ -245,8 +238,7 @@
    "oi_reported_usd": 537832769.2959999,
    "oi_cap_usd": 750000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.7171103590613331,
-   "oi_one_side_over_cap": 0.35855517953066657
+   "oi_over_cap": 0.7171103590613331
   },
   {
    "dex": "xyz",
@@ -256,8 +248,7 @@
    "oi_reported_usd": 478248288.1344,
    "oi_cap_usd": 1000000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.4782482881344,
-   "oi_one_side_over_cap": 0.2391241440672
+   "oi_over_cap": 0.4782482881344
   },
   {
    "dex": "xyz",
@@ -267,8 +258,7 @@
    "oi_reported_usd": 470494768.74399865,
    "oi_cap_usd": 1250000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.3763958149951989,
-   "oi_one_side_over_cap": 0.18819790749759946
+   "oi_over_cap": 0.3763958149951989
   },
   {
    "dex": "xyz",
@@ -278,8 +268,7 @@
    "oi_reported_usd": 380665256.40857995,
    "oi_cap_usd": 1000000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.38066525640857996,
-   "oi_one_side_over_cap": 0.19033262820428998
+   "oi_over_cap": 0.38066525640857996
   },
   {
    "dex": "xyz",
@@ -289,8 +278,7 @@
    "oi_reported_usd": 202466834.66832,
    "oi_cap_usd": 750000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.26995577955776,
-   "oi_one_side_over_cap": 0.13497788977888
+   "oi_over_cap": 0.26995577955776
   },
   {
    "dex": "xyz",
@@ -300,8 +288,7 @@
    "oi_reported_usd": 187836683.14,
    "oi_cap_usd": 500000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.37567336628,
-   "oi_one_side_over_cap": 0.18783668314
+   "oi_over_cap": 0.37567336628
   },
   {
    "dex": "xyz",
@@ -311,8 +298,7 @@
    "oi_reported_usd": 161476620.51722,
    "oi_cap_usd": 1000000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.16147662051722,
-   "oi_one_side_over_cap": 0.08073831025861
+   "oi_over_cap": 0.16147662051722
   },
   {
    "dex": "xyz",
@@ -322,8 +308,7 @@
    "oi_reported_usd": 135872923.34344,
    "oi_cap_usd": 500000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.27174584668688,
-   "oi_one_side_over_cap": 0.13587292334344
+   "oi_over_cap": 0.27174584668688
   },
   {
    "dex": "xyz",
@@ -333,8 +318,7 @@
    "oi_reported_usd": 135118274.6498,
    "oi_cap_usd": 750000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.18015769953306668,
-   "oi_one_side_over_cap": 0.09007884976653334
+   "oi_over_cap": 0.18015769953306668
   },
   {
    "dex": "xyz",
@@ -344,8 +328,7 @@
    "oi_reported_usd": 134880055.365,
    "oi_cap_usd": 750000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.17984007382,
-   "oi_one_side_over_cap": 0.08992003691
+   "oi_over_cap": 0.17984007382
   },
   {
    "dex": "xyz",
@@ -355,8 +338,7 @@
    "oi_reported_usd": 114885265.05664,
    "oi_cap_usd": 1000000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.11488526505664,
-   "oi_one_side_over_cap": 0.05744263252832
+   "oi_over_cap": 0.11488526505664
   },
   {
    "dex": "xyz",
@@ -366,8 +348,7 @@
    "oi_reported_usd": 110747534.42160001,
    "oi_cap_usd": 200000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.5537376721080001,
-   "oi_one_side_over_cap": 0.27686883605400003
+   "oi_over_cap": 0.5537376721080001
   },
   {
    "dex": "xyz",
@@ -377,8 +358,7 @@
    "oi_reported_usd": 97109441.58079998,
    "oi_cap_usd": 250000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.38843776632319993,
-   "oi_one_side_over_cap": 0.19421888316159996
+   "oi_over_cap": 0.38843776632319993
   },
   {
    "dex": "xyz",
@@ -388,8 +368,7 @@
    "oi_reported_usd": 89995785.75965999,
    "oi_cap_usd": 500000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.17999157151932,
-   "oi_one_side_over_cap": 0.08999578575966
+   "oi_over_cap": 0.17999157151932
   },
   {
    "dex": "xyz",
@@ -399,8 +378,7 @@
    "oi_reported_usd": 65282364.970599994,
    "oi_cap_usd": 400000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.16320591242649998,
-   "oi_one_side_over_cap": 0.08160295621324999
+   "oi_over_cap": 0.16320591242649998
   },
   {
    "dex": "xyz",
@@ -410,8 +388,7 @@
    "oi_reported_usd": 62387663.89152,
    "oi_cap_usd": 150000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.4159177592768,
-   "oi_one_side_over_cap": 0.2079588796384
+   "oi_over_cap": 0.4159177592768
   },
   {
    "dex": "xyz",
@@ -421,8 +398,7 @@
    "oi_reported_usd": 61721295.597,
    "oi_cap_usd": 250000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.246885182388,
-   "oi_one_side_over_cap": 0.123442591194
+   "oi_over_cap": 0.246885182388
   },
   {
    "dex": "xyz",
@@ -432,8 +408,7 @@
    "oi_reported_usd": 48725632.18651199,
    "oi_cap_usd": 250000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.19490252874604796,
-   "oi_one_side_over_cap": 0.09745126437302398
+   "oi_over_cap": 0.19490252874604796
   },
   {
    "dex": "xyz",
@@ -443,8 +418,7 @@
    "oi_reported_usd": 41410431.90152,
    "oi_cap_usd": 300000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.13803477300506667,
-   "oi_one_side_over_cap": 0.06901738650253333
+   "oi_over_cap": 0.13803477300506667
   },
   {
    "dex": "io",
@@ -454,8 +428,7 @@
    "oi_reported_usd": 39972616.0272,
    "oi_cap_usd": 325000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.12299266469907692,
-   "oi_one_side_over_cap": 0.06149633234953846
+   "oi_over_cap": 0.12299266469907692
   },
   {
    "dex": "xyz",
@@ -465,8 +438,7 @@
    "oi_reported_usd": 37562183.40621999,
    "oi_cap_usd": 350000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.1073205240177714,
-   "oi_one_side_over_cap": 0.0536602620088857
+   "oi_over_cap": 0.1073205240177714
   },
   {
    "dex": "xyz",
@@ -476,8 +448,7 @@
    "oi_reported_usd": 37310402.719799995,
    "oi_cap_usd": 500000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0746208054396,
-   "oi_one_side_over_cap": 0.0373104027198
+   "oi_over_cap": 0.0746208054396
   },
   {
    "dex": "xyz",
@@ -487,8 +458,7 @@
    "oi_reported_usd": 34707535.97682001,
    "oi_cap_usd": 300000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.11569178658940002,
-   "oi_one_side_over_cap": 0.05784589329470001
+   "oi_over_cap": 0.11569178658940002
   },
   {
    "dex": "xyz",
@@ -498,8 +468,7 @@
    "oi_reported_usd": 34294802.918800004,
    "oi_cap_usd": 100000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.34294802918800005,
-   "oi_one_side_over_cap": 0.17147401459400002
+   "oi_over_cap": 0.34294802918800005
   },
   {
    "dex": "xyz",
@@ -509,8 +478,7 @@
    "oi_reported_usd": 33570058.4728,
    "oi_cap_usd": 200000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.167850292364,
-   "oi_one_side_over_cap": 0.083925146182
+   "oi_over_cap": 0.167850292364
   },
   {
    "dex": "xyz",
@@ -520,8 +488,7 @@
    "oi_reported_usd": 29233017.8313,
    "oi_cap_usd": 250000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.1169320713252,
-   "oi_one_side_over_cap": 0.0584660356626
+   "oi_over_cap": 0.1169320713252
   },
   {
    "dex": "xyz",
@@ -531,8 +498,7 @@
    "oi_reported_usd": 27978733.1907,
    "oi_cap_usd": 100000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.279787331907,
-   "oi_one_side_over_cap": 0.1398936659535
+   "oi_over_cap": 0.279787331907
   },
   {
    "dex": "xyz",
@@ -542,8 +508,7 @@
    "oi_reported_usd": 26384699.286000002,
    "oi_cap_usd": 100000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.26384699286,
-   "oi_one_side_over_cap": 0.13192349643
+   "oi_over_cap": 0.26384699286
   },
   {
    "dex": "xyz",
@@ -553,8 +518,7 @@
    "oi_reported_usd": 25013449.698820002,
    "oi_cap_usd": 100000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.2501344969882,
-   "oi_one_side_over_cap": 0.1250672484941
+   "oi_over_cap": 0.2501344969882
   },
   {
    "dex": "xyz",
@@ -564,8 +528,7 @@
    "oi_reported_usd": 22568241.766200002,
    "oi_cap_usd": 50000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.45136483532400007,
-   "oi_one_side_over_cap": 0.22568241766200003
+   "oi_over_cap": 0.45136483532400007
   },
   {
    "dex": "xyz",
@@ -575,8 +538,7 @@
    "oi_reported_usd": 20612587.426912,
    "oi_cap_usd": 150000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.13741724951274667,
-   "oi_one_side_over_cap": 0.06870862475637333
+   "oi_over_cap": 0.13741724951274667
   },
   {
    "dex": "xyz",
@@ -586,8 +548,7 @@
    "oi_reported_usd": 20539497.0704,
    "oi_cap_usd": 150000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.13692998046933333,
-   "oi_one_side_over_cap": 0.06846499023466666
+   "oi_over_cap": 0.13692998046933333
   },
   {
    "dex": "xyz",
@@ -597,8 +558,7 @@
    "oi_reported_usd": 16056328.2912,
    "oi_cap_usd": 250000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0642253131648,
-   "oi_one_side_over_cap": 0.0321126565824
+   "oi_over_cap": 0.0642253131648
   },
   {
    "dex": "xyz",
@@ -608,8 +568,7 @@
    "oi_reported_usd": 15415126.716,
    "oi_cap_usd": 100000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.15415126716,
-   "oi_one_side_over_cap": 0.07707563358
+   "oi_over_cap": 0.15415126716
   },
   {
    "dex": "xyz",
@@ -619,8 +578,7 @@
    "oi_reported_usd": 15390350.411659993,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.6156140164663997,
-   "oi_one_side_over_cap": 0.30780700823319984
+   "oi_over_cap": 0.6156140164663997
   },
   {
    "dex": "xyz",
@@ -630,8 +588,7 @@
    "oi_reported_usd": 14972339.6286,
    "oi_cap_usd": 50000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.29944679257199996,
-   "oi_one_side_over_cap": 0.14972339628599998
+   "oi_over_cap": 0.29944679257199996
   },
   {
    "dex": "xyz",
@@ -641,8 +598,7 @@
    "oi_reported_usd": 14829075.20784,
    "oi_cap_usd": 100000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.1482907520784,
-   "oi_one_side_over_cap": 0.0741453760392
+   "oi_over_cap": 0.1482907520784
   },
   {
    "dex": "xyz",
@@ -652,8 +608,7 @@
    "oi_reported_usd": 13276285.62083999,
    "oi_cap_usd": 150000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.08850857080559994,
-   "oi_one_side_over_cap": 0.04425428540279997
+   "oi_over_cap": 0.08850857080559994
   },
   {
    "dex": "xyz",
@@ -663,8 +618,7 @@
    "oi_reported_usd": 11207710.15,
    "oi_cap_usd": 75000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.14943613533333333,
-   "oi_one_side_over_cap": 0.07471806766666667
+   "oi_over_cap": 0.14943613533333333
   },
   {
    "dex": "xyz",
@@ -674,8 +628,7 @@
    "oi_reported_usd": 9979767.8478,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.399190713912,
-   "oi_one_side_over_cap": 0.199595356956
+   "oi_over_cap": 0.399190713912
   },
   {
    "dex": "io",
@@ -685,8 +638,7 @@
    "oi_reported_usd": 9625855.6788,
    "oi_cap_usd": 20000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.48129278393999997,
-   "oi_one_side_over_cap": 0.24064639196999998
+   "oi_over_cap": 0.48129278393999997
   },
   {
    "dex": "io",
@@ -696,8 +648,7 @@
    "oi_reported_usd": 8470020.15956,
    "oi_cap_usd": 30000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.2823340053186667,
-   "oi_one_side_over_cap": 0.14116700265933335
+   "oi_over_cap": 0.2823340053186667
   },
   {
    "dex": "xyz",
@@ -707,8 +658,7 @@
    "oi_reported_usd": 8403822.7026,
    "oi_cap_usd": 50000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.168076454052,
-   "oi_one_side_over_cap": 0.084038227026
+   "oi_over_cap": 0.168076454052
   },
   {
    "dex": "xyz",
@@ -718,8 +668,7 @@
    "oi_reported_usd": 8260416.104320001,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.33041664417280003,
-   "oi_one_side_over_cap": 0.16520832208640002
+   "oi_over_cap": 0.33041664417280003
   },
   {
    "dex": "xyz",
@@ -729,8 +678,7 @@
    "oi_reported_usd": 7921056.3417,
    "oi_cap_usd": 50000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.158421126834,
-   "oi_one_side_over_cap": 0.079210563417
+   "oi_over_cap": 0.158421126834
   },
   {
    "dex": "xyz",
@@ -740,8 +688,7 @@
    "oi_reported_usd": 7148829.16854,
    "oi_cap_usd": 50000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.1429765833708,
-   "oi_one_side_over_cap": 0.0714882916854
+   "oi_over_cap": 0.1429765833708
   },
   {
    "dex": "xyz",
@@ -751,8 +698,7 @@
    "oi_reported_usd": 7115642.649839999,
    "oi_cap_usd": 250000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.028462570599359995,
-   "oi_one_side_over_cap": 0.014231285299679998
+   "oi_over_cap": 0.028462570599359995
   },
   {
    "dex": "xyz",
@@ -762,8 +708,7 @@
    "oi_reported_usd": 7027138.07488,
    "oi_cap_usd": 50000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.1405427614976,
-   "oi_one_side_over_cap": 0.0702713807488
+   "oi_over_cap": 0.1405427614976
   },
   {
    "dex": "xyz",
@@ -773,8 +718,7 @@
    "oi_reported_usd": 6970234.6809479995,
    "oi_cap_usd": 150000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.046468231206319995,
-   "oi_one_side_over_cap": 0.023234115603159997
+   "oi_over_cap": 0.046468231206319995
   },
   {
    "dex": "io",
@@ -784,8 +728,7 @@
    "oi_reported_usd": 6677872.487200001,
    "oi_cap_usd": 20000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.3338936243600001,
-   "oi_one_side_over_cap": 0.16694681218000004
+   "oi_over_cap": 0.3338936243600001
   },
   {
    "dex": "xyz",
@@ -795,8 +738,7 @@
    "oi_reported_usd": 6459883.719999999,
    "oi_cap_usd": 75000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.08613178293333332,
-   "oi_one_side_over_cap": 0.04306589146666666
+   "oi_over_cap": 0.08613178293333332
   },
   {
    "dex": "xyz",
@@ -806,8 +748,7 @@
    "oi_reported_usd": 6428501.53448,
    "oi_cap_usd": 150000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.04285667689653333,
-   "oi_one_side_over_cap": 0.021428338448266665
+   "oi_over_cap": 0.04285667689653333
   },
   {
    "dex": "xyz",
@@ -817,8 +758,7 @@
    "oi_reported_usd": 6255482.49306,
    "oi_cap_usd": 50000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.12510964986120002,
-   "oi_one_side_over_cap": 0.06255482493060001
+   "oi_over_cap": 0.12510964986120002
   },
   {
    "dex": "xyz",
@@ -828,8 +768,7 @@
    "oi_reported_usd": 5715007.5312,
    "oi_cap_usd": 200000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.028575037656000002,
-   "oi_one_side_over_cap": 0.014287518828000001
+   "oi_over_cap": 0.028575037656000002
   },
   {
    "dex": "xyz",
@@ -839,8 +778,7 @@
    "oi_reported_usd": 5490900.068048,
    "oi_cap_usd": 50000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.10981800136096001,
-   "oi_one_side_over_cap": 0.054909000680480005
+   "oi_over_cap": 0.10981800136096001
   },
   {
    "dex": "xyz",
@@ -850,8 +788,7 @@
    "oi_reported_usd": 5455661.491280001,
    "oi_cap_usd": 100000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.054556614912800006,
-   "oi_one_side_over_cap": 0.027278307456400003
+   "oi_over_cap": 0.054556614912800006
   },
   {
    "dex": "xyz",
@@ -861,8 +798,7 @@
    "oi_reported_usd": 5279400.980448,
    "oi_cap_usd": 100000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.05279400980448,
-   "oi_one_side_over_cap": 0.02639700490224
+   "oi_over_cap": 0.05279400980448
   },
   {
    "dex": "xyz",
@@ -872,8 +808,7 @@
    "oi_reported_usd": 5186108.70008,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.2074443480032,
-   "oi_one_side_over_cap": 0.1037221740016
+   "oi_over_cap": 0.2074443480032
   },
   {
    "dex": "xyz",
@@ -883,8 +818,7 @@
    "oi_reported_usd": 4846875.4782,
    "oi_cap_usd": 75000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.064625006376,
-   "oi_one_side_over_cap": 0.032312503188
+   "oi_over_cap": 0.064625006376
   },
   {
    "dex": "xyz",
@@ -894,8 +828,7 @@
    "oi_reported_usd": 4360411.7529,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.17441647011599998,
-   "oi_one_side_over_cap": 0.08720823505799999
+   "oi_over_cap": 0.17441647011599998
   },
   {
    "dex": "io",
@@ -905,8 +838,7 @@
    "oi_reported_usd": 4337056.508400001,
    "oi_cap_usd": 20000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.21685282542000003,
-   "oi_one_side_over_cap": 0.10842641271000002
+   "oi_over_cap": 0.21685282542000003
   },
   {
    "dex": "xyz",
@@ -916,8 +848,7 @@
    "oi_reported_usd": 4252361.1083,
    "oi_cap_usd": 300000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.014174537027666669,
-   "oi_one_side_over_cap": 0.007087268513833334
+   "oi_over_cap": 0.014174537027666669
   },
   {
    "dex": "xyz",
@@ -927,8 +858,7 @@
    "oi_reported_usd": 3939360.68988,
    "oi_cap_usd": 50000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0787872137976,
-   "oi_one_side_over_cap": 0.0393936068988
+   "oi_over_cap": 0.0787872137976
   },
   {
    "dex": "xyz",
@@ -938,8 +868,7 @@
    "oi_reported_usd": 3723528.58548,
    "oi_cap_usd": 150000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0248235239032,
-   "oi_one_side_over_cap": 0.0124117619516
+   "oi_over_cap": 0.0248235239032
   },
   {
    "dex": "xyz",
@@ -949,8 +878,7 @@
    "oi_reported_usd": 3563514.8148,
    "oi_cap_usd": 50000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.071270296296,
-   "oi_one_side_over_cap": 0.035635148148
+   "oi_over_cap": 0.071270296296
   },
   {
    "dex": "xyz",
@@ -960,8 +888,7 @@
    "oi_reported_usd": 3531244.2339999997,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.14124976936,
-   "oi_one_side_over_cap": 0.07062488468
+   "oi_over_cap": 0.14124976936
   },
   {
    "dex": "xyz",
@@ -971,8 +898,7 @@
    "oi_reported_usd": 3416656.22398,
    "oi_cap_usd": 50000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0683331244796,
-   "oi_one_side_over_cap": 0.0341665622398
+   "oi_over_cap": 0.0683331244796
   },
   {
    "dex": "io",
@@ -982,8 +908,7 @@
    "oi_reported_usd": 2924493.82704,
    "oi_cap_usd": 15000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.194966255136,
-   "oi_one_side_over_cap": 0.097483127568
+   "oi_over_cap": 0.194966255136
   },
   {
    "dex": "xyz",
@@ -993,8 +918,7 @@
    "oi_reported_usd": 2752291.0128,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.110091640512,
-   "oi_one_side_over_cap": 0.055045820256
+   "oi_over_cap": 0.110091640512
   },
   {
    "dex": "xyz",
@@ -1004,8 +928,7 @@
    "oi_reported_usd": 2518619.3484,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.100744773936,
-   "oi_one_side_over_cap": 0.050372386968
+   "oi_over_cap": 0.100744773936
   },
   {
    "dex": "xyz",
@@ -1015,8 +938,7 @@
    "oi_reported_usd": 2439071.048,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.09756284192,
-   "oi_one_side_over_cap": 0.04878142096
+   "oi_over_cap": 0.09756284192
   },
   {
    "dex": "io",
@@ -1026,8 +948,7 @@
    "oi_reported_usd": 2425385.8598579997,
    "oi_cap_usd": 35000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.06929673885308571,
-   "oi_one_side_over_cap": 0.034648369426542855
+   "oi_over_cap": 0.06929673885308571
   },
   {
    "dex": "xyz",
@@ -1037,8 +958,7 @@
    "oi_reported_usd": 2367695.90966,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0947078363864,
-   "oi_one_side_over_cap": 0.0473539181932
+   "oi_over_cap": 0.0947078363864
   },
   {
    "dex": "xyz",
@@ -1048,8 +968,7 @@
    "oi_reported_usd": 2329440.856728,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.09317763426912,
-   "oi_one_side_over_cap": 0.04658881713456
+   "oi_over_cap": 0.09317763426912
   },
   {
    "dex": "xyz",
@@ -1059,8 +978,7 @@
    "oi_reported_usd": 2025761.27238,
    "oi_cap_usd": 50000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0405152254476,
-   "oi_one_side_over_cap": 0.0202576127238
+   "oi_over_cap": 0.0405152254476
   },
   {
    "dex": "xyz",
@@ -1070,8 +988,7 @@
    "oi_reported_usd": 1855875.8964000002,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.07423503585600001,
-   "oi_one_side_over_cap": 0.037117517928000006
+   "oi_over_cap": 0.07423503585600001
   },
   {
    "dex": "xyz",
@@ -1081,8 +998,7 @@
    "oi_reported_usd": 1756593.7272,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.070263749088,
-   "oi_one_side_over_cap": 0.035131874544
+   "oi_over_cap": 0.070263749088
   },
   {
    "dex": "xyz",
@@ -1092,8 +1008,7 @@
    "oi_reported_usd": 1749924.8120000004,
    "oi_cap_usd": 50000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.03499849624000001,
-   "oi_one_side_over_cap": 0.017499248120000005
+   "oi_over_cap": 0.03499849624000001
   },
   {
    "dex": "xyz",
@@ -1103,8 +1018,7 @@
    "oi_reported_usd": 1730191.1510400001,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0692076460416,
-   "oi_one_side_over_cap": 0.0346038230208
+   "oi_over_cap": 0.0692076460416
   },
   {
    "dex": "xyz",
@@ -1114,8 +1028,7 @@
    "oi_reported_usd": 1705613.0645999997,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.06822452258399998,
-   "oi_one_side_over_cap": 0.03411226129199999
+   "oi_over_cap": 0.06822452258399998
   },
   {
    "dex": "xyz",
@@ -1125,8 +1038,7 @@
    "oi_reported_usd": 1698424.18,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0679369672,
-   "oi_one_side_over_cap": 0.0339684836
+   "oi_over_cap": 0.0679369672
   },
   {
    "dex": "xyz",
@@ -1136,8 +1048,7 @@
    "oi_reported_usd": 1622072.0735999998,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.06488288294399999,
-   "oi_one_side_over_cap": 0.032441441471999996
+   "oi_over_cap": 0.06488288294399999
   },
   {
    "dex": "xyz",
@@ -1147,8 +1058,7 @@
    "oi_reported_usd": 1591886.3904,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.06367545561599999,
-   "oi_one_side_over_cap": 0.031837727807999996
+   "oi_over_cap": 0.06367545561599999
   },
   {
    "dex": "xyz",
@@ -1158,8 +1068,7 @@
    "oi_reported_usd": 1566181.2167999998,
    "oi_cap_usd": 50000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.03132362433599999,
-   "oi_one_side_over_cap": 0.015661812167999997
+   "oi_over_cap": 0.03132362433599999
   },
   {
    "dex": "xyz",
@@ -1169,8 +1078,7 @@
    "oi_reported_usd": 1523860.70976,
    "oi_cap_usd": 50000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0304772141952,
-   "oi_one_side_over_cap": 0.0152386070976
+   "oi_over_cap": 0.0304772141952
   },
   {
    "dex": "xyz",
@@ -1180,8 +1088,7 @@
    "oi_reported_usd": 1503559.2384799998,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.06014236953919999,
-   "oi_one_side_over_cap": 0.030071184769599996
+   "oi_over_cap": 0.06014236953919999
   },
   {
    "dex": "para",
@@ -1191,8 +1098,7 @@
    "oi_reported_usd": 1501526.7889999999,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.06006107156,
-   "oi_one_side_over_cap": 0.03003053578
+   "oi_over_cap": 0.06006107156
   },
   {
    "dex": "xyz",
@@ -1202,8 +1108,7 @@
    "oi_reported_usd": 1490951.44728,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0596380578912,
-   "oi_one_side_over_cap": 0.0298190289456
+   "oi_over_cap": 0.0596380578912
   },
   {
    "dex": "xyz",
@@ -1213,8 +1118,7 @@
    "oi_reported_usd": 1487927.088,
    "oi_cap_usd": 20000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0743963544,
-   "oi_one_side_over_cap": 0.0371981772
+   "oi_over_cap": 0.0743963544
   },
   {
    "dex": "io",
@@ -1224,8 +1128,7 @@
    "oi_reported_usd": 1469668.26966,
    "oi_cap_usd": 10000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.146966826966,
-   "oi_one_side_over_cap": 0.073483413483
+   "oi_over_cap": 0.146966826966
   },
   {
    "dex": "xyz",
@@ -1235,8 +1138,7 @@
    "oi_reported_usd": 1384120.9044,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.05536483617600001,
-   "oi_one_side_over_cap": 0.027682418088000003
+   "oi_over_cap": 0.05536483617600001
   },
   {
    "dex": "xyz",
@@ -1246,8 +1148,7 @@
    "oi_reported_usd": 1375221.5386,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.055008861544000004,
-   "oi_one_side_over_cap": 0.027504430772000002
+   "oi_over_cap": 0.055008861544000004
   },
   {
    "dex": "xyz",
@@ -1257,8 +1158,7 @@
    "oi_reported_usd": 1326779.53194,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.053071181277599994,
-   "oi_one_side_over_cap": 0.026535590638799997
+   "oi_over_cap": 0.053071181277599994
   },
   {
    "dex": "xyz",
@@ -1268,8 +1168,7 @@
    "oi_reported_usd": 1278891.1628800002,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.05115564651520001,
-   "oi_one_side_over_cap": 0.025577823257600003
+   "oi_over_cap": 0.05115564651520001
   },
   {
    "dex": "xyz",
@@ -1279,8 +1178,7 @@
    "oi_reported_usd": 1270097.41212,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0508038964848,
-   "oi_one_side_over_cap": 0.0254019482424
+   "oi_over_cap": 0.0508038964848
   },
   {
    "dex": "xyz",
@@ -1290,8 +1188,7 @@
    "oi_reported_usd": 1251990.29904,
    "oi_cap_usd": 50000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0250398059808,
-   "oi_one_side_over_cap": 0.0125199029904
+   "oi_over_cap": 0.0250398059808
   },
   {
    "dex": "xyz",
@@ -1301,8 +1198,7 @@
    "oi_reported_usd": 1239084.913,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.04956339652,
-   "oi_one_side_over_cap": 0.02478169826
+   "oi_over_cap": 0.04956339652
   },
   {
    "dex": "xyz",
@@ -1312,8 +1208,7 @@
    "oi_reported_usd": 1237672.2044,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.049506888176,
-   "oi_one_side_over_cap": 0.024753444088
+   "oi_over_cap": 0.049506888176
   },
   {
    "dex": "xyz",
@@ -1323,8 +1218,7 @@
    "oi_reported_usd": 1225525.41612,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0490210166448,
-   "oi_one_side_over_cap": 0.0245105083224
+   "oi_over_cap": 0.0490210166448
   },
   {
    "dex": "xyz",
@@ -1334,8 +1228,7 @@
    "oi_reported_usd": 1120950.4292040002,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.04483801716816001,
-   "oi_one_side_over_cap": 0.022419008584080004
+   "oi_over_cap": 0.04483801716816001
   },
   {
    "dex": "para",
@@ -1345,8 +1238,7 @@
    "oi_reported_usd": 1044017.3904,
    "oi_cap_usd": 10000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.10440173904,
-   "oi_one_side_over_cap": 0.05220086952
+   "oi_over_cap": 0.10440173904
   },
   {
    "dex": "para",
@@ -1356,8 +1248,7 @@
    "oi_reported_usd": 987095.6684000001,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.039483826736000004,
-   "oi_one_side_over_cap": 0.019741913368000002
+   "oi_over_cap": 0.039483826736000004
   },
   {
    "dex": "para",
@@ -1367,8 +1258,7 @@
    "oi_reported_usd": 978582.1738999999,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.039143286956,
-   "oi_one_side_over_cap": 0.019571643478
+   "oi_over_cap": 0.039143286956
   },
   {
    "dex": "xyz",
@@ -1378,8 +1268,7 @@
    "oi_reported_usd": 978115.81574,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0391246326296,
-   "oi_one_side_over_cap": 0.0195623163148
+   "oi_over_cap": 0.0391246326296
   },
   {
    "dex": "xyz",
@@ -1389,8 +1278,7 @@
    "oi_reported_usd": 942237.478442,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.03768949913768,
-   "oi_one_side_over_cap": 0.01884474956884
+   "oi_over_cap": 0.03768949913768
   },
   {
    "dex": "xyz",
@@ -1400,8 +1288,7 @@
    "oi_reported_usd": 885096.42,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0354038568,
-   "oi_one_side_over_cap": 0.0177019284
+   "oi_over_cap": 0.0354038568
   },
   {
    "dex": "xyz",
@@ -1411,8 +1298,7 @@
    "oi_reported_usd": 843219.0691999999,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.033728762768,
-   "oi_one_side_over_cap": 0.016864381384
+   "oi_over_cap": 0.033728762768
   },
   {
    "dex": "io",
@@ -1422,8 +1308,7 @@
    "oi_reported_usd": 836514.11864,
    "oi_cap_usd": 10000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.083651411864,
-   "oi_one_side_over_cap": 0.041825705932
+   "oi_over_cap": 0.083651411864
   },
   {
    "dex": "xyz",
@@ -1433,8 +1318,7 @@
    "oi_reported_usd": 813632.8410000001,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.032545313640000004,
-   "oi_one_side_over_cap": 0.016272656820000002
+   "oi_over_cap": 0.032545313640000004
   },
   {
    "dex": "xyz",
@@ -1444,8 +1328,7 @@
    "oi_reported_usd": 799479.0076,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.031979160304,
-   "oi_one_side_over_cap": 0.015989580152
+   "oi_over_cap": 0.031979160304
   },
   {
    "dex": "xyz",
@@ -1455,8 +1338,7 @@
    "oi_reported_usd": 730115.7888000001,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.029204631552000003,
-   "oi_one_side_over_cap": 0.014602315776000001
+   "oi_over_cap": 0.029204631552000003
   },
   {
    "dex": "para",
@@ -1466,8 +1348,7 @@
    "oi_reported_usd": 613343.757276,
    "oi_cap_usd": 5000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.1226687514552,
-   "oi_one_side_over_cap": 0.0613343757276
+   "oi_over_cap": 0.1226687514552
   },
   {
    "dex": "xyz",
@@ -1477,8 +1358,7 @@
    "oi_reported_usd": 603067.7004,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.024122708016,
-   "oi_one_side_over_cap": 0.012061354008
+   "oi_over_cap": 0.024122708016
   },
   {
    "dex": "xyz",
@@ -1488,8 +1368,7 @@
    "oi_reported_usd": 592770.1577600001,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.023710806310400005,
-   "oi_one_side_over_cap": 0.011855403155200003
+   "oi_over_cap": 0.023710806310400005
   },
   {
    "dex": "xyz",
@@ -1499,8 +1378,7 @@
    "oi_reported_usd": 585916.5272400001,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.023436661089600002,
-   "oi_one_side_over_cap": 0.011718330544800001
+   "oi_over_cap": 0.023436661089600002
   },
   {
    "dex": "xyz",
@@ -1510,8 +1388,7 @@
    "oi_reported_usd": 561339.525,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.022453581,
-   "oi_one_side_over_cap": 0.0112267905
+   "oi_over_cap": 0.022453581
   },
   {
    "dex": "io",
@@ -1521,8 +1398,7 @@
    "oi_reported_usd": 531425.82528,
    "oi_cap_usd": 5000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.106285165056,
-   "oi_one_side_over_cap": 0.053142582528
+   "oi_over_cap": 0.106285165056
   },
   {
    "dex": "para",
@@ -1532,8 +1408,7 @@
    "oi_reported_usd": 496356.24940000003,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.019854249976,
-   "oi_one_side_over_cap": 0.009927124988
+   "oi_over_cap": 0.019854249976
   },
   {
    "dex": "xyz",
@@ -1543,8 +1418,7 @@
    "oi_reported_usd": 475694.3664,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.019027774656,
-   "oi_one_side_over_cap": 0.009513887328
+   "oi_over_cap": 0.019027774656
   },
   {
    "dex": "para",
@@ -1554,8 +1428,7 @@
    "oi_reported_usd": 475199.7148,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.019007988592,
-   "oi_one_side_over_cap": 0.009503994296
+   "oi_over_cap": 0.019007988592
   },
   {
    "dex": "xyz",
@@ -1565,8 +1438,7 @@
    "oi_reported_usd": 468204.47616,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0187281790464,
-   "oi_one_side_over_cap": 0.0093640895232
+   "oi_over_cap": 0.0187281790464
   },
   {
    "dex": "io",
@@ -1576,8 +1448,7 @@
    "oi_reported_usd": 448997.80931999994,
    "oi_cap_usd": 10000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.04489978093199999,
-   "oi_one_side_over_cap": 0.022449890465999996
+   "oi_over_cap": 0.04489978093199999
   },
   {
    "dex": "xyz",
@@ -1587,8 +1458,7 @@
    "oi_reported_usd": 447126.6018,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.017885064072,
-   "oi_one_side_over_cap": 0.008942532036
+   "oi_over_cap": 0.017885064072
   },
   {
    "dex": "para",
@@ -1598,8 +1468,7 @@
    "oi_reported_usd": 407126.04615,
    "oi_cap_usd": 10000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.040712604615,
-   "oi_one_side_over_cap": 0.0203563023075
+   "oi_over_cap": 0.040712604615
   },
   {
    "dex": "io",
@@ -1609,8 +1478,7 @@
    "oi_reported_usd": 383236.96608,
    "oi_cap_usd": 10000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.038323696607999995,
-   "oi_one_side_over_cap": 0.019161848303999997
+   "oi_over_cap": 0.038323696607999995
   },
   {
    "dex": "xyz",
@@ -1620,8 +1488,7 @@
    "oi_reported_usd": 360816.93648,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.014432677459199999,
-   "oi_one_side_over_cap": 0.007216338729599999
+   "oi_over_cap": 0.014432677459199999
   },
   {
    "dex": "xyz",
@@ -1631,8 +1498,7 @@
    "oi_reported_usd": 348010.26352,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0139204105408,
-   "oi_one_side_over_cap": 0.0069602052704
+   "oi_over_cap": 0.0139204105408
   },
   {
    "dex": "para",
@@ -1642,8 +1508,7 @@
    "oi_reported_usd": 347205.78219600004,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.013888231287840001,
-   "oi_one_side_over_cap": 0.0069441156439200005
+   "oi_over_cap": 0.013888231287840001
   },
   {
    "dex": "io",
@@ -1653,8 +1518,7 @@
    "oi_reported_usd": 340130.23968,
    "oi_cap_usd": 10000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.034013023968,
-   "oi_one_side_over_cap": 0.017006511984
+   "oi_over_cap": 0.034013023968
   },
   {
    "dex": "xyz",
@@ -1664,8 +1528,7 @@
    "oi_reported_usd": 331272.57,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0132509028,
-   "oi_one_side_over_cap": 0.0066254514
+   "oi_over_cap": 0.0132509028
   },
   {
    "dex": "io",
@@ -1675,8 +1538,7 @@
    "oi_reported_usd": 289429.2612,
    "oi_cap_usd": 5000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.05788585224,
-   "oi_one_side_over_cap": 0.02894292612
+   "oi_over_cap": 0.05788585224
   },
   {
    "dex": "para",
@@ -1686,8 +1548,7 @@
    "oi_reported_usd": 282376.80408,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.011295072163199998,
-   "oi_one_side_over_cap": 0.005647536081599999
+   "oi_over_cap": 0.011295072163199998
   },
   {
    "dex": "xyz",
@@ -1697,8 +1558,7 @@
    "oi_reported_usd": 269360.5096,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.010774420384,
-   "oi_one_side_over_cap": 0.005387210192
+   "oi_over_cap": 0.010774420384
   },
   {
    "dex": "xyz",
@@ -1708,8 +1568,7 @@
    "oi_reported_usd": 268935.4278,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.010757417112,
-   "oi_one_side_over_cap": 0.005378708556
+   "oi_over_cap": 0.010757417112
   },
   {
    "dex": "xyz",
@@ -1719,8 +1578,7 @@
    "oi_reported_usd": 260291.17180000004,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.010411646872000002,
-   "oi_one_side_over_cap": 0.005205823436000001
+   "oi_over_cap": 0.010411646872000002
   },
   {
    "dex": "para",
@@ -1730,8 +1588,7 @@
    "oi_reported_usd": 259920.96,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0103968384,
-   "oi_one_side_over_cap": 0.0051984192
+   "oi_over_cap": 0.0103968384
   },
   {
    "dex": "para",
@@ -1741,8 +1598,7 @@
    "oi_reported_usd": 256987.59196999998,
    "oi_cap_usd": 5000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.051397518393999996,
-   "oi_one_side_over_cap": 0.025698759196999998
+   "oi_over_cap": 0.051397518393999996
   },
   {
    "dex": "xyz",
@@ -1752,8 +1608,7 @@
    "oi_reported_usd": 254432.604912,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.01017730419648,
-   "oi_one_side_over_cap": 0.00508865209824
+   "oi_over_cap": 0.01017730419648
   },
   {
    "dex": "para",
@@ -1763,8 +1618,7 @@
    "oi_reported_usd": 236795.328308,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.00947181313232,
-   "oi_one_side_over_cap": 0.00473590656616
+   "oi_over_cap": 0.00947181313232
   },
   {
    "dex": "xyz",
@@ -1774,8 +1628,7 @@
    "oi_reported_usd": 228341.9772,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.009133679088,
-   "oi_one_side_over_cap": 0.004566839544
+   "oi_over_cap": 0.009133679088
   },
   {
    "dex": "xyz",
@@ -1785,8 +1638,7 @@
    "oi_reported_usd": 221036.5908,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.008841463632,
-   "oi_one_side_over_cap": 0.004420731816
+   "oi_over_cap": 0.008841463632
   },
   {
    "dex": "xyz",
@@ -1796,8 +1648,7 @@
    "oi_reported_usd": 214851.07200000001,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.008594042880000001,
-   "oi_one_side_over_cap": 0.004297021440000001
+   "oi_over_cap": 0.008594042880000001
   },
   {
    "dex": "io",
@@ -1807,8 +1658,7 @@
    "oi_reported_usd": 205978.04248,
    "oi_cap_usd": 10000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.020597804248,
-   "oi_one_side_over_cap": 0.010298902124
+   "oi_over_cap": 0.020597804248
   },
   {
    "dex": "xyz",
@@ -1818,8 +1668,7 @@
    "oi_reported_usd": 199126.39632000003,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.007965055852800001,
-   "oi_one_side_over_cap": 0.003982527926400001
+   "oi_over_cap": 0.007965055852800001
   },
   {
    "dex": "xyz",
@@ -1829,8 +1678,7 @@
    "oi_reported_usd": 195043.8364,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.007801753456,
-   "oi_one_side_over_cap": 0.003900876728
+   "oi_over_cap": 0.007801753456
   },
   {
    "dex": "para",
@@ -1840,8 +1688,7 @@
    "oi_reported_usd": 191005.31979,
    "oi_cap_usd": 10000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.019100531979,
-   "oi_one_side_over_cap": 0.0095502659895
+   "oi_over_cap": 0.019100531979
   },
   {
    "dex": "para",
@@ -1851,8 +1698,7 @@
    "oi_reported_usd": 175409.561796,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.00701638247184,
-   "oi_one_side_over_cap": 0.00350819123592
+   "oi_over_cap": 0.00701638247184
   },
   {
    "dex": "para",
@@ -1862,8 +1708,7 @@
    "oi_reported_usd": 166327.736,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.00665310944,
-   "oi_one_side_over_cap": 0.00332655472
+   "oi_over_cap": 0.00665310944
   },
   {
    "dex": "para",
@@ -1873,8 +1718,7 @@
    "oi_reported_usd": 165524.70985800002,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.006620988394320001,
-   "oi_one_side_over_cap": 0.0033104941971600003
+   "oi_over_cap": 0.006620988394320001
   },
   {
    "dex": "mkts",
@@ -1884,8 +1728,7 @@
    "oi_reported_usd": 163538.28504,
    "oi_cap_usd": 2000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.08176914251999999,
-   "oi_one_side_over_cap": 0.040884571259999995
+   "oi_over_cap": 0.08176914251999999
   },
   {
    "dex": "xyz",
@@ -1895,8 +1738,7 @@
    "oi_reported_usd": 151575.5538,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.006063022152,
-   "oi_one_side_over_cap": 0.003031511076
+   "oi_over_cap": 0.006063022152
   },
   {
    "dex": "io",
@@ -1906,8 +1748,7 @@
    "oi_reported_usd": 150645.40847999998,
    "oi_cap_usd": 10000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.015064540847999998,
-   "oi_one_side_over_cap": 0.007532270423999999
+   "oi_over_cap": 0.015064540847999998
   },
   {
    "dex": "para",
@@ -1917,8 +1758,7 @@
    "oi_reported_usd": 143273.8736,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.005730954944,
-   "oi_one_side_over_cap": 0.002865477472
+   "oi_over_cap": 0.005730954944
   },
   {
    "dex": "para",
@@ -1928,8 +1768,7 @@
    "oi_reported_usd": 135797.32444,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0054318929776,
-   "oi_one_side_over_cap": 0.0027159464888
+   "oi_over_cap": 0.0054318929776
   },
   {
    "dex": "xyz",
@@ -1939,8 +1778,7 @@
    "oi_reported_usd": 134200.9344,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.005368037376,
-   "oi_one_side_over_cap": 0.002684018688
+   "oi_over_cap": 0.005368037376
   },
   {
    "dex": "io",
@@ -1950,8 +1788,7 @@
    "oi_reported_usd": 131940.433432,
    "oi_cap_usd": 10000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.013194043343199999,
-   "oi_one_side_over_cap": 0.006597021671599999
+   "oi_over_cap": 0.013194043343199999
   },
   {
    "dex": "xyz",
@@ -1961,8 +1798,7 @@
    "oi_reported_usd": 129842.4384,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.005193697536,
-   "oi_one_side_over_cap": 0.002596848768
+   "oi_over_cap": 0.005193697536
   },
   {
    "dex": "io",
@@ -1972,8 +1808,7 @@
    "oi_reported_usd": 119291.8272,
    "oi_cap_usd": 10000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.01192918272,
-   "oi_one_side_over_cap": 0.00596459136
+   "oi_over_cap": 0.01192918272
   },
   {
    "dex": "xyz",
@@ -1983,8 +1818,7 @@
    "oi_reported_usd": 119069.90899999999,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.004762796359999999,
-   "oi_one_side_over_cap": 0.0023813981799999996
+   "oi_over_cap": 0.004762796359999999
   },
   {
    "dex": "para",
@@ -1994,8 +1828,7 @@
    "oi_reported_usd": 111519.69805800001,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.004460787922320001,
-   "oi_one_side_over_cap": 0.0022303939611600003
+   "oi_over_cap": 0.004460787922320001
   },
   {
    "dex": "para",
@@ -2005,8 +1838,7 @@
    "oi_reported_usd": 110626.7147,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.004425068588,
-   "oi_one_side_over_cap": 0.002212534294
+   "oi_over_cap": 0.004425068588
   },
   {
    "dex": "para",
@@ -2016,8 +1848,7 @@
    "oi_reported_usd": 105673.405,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0042269362,
-   "oi_one_side_over_cap": 0.0021134681
+   "oi_over_cap": 0.0042269362
   },
   {
    "dex": "io",
@@ -2027,8 +1858,7 @@
    "oi_reported_usd": 96960.86948599998,
    "oi_cap_usd": 5000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.019392173897199997,
-   "oi_one_side_over_cap": 0.009696086948599998
+   "oi_over_cap": 0.019392173897199997
   },
   {
    "dex": "para",
@@ -2038,8 +1868,7 @@
    "oi_reported_usd": 91040.45324,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0036416181296,
-   "oi_one_side_over_cap": 0.0018208090648
+   "oi_over_cap": 0.0036416181296
   },
   {
    "dex": "para",
@@ -2049,8 +1878,7 @@
    "oi_reported_usd": 90771.54239999999,
    "oi_cap_usd": 5000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.01815430848,
-   "oi_one_side_over_cap": 0.00907715424
+   "oi_over_cap": 0.01815430848
   },
   {
    "dex": "para",
@@ -2060,8 +1888,7 @@
    "oi_reported_usd": 89373.9384,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.003574957536,
-   "oi_one_side_over_cap": 0.001787478768
+   "oi_over_cap": 0.003574957536
   },
   {
    "dex": "para",
@@ -2071,8 +1898,7 @@
    "oi_reported_usd": 85405.774752,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.00341623099008,
-   "oi_one_side_over_cap": 0.00170811549504
+   "oi_over_cap": 0.00341623099008
   },
   {
    "dex": "para",
@@ -2082,8 +1908,7 @@
    "oi_reported_usd": 82284.6762,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.003291387048,
-   "oi_one_side_over_cap": 0.001645693524
+   "oi_over_cap": 0.003291387048
   },
   {
    "dex": "para",
@@ -2093,8 +1918,7 @@
    "oi_reported_usd": 82065.82652,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0032826330608,
-   "oi_one_side_over_cap": 0.0016413165304
+   "oi_over_cap": 0.0032826330608
   },
   {
    "dex": "xyz",
@@ -2104,8 +1928,7 @@
    "oi_reported_usd": 80040.5151,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0032016206040000003,
-   "oi_one_side_over_cap": 0.0016008103020000001
+   "oi_over_cap": 0.0032016206040000003
   },
   {
    "dex": "io",
@@ -2115,8 +1938,7 @@
    "oi_reported_usd": 70466.108168,
    "oi_cap_usd": 5000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.014093221633600002,
-   "oi_one_side_over_cap": 0.007046610816800001
+   "oi_over_cap": 0.014093221633600002
   },
   {
    "dex": "para",
@@ -2126,8 +1948,7 @@
    "oi_reported_usd": 67902.87448799999,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0027161149795199993,
-   "oi_one_side_over_cap": 0.0013580574897599997
+   "oi_over_cap": 0.0027161149795199993
   },
   {
    "dex": "io",
@@ -2137,8 +1958,7 @@
    "oi_reported_usd": 66789.876964,
    "oi_cap_usd": 5000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.013357975392799998,
-   "oi_one_side_over_cap": 0.006678987696399999
+   "oi_over_cap": 0.013357975392799998
   },
   {
    "dex": "xyz",
@@ -2148,8 +1968,7 @@
    "oi_reported_usd": 62480.4304,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0024992172159999998,
-   "oi_one_side_over_cap": 0.0012496086079999999
+   "oi_over_cap": 0.0024992172159999998
   },
   {
    "dex": "xyz",
@@ -2159,8 +1978,7 @@
    "oi_reported_usd": 60295.008,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.00241180032,
-   "oi_one_side_over_cap": 0.00120590016
+   "oi_over_cap": 0.00241180032
   },
   {
    "dex": "para",
@@ -2170,8 +1988,7 @@
    "oi_reported_usd": 59975.7121,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.002399028484,
-   "oi_one_side_over_cap": 0.001199514242
+   "oi_over_cap": 0.002399028484
   },
   {
    "dex": "para",
@@ -2181,8 +1998,7 @@
    "oi_reported_usd": 59028.526816,
    "oi_cap_usd": 10000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0059028526816,
-   "oi_one_side_over_cap": 0.0029514263408
+   "oi_over_cap": 0.0059028526816
   },
   {
    "dex": "para",
@@ -2192,8 +2008,7 @@
    "oi_reported_usd": 57782.762623999995,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0023113105049599996,
-   "oi_one_side_over_cap": 0.0011556552524799998
+   "oi_over_cap": 0.0023113105049599996
   },
   {
    "dex": "xyz",
@@ -2203,8 +2018,7 @@
    "oi_reported_usd": 55077.602000000006,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.00220310408,
-   "oi_one_side_over_cap": 0.00110155204
+   "oi_over_cap": 0.00220310408
   },
   {
    "dex": "xyz",
@@ -2214,8 +2028,7 @@
    "oi_reported_usd": 53435.352600000006,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0021374141040000003,
-   "oi_one_side_over_cap": 0.0010687070520000001
+   "oi_over_cap": 0.0021374141040000003
   },
   {
    "dex": "io",
@@ -2225,8 +2038,7 @@
    "oi_reported_usd": 47858.8873,
    "oi_cap_usd": 10000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.00478588873,
-   "oi_one_side_over_cap": 0.002392944365
+   "oi_over_cap": 0.00478588873
   },
   {
    "dex": "xyz",
@@ -2236,8 +2048,7 @@
    "oi_reported_usd": 45904.718199999996,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0018361887279999998,
-   "oi_one_side_over_cap": 0.0009180943639999999
+   "oi_over_cap": 0.0018361887279999998
   },
   {
    "dex": "io",
@@ -2247,8 +2058,7 @@
    "oi_reported_usd": 43166.365097999995,
    "oi_cap_usd": 10000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0043166365097999995,
-   "oi_one_side_over_cap": 0.0021583182548999998
+   "oi_over_cap": 0.0043166365097999995
   },
   {
    "dex": "para",
@@ -2258,8 +2068,7 @@
    "oi_reported_usd": 39066.866047999996,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0015626746419199998,
-   "oi_one_side_over_cap": 0.0007813373209599999
+   "oi_over_cap": 0.0015626746419199998
   },
   {
    "dex": "para",
@@ -2269,8 +2078,7 @@
    "oi_reported_usd": 37103.7246,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.001484148984,
-   "oi_one_side_over_cap": 0.000742074492
+   "oi_over_cap": 0.001484148984
   },
   {
    "dex": "xyz",
@@ -2280,8 +2088,7 @@
    "oi_reported_usd": 34079.2166,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.001363168664,
-   "oi_one_side_over_cap": 0.000681584332
+   "oi_over_cap": 0.001363168664
   },
   {
    "dex": "xyz",
@@ -2291,8 +2098,7 @@
    "oi_reported_usd": 30140.155600000006,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0012056062240000003,
-   "oi_one_side_over_cap": 0.0006028031120000002
+   "oi_over_cap": 0.0012056062240000003
   },
   {
    "dex": "para",
@@ -2302,8 +2108,7 @@
    "oi_reported_usd": 19878.63133,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.0007951452532000001,
-   "oi_one_side_over_cap": 0.00039757262660000003
+   "oi_over_cap": 0.0007951452532000001
   },
   {
    "dex": "xyz",
@@ -2313,8 +2118,7 @@
    "oi_reported_usd": 9716.849400000001,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.00038867397600000003,
-   "oi_one_side_over_cap": 0.00019433698800000001
+   "oi_over_cap": 0.00038867397600000003
   },
   {
    "dex": "xyz",
@@ -2324,8 +2128,7 @@
    "oi_reported_usd": 7490.178400000001,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.000299607136,
-   "oi_one_side_over_cap": 0.000149803568
+   "oi_over_cap": 0.000299607136
   },
   {
    "dex": "xyz",
@@ -2335,8 +2138,7 @@
    "oi_reported_usd": 5168.310399999999,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.00020673241599999996,
-   "oi_one_side_over_cap": 0.00010336620799999998
+   "oi_over_cap": 0.00020673241599999996
   },
   {
    "dex": "xyz",
@@ -2346,8 +2148,7 @@
    "oi_reported_usd": 4403.5348,
    "oi_cap_usd": 25000000.0,
    "at_oi_cap": false,
-   "oi_reported_over_cap": 0.00017614139200000003,
-   "oi_one_side_over_cap": 8.807069600000001e-05
+   "oi_over_cap": 0.00017614139200000003
   }
  ],
  "lighter_summary": {

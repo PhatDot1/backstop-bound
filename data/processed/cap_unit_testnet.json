@@ -1,0 +1,1048 @@
+{
+ "what": "Reduced log of one run on the venue's testnet: two test accounts trade with each other in one builder-deployed market until an order that would open more is refused.",
+ "network": "testnet",
+ "info_endpoint": "https://api.hyperliquid-testnet.xyz/info",
+ "market": "tenx:SMH",
+ "limits": {
+  "coinToOiCap": 1000.0,
+  "totalOiCap": 50000000.0,
+  "oiSzCapPerPerp": 10000000000.0,
+  "sum_field_x_mark_over_exchange": 36.6966,
+  "szDecimals": 2
+ },
+ "started_utc": "2026-12-15T19:47:18Z",
+ "ended_utc": "2026-12-15T20:12:43Z",
+ "notes": [
+  "field = the openInterest value of metaAndAssetCtxs, in contracts, both sides counted",
+  "A and B are the two test accounts; positions are signed sizes in contracts",
+  "taker: the other account first rests a sell at the same price and size, then 'who' buys it with an immediate-or-cancel order; the result is that of the buy",
+  "mark_just_before: the mark read with the sell resting, a few seconds before the buy (recorded from step 38 on)",
+  "listed: the market is in perpsAtOpenInterestCap for its exchange",
+  "account addresses, order ids, balances and margin details are left out"
+ ],
+ "orders": [
+  {
+   "step": 8,
+   "time_utc": "2026-12-15T19:50:05Z",
+   "kind": "taker",
+   "who": "A",
+   "side": "buy",
+   "tif": "Ioc",
+   "reduce_only": false,
+   "size": 0.02,
+   "price": 611.61,
+   "resting_sell_of_other_account": "resting",
+   "before": {
+    "field": 0.06,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": false
+   },
+   "mark_just_before": null,
+   "position_a_before": 0,
+   "position_b_before": 0,
+   "result": "filled",
+   "text": null,
+   "after": {
+    "field": 0.1,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": false
+   },
+   "position_a_after": 0.02,
+   "position_b_after": -0.02
+  },
+  {
+   "step": 10,
+   "time_utc": "2026-12-15T19:50:35Z",
+   "kind": "taker",
+   "who": "A",
+   "side": "buy",
+   "tif": "Ioc",
+   "reduce_only": false,
+   "size": 0.18,
+   "price": 611.61,
+   "resting_sell_of_other_account": "resting",
+   "before": {
+    "field": 0.1,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": false
+   },
+   "mark_just_before": null,
+   "position_a_before": 0.02,
+   "position_b_before": -0.02,
+   "result": "filled",
+   "text": null,
+   "after": {
+    "field": 0.46,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": false
+   },
+   "position_a_after": 0.2,
+   "position_b_after": -0.2
+  },
+  {
+   "step": 12,
+   "time_utc": "2026-12-15T19:50:59Z",
+   "kind": "taker",
+   "who": "A",
+   "side": "buy",
+   "tif": "Ioc",
+   "reduce_only": false,
+   "size": 0.2,
+   "price": 611.61,
+   "resting_sell_of_other_account": "resting",
+   "before": {
+    "field": 0.46,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": false
+   },
+   "mark_just_before": null,
+   "position_a_before": 0.2,
+   "position_b_before": -0.2,
+   "result": "filled",
+   "text": null,
+   "after": {
+    "field": 0.86,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": false
+   },
+   "position_a_after": 0.4,
+   "position_b_after": -0.4
+  },
+  {
+   "step": 14,
+   "time_utc": "2026-12-15T19:51:22Z",
+   "kind": "taker",
+   "who": "A",
+   "side": "buy",
+   "tif": "Ioc",
+   "reduce_only": false,
+   "size": 0.2,
+   "price": 611.61,
+   "resting_sell_of_other_account": "resting",
+   "before": {
+    "field": 0.86,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": false
+   },
+   "mark_just_before": null,
+   "position_a_before": 0.4,
+   "position_b_before": -0.4,
+   "result": "filled",
+   "text": null,
+   "after": {
+    "field": 1.26,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": false
+   },
+   "position_a_after": 0.6,
+   "position_b_after": -0.6
+  },
+  {
+   "step": 16,
+   "time_utc": "2026-12-15T19:51:46Z",
+   "kind": "taker",
+   "who": "A",
+   "side": "buy",
+   "tif": "Ioc",
+   "reduce_only": false,
+   "size": 0.1,
+   "price": 611.61,
+   "resting_sell_of_other_account": "resting",
+   "before": {
+    "field": 1.26,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": false
+   },
+   "mark_just_before": null,
+   "position_a_before": 0.6,
+   "position_b_before": -0.6,
+   "result": "filled",
+   "text": null,
+   "after": {
+    "field": 1.46,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": false
+   },
+   "position_a_after": 0.7,
+   "position_b_after": -0.7
+  },
+  {
+   "step": 18,
+   "time_utc": "2026-12-15T19:56:40Z",
+   "kind": "taker",
+   "who": "A",
+   "side": "buy",
+   "tif": "Ioc",
+   "reduce_only": false,
+   "size": 0.05,
+   "price": 611.61,
+   "resting_sell_of_other_account": "resting",
+   "before": {
+    "field": 1.46,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": false
+   },
+   "mark_just_before": null,
+   "position_a_before": 0.7,
+   "position_b_before": -0.7,
+   "result": "filled",
+   "text": null,
+   "after": {
+    "field": 1.56,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "position_a_after": 0.75,
+   "position_b_after": -0.75
+  },
+  {
+   "step": 20,
+   "time_utc": "2026-12-15T19:57:05Z",
+   "kind": "taker",
+   "who": "A",
+   "side": "buy",
+   "tif": "Ioc",
+   "reduce_only": false,
+   "size": 0.02,
+   "price": 611.61,
+   "resting_sell_of_other_account": "resting",
+   "before": {
+    "field": 1.56,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "mark_just_before": null,
+   "position_a_before": 0.75,
+   "position_b_before": -0.75,
+   "result": "filled",
+   "text": null,
+   "after": {
+    "field": 1.6,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "position_a_after": 0.77,
+   "position_b_after": -0.77
+  },
+  {
+   "step": 22,
+   "time_utc": "2026-12-15T19:57:44Z",
+   "kind": "taker",
+   "who": "A",
+   "side": "buy",
+   "tif": "Ioc",
+   "reduce_only": false,
+   "size": 0.02,
+   "price": 611.61,
+   "resting_sell_of_other_account": "resting",
+   "before": {
+    "field": 1.6,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "mark_just_before": null,
+   "position_a_before": 0.77,
+   "position_b_before": -0.77,
+   "result": "refused",
+   "text": "Asset open interest is at cap. asset=2180000",
+   "after": {
+    "field": 1.6,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "position_a_after": 0.77,
+   "position_b_after": -0.77
+  },
+  {
+   "step": 24,
+   "time_utc": "2026-12-15T19:58:30Z",
+   "kind": "taker",
+   "who": "B",
+   "side": "buy",
+   "tif": "Ioc",
+   "reduce_only": false,
+   "size": 0.02,
+   "price": 611.61,
+   "resting_sell_of_other_account": "resting",
+   "before": {
+    "field": 1.6,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "mark_just_before": null,
+   "position_a_before": 0.77,
+   "position_b_before": -0.77,
+   "result": "filled",
+   "text": null,
+   "after": {
+    "field": 1.56,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "position_a_after": 0.75,
+   "position_b_after": -0.75
+  },
+  {
+   "step": 26,
+   "time_utc": "2026-12-15T19:58:55Z",
+   "kind": "taker",
+   "who": "A",
+   "side": "buy",
+   "tif": "Ioc",
+   "reduce_only": false,
+   "size": 0.03,
+   "price": 611.61,
+   "resting_sell_of_other_account": "resting",
+   "before": {
+    "field": 1.56,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "mark_just_before": null,
+   "position_a_before": 0.75,
+   "position_b_before": -0.75,
+   "result": "filled",
+   "text": null,
+   "after": {
+    "field": 1.62,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "position_a_after": 0.78,
+   "position_b_after": -0.78
+  },
+  {
+   "step": 28,
+   "time_utc": "2026-12-15T19:59:28Z",
+   "kind": "taker",
+   "who": "A",
+   "side": "buy",
+   "tif": "Ioc",
+   "reduce_only": false,
+   "size": 0.02,
+   "price": 611.61,
+   "resting_sell_of_other_account": "resting",
+   "before": {
+    "field": 1.62,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "mark_just_before": null,
+   "position_a_before": 0.78,
+   "position_b_before": -0.78,
+   "result": "refused",
+   "text": "Asset open interest is at cap. asset=2180000",
+   "after": {
+    "field": 1.62,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "position_a_after": 0.78,
+   "position_b_after": -0.78
+  },
+  {
+   "step": 29,
+   "time_utc": "2026-12-15T19:59:50Z",
+   "kind": "resting",
+   "who": "A",
+   "side": "buy",
+   "tif": "Gtc",
+   "reduce_only": false,
+   "size": 0.02,
+   "price": 600.0,
+   "before": {
+    "field": 1.62,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "position_a_before": 0.78,
+   "position_b_before": -0.78,
+   "result": "resting",
+   "text": null,
+   "after": {
+    "field": 1.62,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": true
+   }
+  },
+  {
+   "step": 30,
+   "time_utc": "2026-12-15T20:00:13Z",
+   "kind": "resting",
+   "who": "B",
+   "side": "sell",
+   "tif": "Gtc",
+   "reduce_only": false,
+   "size": 0.02,
+   "price": 625.0,
+   "before": {
+    "field": 1.62,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "position_a_before": 0.78,
+   "position_b_before": -0.78,
+   "result": "resting",
+   "text": null,
+   "after": {
+    "field": 1.62,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": true
+   }
+  },
+  {
+   "step": 32,
+   "time_utc": "2026-12-15T20:00:51Z",
+   "kind": "taker",
+   "who": "B",
+   "side": "buy",
+   "tif": "Ioc",
+   "reduce_only": false,
+   "size": 0.03,
+   "price": 611.61,
+   "resting_sell_of_other_account": "resting",
+   "before": {
+    "field": 1.62,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "mark_just_before": null,
+   "position_a_before": 0.78,
+   "position_b_before": -0.78,
+   "result": "filled",
+   "text": null,
+   "after": {
+    "field": 1.56,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "position_a_after": 0.75,
+   "position_b_after": -0.75
+  },
+  {
+   "step": 34,
+   "time_utc": "2026-12-15T20:01:15Z",
+   "kind": "taker",
+   "who": "A",
+   "side": "buy",
+   "tif": "Ioc",
+   "reduce_only": false,
+   "size": 0.04,
+   "price": 611.61,
+   "resting_sell_of_other_account": "resting",
+   "before": {
+    "field": 1.56,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "mark_just_before": null,
+   "position_a_before": 0.75,
+   "position_b_before": -0.75,
+   "result": "refused",
+   "text": "Asset open interest is at cap. asset=2180000",
+   "after": {
+    "field": 1.56,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "position_a_after": 0.75,
+   "position_b_after": -0.75
+  },
+  {
+   "step": 35,
+   "time_utc": "2026-12-15T20:02:08Z",
+   "kind": "resting",
+   "who": "A",
+   "side": "sell",
+   "tif": "Alo",
+   "reduce_only": true,
+   "size": 0.02,
+   "price": 604.5,
+   "result": "refused",
+   "text": "Cannot place order 0.01 more aggressive than oracle when open interest is at cap. asset=2180000"
+  },
+  {
+   "step": 35,
+   "time_utc": "2026-12-15T20:02:08Z",
+   "kind": "resting",
+   "who": "B",
+   "side": "buy",
+   "tif": "Alo",
+   "reduce_only": true,
+   "size": 0.02,
+   "price": 603.5,
+   "result": "resting",
+   "text": null
+  },
+  {
+   "step": 36,
+   "time_utc": "2026-12-15T20:03:57Z",
+   "kind": "resting",
+   "who": "B",
+   "side": "buy",
+   "tif": "Alo",
+   "reduce_only": true,
+   "size": 0.02,
+   "price": 603.5,
+   "result": "resting",
+   "text": null
+  },
+  {
+   "step": 38,
+   "time_utc": "2026-12-15T20:04:52Z",
+   "kind": "taker",
+   "who": "A",
+   "side": "buy",
+   "tif": "Ioc",
+   "reduce_only": false,
+   "size": 0.04,
+   "price": 611.61,
+   "resting_sell_of_other_account": "resting",
+   "before": {
+    "field": 1.56,
+    "mark": 607.555,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "mark_just_before": 611.61,
+   "position_a_before": 0.75,
+   "position_b_before": -0.75,
+   "result": "refused",
+   "text": "Asset open interest is at cap. asset=2180000",
+   "after": {
+    "field": 1.56,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "position_a_after": 0.75,
+   "position_b_after": -0.75
+  },
+  {
+   "step": 40,
+   "time_utc": "2026-12-15T20:05:38Z",
+   "kind": "taker",
+   "who": "A",
+   "side": "buy",
+   "tif": "Ioc",
+   "reduce_only": false,
+   "size": 0.04,
+   "price": 606.0,
+   "resting_sell_of_other_account": "resting",
+   "before": {
+    "field": 1.56,
+    "mark": 607.555,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "mark_just_before": 606.0,
+   "position_a_before": 0.75,
+   "position_b_before": -0.75,
+   "result": "refused",
+   "text": "Asset open interest is at cap. asset=2180000",
+   "after": {
+    "field": 1.56,
+    "mark": 606.0,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "position_a_after": 0.75,
+   "position_b_after": -0.75
+  },
+  {
+   "step": 42,
+   "time_utc": "2026-12-15T20:06:23Z",
+   "kind": "resting",
+   "who": "B",
+   "side": "buy",
+   "tif": "Alo",
+   "reduce_only": true,
+   "size": 0.02,
+   "price": 617.6,
+   "result": "resting",
+   "text": null
+  },
+  {
+   "step": 44,
+   "time_utc": "2026-12-15T20:07:09Z",
+   "kind": "taker",
+   "who": "A",
+   "side": "buy",
+   "tif": "Ioc",
+   "reduce_only": false,
+   "size": 0.03,
+   "price": 617.7,
+   "resting_sell_of_other_account": "resting",
+   "before": {
+    "field": 1.56,
+    "mark": 614.605,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "mark_just_before": 614.605,
+   "position_a_before": 0.75,
+   "position_b_before": -0.75,
+   "result": "refused",
+   "text": "Asset open interest is at cap. asset=2180000",
+   "after": {
+    "field": 1.56,
+    "mark": 617.6,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "position_a_after": 0.75,
+   "position_b_after": -0.75
+  },
+  {
+   "step": 46,
+   "time_utc": "2026-12-15T20:08:05Z",
+   "kind": "resting",
+   "who": "B",
+   "side": "buy",
+   "tif": "Alo",
+   "reduce_only": true,
+   "size": 0.02,
+   "price": 606.0,
+   "result": "resting",
+   "text": null
+  },
+  {
+   "step": 48,
+   "time_utc": "2026-12-15T20:08:47Z",
+   "kind": "taker",
+   "who": "A",
+   "side": "buy",
+   "tif": "Ioc",
+   "reduce_only": false,
+   "size": 0.03,
+   "price": 617.7,
+   "resting_sell_of_other_account": "resting",
+   "before": {
+    "field": 1.56,
+    "mark": 608.805,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "mark_just_before": 608.805,
+   "position_a_before": 0.75,
+   "position_b_before": -0.75,
+   "result": "refused",
+   "text": "Asset open interest is at cap. asset=2180000",
+   "after": {
+    "field": 1.56,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "position_a_after": 0.75,
+   "position_b_after": -0.75
+  },
+  {
+   "step": 50,
+   "time_utc": "2026-12-15T20:09:36Z",
+   "kind": "taker",
+   "who": "A",
+   "side": "buy",
+   "tif": "Ioc",
+   "reduce_only": false,
+   "size": 0.02,
+   "price": 617.7,
+   "resting_sell_of_other_account": "resting",
+   "before": {
+    "field": 1.56,
+    "mark": 608.805,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "mark_just_before": 608.805,
+   "position_a_before": 0.75,
+   "position_b_before": -0.75,
+   "result": "filled",
+   "text": null,
+   "after": {
+    "field": 1.6,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "position_a_after": 0.77,
+   "position_b_after": -0.77
+  },
+  {
+   "step": 53,
+   "time_utc": "2026-12-15T20:10:29Z",
+   "kind": "taker",
+   "who": "B",
+   "side": "buy",
+   "tif": "Ioc",
+   "reduce_only": false,
+   "size": 0.03,
+   "price": 611.61,
+   "resting_sell_of_other_account": "resting",
+   "before": {
+    "field": 1.6,
+    "mark": 611.85,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "mark_just_before": 617.7,
+   "position_a_before": 0.77,
+   "position_b_before": -0.77,
+   "result": "filled",
+   "text": null,
+   "after": {
+    "field": 1.54,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "position_a_after": 0.74,
+   "position_b_after": -0.74
+  },
+  {
+   "step": 55,
+   "time_utc": "2026-12-15T20:10:56Z",
+   "kind": "taker",
+   "who": "B",
+   "side": "buy",
+   "tif": "Ioc",
+   "reduce_only": false,
+   "size": 0.02,
+   "price": 611.61,
+   "resting_sell_of_other_account": "resting",
+   "before": {
+    "field": 1.54,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "mark_just_before": 611.61,
+   "position_a_before": 0.74,
+   "position_b_before": -0.74,
+   "result": "filled",
+   "text": null,
+   "after": {
+    "field": 1.5,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "position_a_after": 0.72,
+   "position_b_after": -0.72
+  },
+  {
+   "step": 57,
+   "time_utc": "2026-12-15T20:11:21Z",
+   "kind": "taker",
+   "who": "B",
+   "side": "buy",
+   "tif": "Ioc",
+   "reduce_only": false,
+   "size": 0.02,
+   "price": 611.61,
+   "resting_sell_of_other_account": "resting",
+   "before": {
+    "field": 1.5,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": true
+   },
+   "mark_just_before": 611.61,
+   "position_a_before": 0.72,
+   "position_b_before": -0.72,
+   "result": "filled",
+   "text": null,
+   "after": {
+    "field": 1.46,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": false
+   },
+   "position_a_after": 0.7,
+   "position_b_after": -0.7
+  },
+  {
+   "step": 59,
+   "time_utc": "2026-12-15T20:11:52Z",
+   "kind": "taker",
+   "who": "B",
+   "side": "buy",
+   "tif": "Ioc",
+   "reduce_only": false,
+   "size": 0.7,
+   "price": 611.61,
+   "resting_sell_of_other_account": "resting",
+   "before": {
+    "field": 1.46,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": false
+   },
+   "mark_just_before": 611.61,
+   "position_a_before": 0.7,
+   "position_b_before": -0.7,
+   "result": "filled",
+   "text": null,
+   "after": {
+    "field": 0.06,
+    "mark": 611.61,
+    "oracle": 611.61,
+    "listed": false
+   },
+   "position_a_after": 0,
+   "position_b_after": 0
+  }
+ ],
+ "mark_series": [
+  {
+   "step": 35,
+   "time_utc": "2026-12-15T20:02:08Z",
+   "field": 1.56,
+   "mark": 611.61,
+   "oracle": 611.61,
+   "listed": true,
+   "resting_bid": 603.5,
+   "resting_ask": null
+  },
+  {
+   "step": 35,
+   "time_utc": "2026-12-15T20:02:14Z",
+   "field": 1.56,
+   "mark": 611.61,
+   "oracle": 611.61,
+   "listed": true,
+   "resting_bid": 603.5,
+   "resting_ask": null
+  },
+  {
+   "step": 35,
+   "time_utc": "2026-12-15T20:02:19Z",
+   "field": 1.56,
+   "mark": 607.555,
+   "oracle": 611.61,
+   "listed": true,
+   "resting_bid": 603.5,
+   "resting_ask": null
+  },
+  {
+   "step": 35,
+   "time_utc": "2026-12-15T20:02:25Z",
+   "field": 1.56,
+   "mark": 607.555,
+   "oracle": 611.61,
+   "listed": true,
+   "resting_bid": 603.5,
+   "resting_ask": null
+  },
+  {
+   "step": 35,
+   "time_utc": "2026-12-15T20:02:31Z",
+   "field": 1.56,
+   "mark": 607.555,
+   "oracle": 611.61,
+   "listed": true,
+   "resting_bid": 603.5,
+   "resting_ask": null
+  },
+  {
+   "step": 35,
+   "time_utc": "2026-12-15T20:02:37Z",
+   "field": 1.56,
+   "mark": 607.555,
+   "oracle": 611.61,
+   "listed": true,
+   "resting_bid": 603.5,
+   "resting_ask": null
+  },
+  {
+   "step": 35,
+   "time_utc": "2026-12-15T20:02:43Z",
+   "field": 1.56,
+   "mark": 607.555,
+   "oracle": 611.61,
+   "listed": true,
+   "resting_bid": 603.5,
+   "resting_ask": null
+  },
+  {
+   "step": 35,
+   "time_utc": "2026-12-15T20:02:49Z",
+   "field": 1.56,
+   "mark": 607.555,
+   "oracle": 611.61,
+   "listed": true,
+   "resting_bid": 603.5,
+   "resting_ask": null
+  },
+  {
+   "step": 35,
+   "time_utc": "2026-12-15T20:02:54Z",
+   "field": 1.56,
+   "mark": 607.555,
+   "oracle": 611.61,
+   "listed": true,
+   "resting_bid": 603.5,
+   "resting_ask": null
+  },
+  {
+   "step": 35,
+   "time_utc": "2026-12-15T20:03:00Z",
+   "field": 1.56,
+   "mark": 607.555,
+   "oracle": 611.61,
+   "listed": true,
+   "resting_bid": 603.5,
+   "resting_ask": null
+  },
+  {
+   "step": 35,
+   "time_utc": "2026-12-15T20:03:06Z",
+   "field": 1.56,
+   "mark": 607.555,
+   "oracle": 611.61,
+   "listed": true,
+   "resting_bid": 603.5,
+   "resting_ask": null
+  },
+  {
+   "step": 35,
+   "time_utc": "2026-12-15T20:03:12Z",
+   "field": 1.56,
+   "mark": 607.555,
+   "oracle": 611.61,
+   "listed": true,
+   "resting_bid": 603.5,
+   "resting_ask": null
+  },
+  {
+   "step": 36,
+   "time_utc": "2026-12-15T20:03:57Z",
+   "field": 1.56,
+   "mark": 611.61,
+   "oracle": 611.61,
+   "listed": true,
+   "resting_bid": 603.5,
+   "resting_ask": null
+  },
+  {
+   "step": 36,
+   "time_utc": "2026-12-15T20:04:03Z",
+   "field": 1.56,
+   "mark": 607.555,
+   "oracle": 611.61,
+   "listed": true,
+   "resting_bid": 603.5,
+   "resting_ask": null
+  },
+  {
+   "step": 36,
+   "time_utc": "2026-12-15T20:04:09Z",
+   "field": 1.56,
+   "mark": 607.555,
+   "oracle": 611.61,
+   "listed": true,
+   "resting_bid": 603.5,
+   "resting_ask": null
+  },
+  {
+   "step": 36,
+   "time_utc": "2026-12-15T20:04:15Z",
+   "field": 1.56,
+   "mark": 607.555,
+   "oracle": 611.61,
+   "listed": true,
+   "resting_bid": 603.5,
+   "resting_ask": null
+  },
+  {
+   "step": 36,
+   "time_utc": "2026-12-15T20:04:20Z",
+   "field": 1.56,
+   "mark": 607.555,
+   "oracle": 611.61,
+   "listed": true,
+   "resting_bid": 603.5,
+   "resting_ask": null
+  },
+  {
+   "step": 42,
+   "time_utc": "2026-12-15T20:06:23Z",
+   "field": 1.56,
+   "mark": 611.61,
+   "oracle": 611.61,
+   "listed": true,
+   "resting_bid": 617.6,
+   "resting_ask": null
+  },
+  {
+   "step": 42,
+   "time_utc": "2026-12-15T20:06:29Z",
+   "field": 1.56,
+   "mark": 614.605,
+   "oracle": 611.61,
+   "listed": true,
+   "resting_bid": 617.6,
+   "resting_ask": null
+  },
+  {
+   "step": 42,
+   "time_utc": "2026-12-15T20:06:35Z",
+   "field": 1.56,
+   "mark": 614.605,
+   "oracle": 611.61,
+   "listed": true,
+   "resting_bid": 617.6,
+   "resting_ask": null
+  },
+  {
+   "step": 46,
+   "time_utc": "2026-12-15T20:08:05Z",
+   "field": 1.56,
+   "mark": 608.805,
+   "oracle": 611.61,
+   "listed": true,
+   "resting_bid": 606.0,
+   "resting_ask": null
+  },
+  {
+   "step": 46,
+   "time_utc": "2026-12-15T20:08:11Z",
+   "field": 1.56,
+   "mark": 608.805,
+   "oracle": 611.61,
+   "listed": true,
+   "resting_bid": 606.0,
+   "resting_ask": null
+  }
+ ]
+}
