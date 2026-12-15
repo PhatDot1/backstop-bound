@@ -84,20 +84,40 @@ def test_open_interest_is_one_side_of_the_reported_field():
             assert float(row["oi_usd"]) == pytest.approx(float(row["oi_reported_both_sides_usd"]) / 2.0, abs=0.011)
 
 
-def test_unit_check_result_if_stored():
-    p = PROC / "oi_unit_check.json"
-    if not p.exists():
-        pytest.skip("no stored run of scripts/check_oi_unit.py")
-    u = json.loads(p.read_text(encoding="utf-8"))
-    assert u["all"]["above_twice_size"] == 0
-    assert u["all"]["twice_size"] + u["all"]["between_size_and_twice"] > 0     # impossible for a one-sided field
-    assert all(x["reading"] in ("both sides", "undetermined") for x in u["exchanges"].values())
-    # DATA.md quotes the stored run by hand
-    text = (ROOT / "DATA.md").read_text(encoding="utf-8")
+def unit_sentence(u):
     ex = list(u["exchanges"].values())
-    assert (f"found {u['all']['changes']} isolated changes, of which {u['all']['twice_size']} were exactly twice the traded "
-            f"size ({ex[0]['twice_size']} on validator-operated markets, {ex[1]['twice_size']} on a builder-deployed exchange), "
-            f"{u['all']['between_size_and_twice']} between once and twice") in text
+    return (f"the stored runs ({len(u['runs'])} runs, {u['poll_seconds_total']:.0f} seconds of polling) found "
+            f"{u['all']['changes']} isolated changes, of which {u['all']['twice_size']} were exactly twice the traded "
+            f"size ({ex[0]['twice_size']} on validator-operated markets, {ex[1]['twice_size']} on a builder-deployed "
+            f"exchange), {u['all']['between_size_and_twice']} between once and twice, and none above twice")
+
+
+def test_stored_unit_check_of_the_hyperliquid_field():
+    u = json.loads((PROC / "oi_unit_check.json").read_text(encoding="utf-8"))
+    a = u["all"]
+    assert a["above_twice_size"] == 0 and a["reading"] == "both sides"
+    assert a["twice_size"] + a["between_size_and_twice"] > 50              # impossible for a one-sided field
+    assert all(x["reading"] == "both sides" for x in u["exchanges"].values())
+    assert a["changes"] == sum(x["changes"] for r in u["runs"] for x in r["exchanges"].values())
+    assert unit_sentence(u) in (ROOT / "DATA.md").read_text(encoding="utf-8")      # DATA.md quotes it by hand
+    paper = (ROOT / "paper" / "backstop_bound.md").read_text(encoding="utf-8")
+    assert f"{a['twice_size'] + a['between_size_and_twice']} of {a['changes']} isolated changes were larger" in paper
+    assert "84 isolated" not in paper and "1,980" not in paper             # counts this repository cannot reproduce
+
+
+def test_stored_unit_check_of_the_lighter_field():
+    u = json.loads((PROC / "oi_unit_check_lighter.json").read_text(encoding="utf-8"))
+    assert u["reading"] == "one side" and u["ratio_two"] == 0 and u["other"] == 0
+    assert u["ratio_one"] == u["changes"] >= 5
+    assert "lighter_summary_half" not in T and all("ratio_half_oi_to_cap_proxy" not in r for r in T["lighter"])
+    assert (T["lighter_summary"]["exceeding"], T["lighter_summary"]["evaluated"]) == (93, 98)
+    paper = (ROOT / "paper" / "backstop_bound.md").read_text(encoding="utf-8")
+    assert f"in {u['ratio_one']} of {u['changes']} usable intervals" in paper
+
+
+def test_no_table_of_the_older_snapshot_is_tracked():
+    assert not (PROC / "20261214T163430Z").exists()
+    assert (ROOT / "data" / "manifests" / "20261214T163430Z.sha256.csv").exists()
 
 
 def test_classification_is_consistent_with_the_bounds():

@@ -1,6 +1,6 @@
 # A loss bound and a safe open-interest cap for liquidation-backstop vaults
 
-*Working paper, version 0.2.1 (December 2026). Author: Patrick S J Loughran.*
+*Working paper, version 0.2.2 (December 2026). Author: Patrick S J Loughran.*
 
 ## Abstract
 
@@ -384,7 +384,7 @@ All sources were read on 14 December 2026 (UTC). For version 0.2 each was fetche
 - [S25] Lighter Docs, "Liquidations and LLP (insurance fund)". <https://docs.lighter.xyz/trading/liquidations-and-llp-insurance-fund>
 - [S26] Lighter Docs, "LLP strategies". <https://docs.lighter.xyz/trading/liquidations-and-llp-insurance-fund/llp-strategies>
 - [S27] Lighter Docs, "Fair price marking". <https://docs.lighter.xyz/trading/fair-price-marking>
-- [S28] Lighter public API, `GET https://mainnet.zklighter.elliot.ai/api/v1/orderBookDetails`. The raw response is not redistributed; see `DATA.md`.
+- [S28] Lighter public API, `GET https://mainnet.zklighter.elliot.ai/api/v1/orderBookDetails`, and for the check of the unit of open interest `GET .../api/v1/recentTrades`. The raw response is not redistributed; see `DATA.md`.
 - [S29] Halborn, explanation of the November 2025 incident on Hyperliquid (14 November 2025). <https://halborn.com/blog/post/explained-the-hyperliquid-hack-november-2025>
 - [S30] T. Chitra, "Autodeleveraging: impossibilities and optimization", arXiv:2512.01112 (2025). Abstract only. <https://arxiv.org/abs/2512.01112>
 - [S31] S. Müller, N. Moumeni and A. Messaoudi, "Cost of manipulation in AMM-based oracles", arXiv:2606.03548 (2026). Abstract only. <https://arxiv.org/abs/2606.03548>

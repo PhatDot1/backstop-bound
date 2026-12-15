@@ -55,7 +55,7 @@ The algebraic results have been formalised and proved in Lean 4 in a separate re
 | `docs/` | `THEOREMS.md` (precise statements for formal verification) and `REVIEW.md` (review log). |
 | `scripts/` | `pull_snapshot.py` (read-only data pulls), `snapshot_manifest.py` (hash manifest of a raw snapshot), `compute_table.py` (per-market tables), `pull_jelly_history.py` (minute data of the March 2025 market), `jelly_calibration.py`, `check_oi_unit.py` (short live poll: does the venue's open-interest field count one side or both), `record_tests.py`, `build_outputs.py` (regenerates paper, README block and web page), `md_to_tex.py`. |
 | `data/manifests/` | File names, sizes and SHA-256 hashes of the raw snapshots the paper has used. The raw API responses themselves are not in the repository: see [`DATA.md`](DATA.md). `pull_snapshot.py` writes new ones to `data/raw/<snapshot>/`, which is git-ignored. |
-| `data/processed/` | `latest.json`, per-snapshot `markets.json` and CSV tables, `jelly_event.json`, `jelly_calibration.json`, `oi_unit_check.json` (counts from the last run of `check_oi_unit.py`), `pytest_summary.txt`. |
+| `data/processed/` | `latest.json`, per-snapshot `markets.json` and CSV tables, `jelly_event.json`, `jelly_calibration.json`, `oi_unit_check.json` and `oi_unit_check_lighter.json` (counts from the stored runs of `check_oi_unit.py`), `pytest_summary.txt`. |
 | `site/index.html` | One self-contained page (no external requests) presenting the result and the latest table. |
 
 ## Reproducing every number
@@ -69,7 +69,8 @@ uv run pytest                                  # validation of the theorems; pin
 uv run python scripts/record_tests.py          # same run, result lines saved to data/processed/pytest_summary.txt
 uv run python scripts/pull_jelly_history.py    # minute data of the March 2025 market (network)
 uv run python scripts/jelly_calibration.py     # Section 7 of the paper
-uv run python scripts/check_oi_unit.py --out data/processed/oi_unit_check.json   # unit of the open-interest field (network, 3 to 5 minutes)
+uv run python scripts/check_oi_unit.py --out data/processed/oi_unit_check.json   # unit of the open-interest field (network, several minutes; --add accumulates runs)
+uv run python scripts/check_oi_unit.py --lighter --seconds 420 --out data/processed/oi_unit_check_lighter.json   # the same for Lighter
 uv run python scripts/pull_snapshot.py --new   # new raw snapshot (re-run without --new until "complete: True")
 uv run python scripts/snapshot_manifest.py     # hash manifest of the new snapshot
 uv run python scripts/compute_table.py         # per-market tables from the newest snapshot (a few minutes)
@@ -82,27 +83,27 @@ Where each number comes from:
 
 - **Calibration table**: `scripts/jelly_calibration.py`; inputs are the publicly reported figures listed, with sources, in Section 1.2 of the paper.
 - **Per-market table and headline counts**: `scripts/compute_table.py` applied to the raw snapshot; its output is `data/processed/<snapshot>/`.
-- **Unit of open interest**: `scripts/check_oi_unit.py`; its stored result is `data/processed/oi_unit_check.json`. The counts of two earlier checks quoted beside it in the paper were made on data that is not in this repository and are typed into `scripts/build_outputs.py`.
+- **Unit of open interest**: `scripts/check_oi_unit.py`; its stored results are `data/processed/oi_unit_check.json` (Hyperliquid) and `data/processed/oi_unit_check_lighter.json` (Lighter).
 - **Test summary**: `data/processed/pytest_summary.txt`, written by `scripts/record_tests.py`.
 
 <!-- GENERATED:TESTS:BEGIN -->
-Output of the test run recorded with this version (`data/processed/pytest_summary.txt`):
+Result of the test run recorded with this version (one line per test is in `data/processed/pytest_summary.txt`):
 
 ```
-tests/test_tables.py::test_intervention_probability_quoted_for_the_median_market PASSED [ 94%]
-tests/test_tables.py::test_text_quotes_the_stored_headline[paper/backstop_bound.md] PASSED [ 95%]
-tests/test_tables.py::test_text_quotes_the_stored_headline[README.md] PASSED [ 97%]
-tests/test_tables.py::test_text_quotes_the_stored_headline[site/index.html] PASSED [ 98%]
-tests/test_tables.py::test_abstract_matches_tables PASSED                [100%]
-============================= 67 passed in 10.28s =============================
+tests/test_book.py: 10 passed of 10
+tests/test_model.py: 22 passed of 22
+tests/test_oi_unit.py: 15 passed of 15
+tests/test_sim.py: 8 passed of 8
+tests/test_tables.py: 20 passed of 20
+75 passed in 11.37s
 ```
 <!-- GENERATED:TESTS:END -->
 
 ## Data and conduct
 
-- Public, unauthenticated endpoints only: Hyperliquid `POST /info` (`meta`, `metaAndAssetCtxs`, `l2Book`, `perpsAtOpenInterestCap`, `perpDexs`, `perpDexLimits`, `spotMeta`, `candleSnapshot`, `fundingHistory`, `recentTrades`), Lighter `GET /api/v1/orderBookDetails`, and the public spot order-book endpoints of Binance, OKX, Bybit, Kraken, KuCoin, Gate, MEXC and Bitfinex.
+- Public, unauthenticated endpoints only: Hyperliquid `POST /info` (`meta`, `metaAndAssetCtxs`, `l2Book`, `perpsAtOpenInterestCap`, `perpDexs`, `perpDexLimits`, `spotMeta`, `candleSnapshot`, `fundingHistory`, `recentTrades`), Lighter `GET /api/v1/orderBookDetails` and, for the unit check only, `GET /api/v1/recentTrades`, and the public spot order-book endpoints of Binance, OKX, Bybit, Kraken, KuCoin, Gate, MEXC and Bitfinex.
 - No API keys, no orders, no probing, no account or wallet queries. The simulator runs only on synthetic books and has no network code.
-- Lighter's per-order book endpoint is not used because its responses include account identifiers.
+- Lighter's per-order book endpoint is not used because its responses include account identifiers. One script, `check_oi_unit.py --lighter`, reads Lighter's public `recentTrades`, whose responses also include them; it keeps only each trade's time, size and the two position sizes before the trade, in memory, and stores only counts.
 - A snapshot is fetched over several minutes and is not a single instant; every file carries its own fetch time.
 - Raw responses are not redistributed. [`DATA.md`](DATA.md) lists each source, what its terms say, what is published instead and how to collect a new snapshot.
 

@@ -1,41 +1,211 @@
 {
- "started_utc": "2026-12-15T12:23:44Z",
- "poll_seconds": 120.0,
- "poll_interval_seconds": 2.0,
- "tolerance": 0.02,
- "lead_s": 4.0,
- "lag_s": 1.0,
- "isolation_s": 6.0,
+ "runs": [
+  {
+   "started_utc": "2026-12-15T12:23:44Z",
+   "poll_seconds": 120.0,
+   "poll_interval_seconds": 2.0,
+   "tolerance": 0.02,
+   "lead_s": 4.0,
+   "lag_s": 1.0,
+   "isolation_s": 6.0,
+   "exchanges": {
+    "validator-operated": {
+     "markets_polled": 179,
+     "markets_with_usable_changes": 21,
+     "changes": 21,
+     "equal_to_size": 0,
+     "twice_size": 10,
+     "below_size": 6,
+     "between_size_and_twice": 5,
+     "above_twice_size": 0,
+     "largest_ratio": 2.0000000000007625,
+     "reading": "both sides"
+    },
+    "xyz": {
+     "markets_polled": 133,
+     "markets_with_usable_changes": 13,
+     "changes": 14,
+     "equal_to_size": 1,
+     "twice_size": 10,
+     "below_size": 2,
+     "between_size_and_twice": 1,
+     "above_twice_size": 0,
+     "largest_ratio": 2.000000000005467,
+     "reading": "both sides"
+    }
+   }
+  },
+  {
+   "started_utc": "2026-12-15T13:28:41Z",
+   "poll_seconds": 120.0,
+   "poll_interval_seconds": 2.0,
+   "tolerance": 0.02,
+   "lead_s": 4.0,
+   "lag_s": 1.0,
+   "isolation_s": 6.0,
+   "exchanges": {
+    "validator-operated": {
+     "markets_polled": 179,
+     "markets_with_usable_changes": 23,
+     "changes": 23,
+     "equal_to_size": 0,
+     "twice_size": 6,
+     "below_size": 8,
+     "between_size_and_twice": 9,
+     "above_twice_size": 0,
+     "largest_ratio": 2.0000000000000924,
+     "reading": "both sides"
+    },
+    "xyz": {
+     "markets_polled": 133,
+     "markets_with_usable_changes": 13,
+     "changes": 17,
+     "equal_to_size": 0,
+     "twice_size": 5,
+     "below_size": 8,
+     "between_size_and_twice": 4,
+     "above_twice_size": 0,
+     "largest_ratio": 2.0000000000003846,
+     "reading": "both sides"
+    }
+   }
+  },
+  {
+   "started_utc": "2026-12-15T13:35:30Z",
+   "poll_seconds": 120.0,
+   "poll_interval_seconds": 2.0,
+   "tolerance": 0.02,
+   "lead_s": 4.0,
+   "lag_s": 1.0,
+   "isolation_s": 6.0,
+   "exchanges": {
+    "validator-operated": {
+     "markets_polled": 179,
+     "markets_with_usable_changes": 27,
+     "changes": 27,
+     "equal_to_size": 1,
+     "twice_size": 11,
+     "below_size": 9,
+     "between_size_and_twice": 6,
+     "above_twice_size": 0,
+     "largest_ratio": 2.0000000000002363,
+     "reading": "both sides"
+    },
+    "xyz": {
+     "markets_polled": 133,
+     "markets_with_usable_changes": 11,
+     "changes": 13,
+     "equal_to_size": 0,
+     "twice_size": 8,
+     "below_size": 5,
+     "between_size_and_twice": 0,
+     "above_twice_size": 0,
+     "largest_ratio": 2.0000000000007807,
+     "reading": "both sides"
+    }
+   }
+  },
+  {
+   "started_utc": "2026-12-15T13:41:47Z",
+   "poll_seconds": 120.0,
+   "poll_interval_seconds": 2.0,
+   "tolerance": 0.02,
+   "lead_s": 4.0,
+   "lag_s": 1.0,
+   "isolation_s": 6.0,
+   "exchanges": {
+    "validator-operated": {
+     "markets_polled": 179,
+     "markets_with_usable_changes": 25,
+     "changes": 25,
+     "equal_to_size": 0,
+     "twice_size": 10,
+     "below_size": 9,
+     "between_size_and_twice": 6,
+     "above_twice_size": 0,
+     "largest_ratio": 2.0000000000003766,
+     "reading": "both sides"
+    },
+    "xyz": {
+     "markets_polled": 133,
+     "markets_with_usable_changes": 11,
+     "changes": 11,
+     "equal_to_size": 0,
+     "twice_size": 7,
+     "below_size": 3,
+     "between_size_and_twice": 1,
+     "above_twice_size": 0,
+     "largest_ratio": 2.000000000024509,
+     "reading": "both sides"
+    }
+   }
+  },
+  {
+   "started_utc": "2026-12-15T13:48:12Z",
+   "poll_seconds": 120.0,
+   "poll_interval_seconds": 2.0,
+   "tolerance": 0.02,
+   "lead_s": 4.0,
+   "lag_s": 1.0,
+   "isolation_s": 6.0,
+   "exchanges": {
+    "validator-operated": {
+     "markets_polled": 179,
+     "markets_with_usable_changes": 20,
+     "changes": 20,
+     "equal_to_size": 0,
+     "twice_size": 13,
+     "below_size": 2,
+     "between_size_and_twice": 5,
+     "above_twice_size": 0,
+     "largest_ratio": 2.0000000000000187,
+     "reading": "both sides"
+    },
+    "xyz": {
+     "markets_polled": 133,
+     "markets_with_usable_changes": 9,
+     "changes": 11,
+     "equal_to_size": 0,
+     "twice_size": 5,
+     "below_size": 4,
+     "between_size_and_twice": 2,
+     "above_twice_size": 0,
+     "largest_ratio": 2.000000000001104,
+     "reading": "both sides"
+    }
+   }
+  }
+ ],
+ "poll_seconds_total": 600.0,
  "exchanges": {
   "validator-operated": {
-   "markets_polled": 179,
-   "markets_with_usable_changes": 21,
-   "changes": 21,
-   "equal_to_size": 0,
-   "twice_size": 10,
-   "below_size": 6,
-   "between_size_and_twice": 5,
+   "changes": 116,
+   "equal_to_size": 1,
+   "twice_size": 50,
+   "below_size": 34,
+   "between_size_and_twice": 31,
    "above_twice_size": 0,
    "largest_ratio": 2.0000000000007625,
    "reading": "both sides"
   },
   "xyz": {
-   "markets_polled": 133,
-   "markets_with_usable_changes": 13,
-   "changes": 14,
+   "changes": 66,
    "equal_to_size": 1,
-   "twice_size": 10,
-   "below_size": 2,
-   "between_size_and_twice": 1,
+   "twice_size": 35,
+   "below_size": 22,
+   "between_size_and_twice": 8,
    "above_twice_size": 0,
-   "largest_ratio": 2.000000000005467,
+   "largest_ratio": 2.000000000024509,
    "reading": "both sides"
   }
  },
  "all": {
-  "changes": 35,
-  "twice_size": 20,
-  "between_size_and_twice": 6,
-  "above_twice_size": 0
+  "changes": 182,
+  "equal_to_size": 2,
+  "twice_size": 85,
+  "below_size": 56,
+  "between_size_and_twice": 39,
+  "above_twice_size": 0,
+  "reading": "both sides"
  }
 }

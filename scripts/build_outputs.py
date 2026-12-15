@@ -39,47 +39,33 @@ V020 = {"exceeding": 176, "evaluated": 178, "median_ratio": 81.8, "strict_exceed
         "strict_median_ratio": 43.1, "net_exceeding": 176, "net_evaluated": 178, "net_median_ratio": 75.5,
         "not_at_cap_above": 174, "q_needed": 0.89, "oi_above_usd": 5670.2e6, "oi_listed_usd": 5670.7e6}
 
-# Two earlier checks of the unit of the open-interest field, made on 15 December 2026 with other
-# tools on data that is not in this repository (a live poll of 200 s; a recording of 21 markets).
-# The counts are typed here, not computed; the check this repository can repeat is
-# scripts/check_oi_unit.py, whose last result is data/processed/oi_unit_check.json.
-EARLIER_OI_CHECKS = {"poll_seconds": 200, "poll_twice_validator": 84, "poll_twice_builder": 39,
-                     "recording_blocks": 1980, "recording_markets": 21, "recording_share_twice": 0.39,
-                     "recording_above_twice": 0, "volume_control": (0.98, 1.00)}
-
-
 def oi_unit_block(u) -> str:
     """Paragraph on the unit of the venue's open-interest field (Section 8)."""
-    e = EARLIER_OI_CHECKS
-    if u:
-        ex = u["exchanges"]
-        parts = "; ".join(f"{name} markets: {x['changes']} isolated changes, {x['twice_size']} of them twice the traded "
-                          f"size, {x['between_size_and_twice']} between once and twice, {x['equal_to_size']} equal to it, "
-                          f"{x['below_size']} below it, {x['above_twice_size']} above twice"
-                          for name, x in ((("validator-operated" if k == "validator-operated" else f"builder-deployed (`{k}`)"), v)
-                                          for k, v in ex.items()))
-        own = (f"`scripts/check_oi_unit.py` repeats the check from public data: it polls the field for a short time, fetches the "
-               f"recent trades of the markets whose field changed, and divides each isolated change by the size traded around it. "
-               f"Its run of {u['started_utc'][:10]} ({u['poll_seconds']:.0f} seconds) gave, for {parts}. ")
-        if u["all"]["above_twice_size"]:
-            own += ("A change above twice the traded size fits neither reading: it means a trade is missing from the window "
-                    "(the endpoint returns only the most recent trades) or the field moved without a trade; those cases are "
-                    "counted here and not used. ")
-    else:
-        own = "`scripts/check_oi_unit.py` repeats the check from public data; no result of it is stored with this version. "
+    if not u:
+        raise SystemExit("data/processed/oi_unit_check.json missing: run scripts/check_oi_unit.py --out ...")
+    names = {k: ("validator-operated" if k == "validator-operated" else f"builder-deployed (`{k}`)") for k in u["exchanges"]}
+    parts = "; ".join(f"{names[k]} markets: {x['changes']} isolated changes, {x['twice_size']} of them twice the traded "
+                      f"size, {x['between_size_and_twice']} between once and twice, {x['equal_to_size']} equal to it, "
+                      f"{x['below_size']} below it, {x['above_twice_size']} above twice" for k, x in u["exchanges"].items())
+    a, n = u["all"], len(u["runs"])
+    days = sorted({r["started_utc"][:10] for r in u["runs"]})
+    own = (f"`scripts/check_oi_unit.py` makes the check from public data: it polls the field for a short time, fetches the "
+           f"recent trades of the markets whose field changed, and divides each isolated change by the size traded around it. "
+           f"The stored result (`data/processed/oi_unit_check.json`: {n} run{'s' if n != 1 else ''} on "
+           f"{' and '.join(days)}, {u['poll_seconds_total']:.0f} seconds of polling in all) gave, for {parts}. In total "
+           f"{a['twice_size'] + a['between_size_and_twice']} of {a['changes']} isolated changes were larger than the traded "
+           f"size, which a one-sided field cannot produce, and {a['twice_size']} were exactly twice it. ")
+    if a["above_twice_size"]:
+        own += ("A change above twice the traded size fits neither reading: it means a trade is missing from the window "
+                "(the endpoint returns only the most recent trades) or the field moved without a trade; those cases are "
+                "counted here and not used. ")
     return (f"**The unit of open interest.** The model's $N$ is one leg, so the quantity to compare with $K^*$ is one side of the "
             f"market: the sum of the long positions, which equals the sum of the short positions. It is the most one actor "
             f"could hold and the most the vault could inherit. The `openInterest` field of `metaAndAssetCtxs` counts both sides, "
             f"so every figure below uses half of it. The documentation read here does not state the unit; the evidence is "
             f"arithmetic. A trade of size $q$ changes one side of the market by $-q$, $0$ or $+q$, so a one-sided field can "
             f"change by at most $q$ across it and a two-sided field by at most $2q$. {own}"
-            f"Two earlier checks made with other tools, on data that is not in this repository, agree: in a live poll of "
-            f"{e['poll_seconds']} seconds the field changed by exactly twice the traded size in {e['poll_twice_validator']} isolated "
-            f"cases on validator-operated markets and {e['poll_twice_builder']} on a builder-deployed exchange; and in a recording "
-            f"of {e['recording_markets']} markets, over {e['recording_blocks']:,} isolated blocks of trades, the change was twice "
-            f"the traded size in {e['recording_share_twice']:.0%} of blocks and never more than twice, with the traded sizes "
-            f"reproducing the venue's own daily-volume field to a ratio of {e['volume_control'][0]:.2f} to "
-            f"{e['volume_control'][1]:.2f}. Changes above the traded size cannot come from a one-sided field. Version 0.2.0 of "
+            f"Version 0.2.0 of "
             f"this paper read the field as one side, which doubled every ratio: it reported {V020['exceeding']} of "
             f"{V020['evaluated']} markets above the cap with a median ratio of {V020['median_ratio']}, and "
             f"{V020['strict_exceeding']} of {V020['strict_evaluated']} with a median of {V020['strict_median_ratio']} on the "
@@ -240,13 +226,15 @@ def sweep_cost(r):
     return m["cap"] * phi
 
 
-def snapshot_block(t, u=None) -> str:
-    s, sa, ls, lh = t["summary"], t["summary_all_venues"], t["lighter_summary"], t["lighter_summary_half"]
+def snapshot_block(t, u=None, ul=None) -> str:
+    s, sa, ls = t["summary"], t["summary_all_venues"], t["lighter_summary"]
+    if not ul or ul["reading"] != "one side":
+        raise SystemExit("data/processed/oi_unit_check_lighter.json missing or not 'one side': the Lighter text assumes it")
     cv, net, tt, vc, bs = t["coverage"], t["net_of_fees"], t["top_tier"], t["venue_caps"], t["builder_summary"]
     rb, si, tie = cv["robust"], cv["s_initial"], cv["set_at_exactly_half"]
     fees = net["fees"]
     ev = [r for r in t["hyperliquid"] if r.get("ratio_oi_to_cap") is not None]
-    head = ("<!-- cols: 0.11 0.06 0.10 0.10 0.09 0.11 0.12 0.12 0.09 0.08 -->\n"
+    head = ("<!-- cols: 0.135 0.06 0.11 0.09 0.08 0.08 0.10 0.125 0.09 0.11 -->\n"
             "| Market | $L_{\\max}$ | Open interest, one side | $K^*$ | Push at min. | Route | "
             "OI / $K^*$ | OI / $K^*$, all venues | Venues | Note |\n|---|---|---|---|---|---|---|---|---|---|")
     by_oi = sorted(ev, key=lambda r: -r["oi_usd"])[:10]
@@ -271,7 +259,7 @@ def snapshot_block(t, u=None) -> str:
                        f"{ratio(r['ratio_oi_to_cap'])} times $K^*$)" for r in atc)
     bd = [d for d in t["builder_dexes"] if d["markets"]]
     bd_txt = "; ".join(f"`{d['dex']}`: {d['markets']} market{'s' if d['markets'] != 1 else ''}, reported open interest {usd(d['oi_reported_usd'])} against an exchange-wide cap of {usd(d['total_oi_cap_usd'])}" for d in sorted(bd, key=lambda d: -d["oi_usd"]))
-    bhead = ("<!-- cols: 0.17 0.09 0.20 0.15 0.15 0.14 0.10 -->\n| Market | $L_{\\max}$ | Open interest, both sides (reported) | "
+    bhead = ("<!-- cols: 0.17 0.08 0.20 0.15 0.14 0.14 0.10 -->\n| Market | $L_{\\max}$ | Open interest, both sides (reported) | "
              "Published cap | Reported / cap | One side / cap | At cap |\n|---|---|---|---|---|---|---|")
     b2, b1 = bs["cap_counts_both_sides"], bs["cap_counts_one_side"]
     oi_rep = cv["oi_reported_listed_usd"]
@@ -356,7 +344,7 @@ The venue has said caps would be "dynamic relative to market cap" [S8]. The rule
 
 In summary, the venue's cap can be below $K^*$ (the market protected by it, in the model's terms) in at most {s['evaluated'] - vc['not_at_cap_above_K_star']} of {s['evaluated']} markets, holding {1 - oi_nc / oi_all:.2%} of open interest; the venue allows open interest above $K^*$ in at least {vc['not_at_cap_above_K_star']} ({oi_nc / oi_all:.2%} of open interest); and current open interest is already above $K^*$ in {cv['above']['markets']} ({cv['above']['oi_usd'] / oi_all:.2%}). On the strict figure the last two counts are {rb['above_not_at_cap']} and {rb['above']} of {rb['evaluated']}.
 
-*Builder-deployed exchanges.* Here the caps are published [S41, S42]. At the snapshot {bs['markets']} builder-deployed markets were listed with {usd(bs['oi_reported_usd'])} of open interest as the venue reports it, both sides counted ({usd(bs['oi_usd'])} on one side), against per-market caps summing to {usd(bs['caps_sum_usd'])}: {bd_txt}. {'None was' if bs['at_cap'] == 0 else str(bs['at_cap']) + ' were'} reported at its cap. Whether a published cap limits the two-sided figure or one side of it could not be established. The documentation defines the capped quantity as the 'sum of absolute position size times mark price' [S42], which read literally counts both sides and is then in the unit of the reported field; but the data cannot confirm it, because no builder-deployed market was at its cap at the snapshot, nor in a second look at the public endpoints on 15 December 2026, and a market at its cap is what would show which figure meets the cap. Both readings are therefore tabulated. If the cap counts both sides, the median market used {b2['utilisation_median']:.0%} of its cap and the fullest {b2['utilisation_max']:.0%}; if it counts one side, {b1['utilisation_median']:.0%} and {b1['utilisation_max']:.0%}. On neither reading is any market above its cap, so neither is contradicted. (Version 0.2.0 argued for a one-sided field from these caps, on the ground that doubling the fractions would put the fullest market above its cap; the argument assumed what it set out to show, and the trade arithmetic above replaces it.) These markets are mostly equities, indices, commodities and rates whose oracle is set by the deployer, not a weighted median of the eight spot venues, and each exchange has its own backstop with a fall-back to ADL [S23]. $K^*$ cannot be computed for them from the data collected here: the cost of moving a deployer's price feed for a listed equity is not a spot order-book sweep. The comparison of cap with $K^*$ therefore cannot be made where the caps are public, and the caps are not public where $K^*$ can be computed. The six largest by open interest:
+*Builder-deployed exchanges.* Here the caps are published [S41, S42]. At the snapshot {bs['markets']} builder-deployed markets were listed with {usd(bs['oi_reported_usd'])} of open interest as the venue reports it, both sides counted ({usd(bs['oi_usd'])} on one side), against per-market caps summing to {usd(bs['caps_sum_usd'])}: {bd_txt}. {'None was' if bs['at_cap'] == 0 else str(bs['at_cap']) + ' were'} reported at its cap. Whether a published cap limits the two-sided figure or one side of it could not be established. The documentation defines the capped quantity as the 'sum of absolute position size times mark price' [S42], which read literally counts both sides and is then in the unit of the reported field; but nothing found confirms it. What was tried: (i) the 'at cap' list of every builder-deployed exchange, at the snapshot and three more times on 15 December 2026, was empty each time, and a market at its cap is what would show which figure meets the cap (the reported figure about equal to the cap if the cap counts both sides, about twice the cap if it counts one); (ii) the documentation of the deployer actions, of the info endpoint and of the proposal that introduced these exchanges, and one deployer's own page on its caps, give the definition just quoted and nothing more explicit; (iii) the public API serves no history of caps or of the 'at cap' list, so a past moment at a cap cannot be reconstructed; (iv) no market has reported open interest above its published cap, which would have excluded the two-sided reading. Both readings are therefore tabulated. If the cap counts both sides, the median market used {b2['utilisation_median']:.0%} of its cap and the fullest {b2['utilisation_max']:.0%}; if it counts one side, {b1['utilisation_median']:.0%} and {b1['utilisation_max']:.0%}. On neither reading is any market above its cap, so neither is contradicted. (Version 0.2.0 argued for a one-sided field from these caps, on the ground that doubling the fractions would put the fullest market above its cap; the argument assumed what it set out to show, and the trade arithmetic above replaces it.) These markets are mostly equities, indices, commodities and rates whose oracle is set by the deployer, not a weighted median of the eight spot venues, and each exchange has its own backstop with a fall-back to ADL [S23]. $K^*$ cannot be computed for them from the data collected here: the cost of moving a deployer's price feed for a listed equity is not a spot order-book sweep. The comparison of cap with $K^*$ therefore cannot be made where the caps are public, and the caps are not public where $K^*$ can be computed. The six largest by open interest:
 
 {bhead}
 {chr(10).join(builder_row(r) for r in t['builder'][:6])}
@@ -372,7 +360,7 @@ The full list is in `data/processed/{t['snapshot_id']}/builder_markets.csv`.
 - **A higher margin requirement on withdrawals** [S9]. This acts on both $w$ and $s$: it closes the withdraw route further (with the documented $w=\\max(1/L,0.1)$ that route does not bind, Corollary 1), and it prevents an account from withdrawing its margin down towards $b$, which is the reason Section 8.2 also reports $s=1/L_{{\\max}}$.
 - **Not in the model at all:** the rejection of orders that "would increase open interest too quickly" [S41] and the limits on market-order size [S21], both of which slow the building of a position.
 
-**Lighter.** The public market-details endpoint [S28], fetched at {ts(t['lighter_fetched_at_utc']) if t['lighter_fetched_at_utc'] else 'n/a'}, listed {ls['markets']} active perpetual markets assigned to {len(strategies)} distinct strategy indices, with close-out margin fractions between {cos[0]:.3f} and {cos[-1]:.3f} (median {cos[len(cos) // 2]:.3f}). With $s$ equal to the close-out fraction the linear cap is $4sD$, so $K^*/D$ ranges from {4 * cos[0]:.3f} to {4 * cos[-1]:.2f}. The collateral allocated to each strategy is not published in the sources found, so Theorem 4 could not be evaluated numerically. As a proxy only, applying the same spot books to the {ls['evaluated']} Lighter markets whose ticker matches an evaluated Hyperliquid market (which assumes, without verification, that Lighter's index providers draw on the same venues, with the caveat that the unit of Lighter's reported open interest was not checked), the proxy bound was exceeded in {ls['exceeding']} of {ls['evaluated']} (median ratio {ratio(ls['median_ratio'])}) if the reported figure is one side, and in {lh['exceeding']} of {lh['evaluated']} (median ratio {ratio(lh['median_ratio'])}) if it counts both sides and is halved. Lighter's per-order book endpoint was deliberately not used because its responses contain account identifiers.
+**Lighter.** The public market-details endpoint [S28], fetched at {ts(t['lighter_fetched_at_utc']) if t['lighter_fetched_at_utc'] else 'n/a'}, listed {ls['markets']} active perpetual markets assigned to {len(strategies)} distinct strategy indices, with close-out margin fractions between {cos[0]:.3f} and {cos[-1]:.3f} (median {cos[len(cos) // 2]:.3f}). With $s$ equal to the close-out fraction the linear cap is $4sD$, so $K^*/D$ ranges from {4 * cos[0]:.3f} to {4 * cos[-1]:.2f}. The collateral allocated to each strategy is not published in the sources found, so Theorem 4 could not be evaluated numerically. As a proxy only, applying the same spot books to the {ls['evaluated']} Lighter markets whose ticker matches an evaluated Hyperliquid market (which assumes, without verification, that Lighter's index providers draw on the same venues), reported open interest exceeded the proxy bound in {ls['exceeding']} of {ls['evaluated']} (median ratio {ratio(ls['median_ratio'])}). Lighter's reported open interest counts one side and is used as it is. Its documentation does not say so; the check is the same arithmetic as for Hyperliquid, made exact by the fact that Lighter's public trade list gives each party's position before the trade, so the change of one side of the market over an interval is known with its sign. In the stored result of `scripts/check_oi_unit.py --lighter` (`data/processed/oi_unit_check_lighter.json`: {len(ul['runs'])} run{'s' if len(ul['runs']) != 1 else ''} on {' and '.join(sorted({r['started_utc'][:10] for r in ul['runs']}))}, {ul['poll_seconds_total']:.0f} seconds of polling, {ul['runs'][0]['markets_polled']} markets at a time) the field changed by exactly that amount in {ul['ratio_one']} of {ul['changes']} usable intervals and by twice it in {ul['ratio_two']}. Lighter's per-order book endpoint was not used for the tables because its responses contain account identifiers; the trade list read by the check contains them too, and the script keeps only times, sizes and position sizes, and stores only counts.
 """
 
 
@@ -381,8 +369,12 @@ def tests_block() -> str:
     if not p.exists():
         return "Test output not recorded; run `pytest` and `scripts/build_outputs.py`."
     lines = [ln for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip()]
-    return "Output of the test run recorded with this version (`data/processed/pytest_summary.txt`):\n\n```\n" + \
-        "\n".join(lines[-6:]) + "\n```"
+    tests = [ln for ln in lines if ln.startswith("tests/")]
+    files = sorted({ln.split("::")[0] for ln in tests})
+    per_file = "\n".join(f"{f}: {sum(1 for ln in tests if ln.startswith(f + '::') and ' PASSED' in ln)} passed of "
+                         f"{sum(1 for ln in tests if ln.startswith(f + '::'))}" for f in files)
+    return ("Result of the test run recorded with this version (one line per test is in "
+            "`data/processed/pytest_summary.txt`):\n\n```\n" + per_file + "\n" + lines[-1].strip("= ") + "\n```")
 
 
 def readme_block(t, j) -> str:
@@ -409,7 +401,9 @@ def main() -> int:
     md = fill(src, "JELLY", jelly_block(j))
     up = PROC / "oi_unit_check.json"
     u = json.loads(up.read_text(encoding="utf-8")) if up.exists() else None
-    md = fill(md, "SNAPSHOT", snapshot_block(t, u))
+    lp = PROC / "oi_unit_check_lighter.json"
+    ul = json.loads(lp.read_text(encoding="utf-8")) if lp.exists() else None
+    md = fill(md, "SNAPSHOT", snapshot_block(t, u, ul))
     md = fill(md, "TESTS", tests_block())
     (ROOT / "paper" / "backstop_bound.md").write_text(md, encoding="utf-8", newline="\n")
     (ROOT / "paper" / "backstop_bound.tex").write_text(md_to_tex.convert(md), encoding="utf-8", newline="\n")

@@ -609,10 +609,11 @@ def main() -> int:
             im = d["min_initial_margin_fraction"] / 1e4
             mm = d["maintenance_margin_fraction"] / 1e4
             co = d["closeout_margin_fraction"] / 1e4
+            # Lighter's open_interest counts one side (scripts/check_oi_unit.py --lighter): used as reported
             lr = {"symbol": sym, "initial_margin": im, "maintenance_margin": mm, "closeout_margin": co,
                   "oi_usd": float(d["open_interest_usd"]) if d.get("open_interest_usd") else None,
                   "strategy_index": d.get("strategy_index"), "cap_over_depth": 4.0 * co,
-                  "K_star_proxy": None, "ratio_oi_to_cap_proxy": None, "ratio_half_oi_to_cap_proxy": None,
+                  "K_star_proxy": None, "ratio_oi_to_cap_proxy": None,
                   "proxy_status": "no matching spot books in snapshot"}
             hl = by_coin.get(hl_name)
             if hl and hl.get("venues_used") and hl_name not in HL_PRIMARY and 0 < co and 0 < im < 1:
@@ -626,8 +627,6 @@ def main() -> int:
                         lr["K_star_proxy"] = cm["cap"]
                         lr["ratio_oi_to_cap_proxy"] = (lr["oi_usd"] / cm["cap"]
                                                        if (lr["oi_usd"] and cm["cap"] > 0) else None)
-                        if lr["ratio_oi_to_cap_proxy"] is not None:
-                            lr["ratio_half_oi_to_cap_proxy"] = lr["ratio_oi_to_cap_proxy"] / 2.0
                         lr["proxy_status"] = ("evaluated; minimum at edge of visible range"
                                               if cm["minimum_at_edge"] else "evaluated")
             lighter_rows.append(lr)
@@ -665,7 +664,6 @@ def main() -> int:
         "builder_summary": builder_summary(b_rows),
         "builder": sorted(b_rows, key=lambda r: -r["oi_usd"]),
         "lighter_summary": summarise(lighter_rows, "ratio_oi_to_cap_proxy"),
-        "lighter_summary_half": summarise(lighter_rows, "ratio_half_oi_to_cap_proxy"),
         "hyperliquid": sorted(rows, key=lambda r: -(r.get("ratio_oi_to_cap") or -1)),
         "lighter": sorted(lighter_rows, key=lambda r: -(r.get("ratio_oi_to_cap_proxy") or -1)),
     }
@@ -700,8 +698,7 @@ def main() -> int:
     with open(out_dir / "lighter_markets.csv", "w", newline="", encoding="utf-8") as f:
         wr = csv.writer(f)
         keys = ["symbol", "initial_margin", "maintenance_margin", "closeout_margin", "oi_usd", "strategy_index",
-                "cap_over_depth", "K_star_proxy", "ratio_oi_to_cap_proxy", "ratio_half_oi_to_cap_proxy",
-                "proxy_status"]
+                "cap_over_depth", "K_star_proxy", "ratio_oi_to_cap_proxy", "proxy_status"]
         wr.writerow(keys)
         for r in result["lighter"]:
             wr.writerow([r[k] if r[k] is not None else "" for k in keys])
@@ -716,7 +713,7 @@ def main() -> int:
                                               "window_end_utc", "summary", "summary_all_venues",
                                               "status_counts", "coverage", "net_of_fees", "top_tier",
                                               "venue_caps", "builder_summary", "builder_dexes",
-                                              "lighter_summary", "lighter_summary_half")}, indent=1))
+                                              "lighter_summary")}, indent=1))
     return 0
 
 

@@ -27,7 +27,7 @@ PREAMBLE = r"""\documentclass[11pt,a4paper]{article}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{6pt}
 \renewcommand{\arraystretch}{1.15}
-\emergencystretch=2em
+\emergencystretch=5em
 \begin{document}
 """
 
@@ -73,7 +73,9 @@ def inline(text: str) -> str:
         if math:
             out.append(math)
         elif code:
-            out.append(r"\texttt{" + esc(code[1:-1]) + "}")
+            # paths and identifiers may break after a slash or an underscore
+            body = esc(code[1:-1]).replace("/", "/\\allowbreak{}").replace("\\_", "\\_\\allowbreak{}")
+            out.append(r"\texttt{" + body + "}")
         elif lurl:
             out.append(r"\href{" + esc_url(lurl) + "}{" + inline(ltext) + "}")
         elif aurl:

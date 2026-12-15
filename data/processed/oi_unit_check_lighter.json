@@ -1,0 +1,41 @@
+{
+ "venue": "Lighter",
+ "runs": [
+  {
+   "started_utc": "2026-12-15T13:47:11Z",
+   "venue": "Lighter",
+   "poll_seconds": 420.0,
+   "tolerance": 0.02,
+   "lead_s": 4.0,
+   "lag_s": 1.0,
+   "markets_polled": 6,
+   "markets_with_usable_changes": 3,
+   "changes": 5,
+   "ratio_one": 5,
+   "ratio_two": 0,
+   "other": 0,
+   "reading": "one side"
+  },
+  {
+   "started_utc": "2026-12-15T13:56:49Z",
+   "venue": "Lighter",
+   "poll_seconds": 420.0,
+   "tolerance": 0.02,
+   "lead_s": 4.0,
+   "lag_s": 1.0,
+   "markets_polled": 6,
+   "markets_with_usable_changes": 3,
+   "changes": 6,
+   "ratio_one": 6,
+   "ratio_two": 0,
+   "other": 0,
+   "reading": "one side"
+  }
+ ],
+ "poll_seconds_total": 840.0,
+ "changes": 11,
+ "ratio_one": 11,
+ "ratio_two": 0,
+ "other": 0,
+ "reading": "one side"
+}

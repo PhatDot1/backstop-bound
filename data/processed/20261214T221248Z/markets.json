@@ -2359,15 +2359,6 @@
   "min_ratio": 0.5695771350820886,
   "max_ratio": 542.4414589555654
  },
- "lighter_summary_half": {
-  "markets": 218,
-  "evaluated": 98,
-  "exceeding": 83,
-  "not_evaluated": 120,
-  "median_ratio": 3.902901554766677,
-  "min_ratio": 0.2847885675410443,
-  "max_ratio": 271.2207294777827
- },
  "hyperliquid": [
   {
    "coin": "MELANIA",
@@ -19872,7 +19863,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 52989.485581647925,
    "ratio_oi_to_cap_proxy": 542.4414589555654,
-   "ratio_half_oi_to_cap_proxy": 271.2207294777827,
    "proxy_status": "evaluated"
   },
   {
@@ -19885,7 +19875,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 4618.130651831387,
    "ratio_oi_to_cap_proxy": 117.39944003251536,
-   "ratio_half_oi_to_cap_proxy": 58.69972001625768,
    "proxy_status": "evaluated"
   },
   {
@@ -19898,7 +19887,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 2099.635962323554,
    "ratio_oi_to_cap_proxy": 108.98804984591727,
-   "ratio_half_oi_to_cap_proxy": 54.49402492295864,
    "proxy_status": "evaluated"
   },
   {
@@ -19911,7 +19899,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 8570.708774714358,
    "ratio_oi_to_cap_proxy": 86.11940333541426,
-   "ratio_half_oi_to_cap_proxy": 43.05970166770713,
    "proxy_status": "evaluated"
   },
   {
@@ -19924,7 +19911,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 57033.3768110647,
    "ratio_oi_to_cap_proxy": 64.87304209282239,
-   "ratio_half_oi_to_cap_proxy": 32.436521046411194,
    "proxy_status": "evaluated"
   },
   {
@@ -19937,7 +19923,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": 3931.8962402114475,
    "ratio_oi_to_cap_proxy": 58.63138932771088,
-   "ratio_half_oi_to_cap_proxy": 29.31569466385544,
    "proxy_status": "evaluated"
   },
   {
@@ -19950,7 +19935,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 8236.824999681796,
    "ratio_oi_to_cap_proxy": 54.36888130041617,
-   "ratio_half_oi_to_cap_proxy": 27.184440650208085,
    "proxy_status": "evaluated"
   },
   {
@@ -19963,7 +19947,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": 8924.491250840785,
    "ratio_oi_to_cap_proxy": 51.594150938813506,
-   "ratio_half_oi_to_cap_proxy": 25.797075469406753,
    "proxy_status": "evaluated"
   },
   {
@@ -19976,7 +19959,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 7344.667583084314,
    "ratio_oi_to_cap_proxy": 47.19833509829529,
-   "ratio_half_oi_to_cap_proxy": 23.599167549147644,
    "proxy_status": "evaluated"
   },
   {
@@ -19989,7 +19971,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 226698.58369651096,
    "ratio_oi_to_cap_proxy": 44.313056737013085,
-   "ratio_half_oi_to_cap_proxy": 22.156528368506542,
    "proxy_status": "evaluated"
   },
   {
@@ -20002,7 +19983,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": 13856.977152321148,
    "ratio_oi_to_cap_proxy": 38.56317760663185,
-   "ratio_half_oi_to_cap_proxy": 19.281588803315923,
    "proxy_status": "evaluated"
   },
   {
@@ -20015,7 +19995,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 22454.020506721023,
    "ratio_oi_to_cap_proxy": 33.16121157131405,
-   "ratio_half_oi_to_cap_proxy": 16.580605785657024,
    "proxy_status": "evaluated"
   },
   {
@@ -20028,7 +20007,6 @@
    "cap_over_depth": 0.08,
    "K_star_proxy": 520813.1480694342,
    "ratio_oi_to_cap_proxy": 28.343035939319304,
-   "ratio_half_oi_to_cap_proxy": 14.171517969659652,
    "proxy_status": "evaluated"
   },
   {
@@ -20041,7 +20019,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 86612.67263887862,
    "ratio_oi_to_cap_proxy": 25.726258261193507,
-   "ratio_half_oi_to_cap_proxy": 12.863129130596754,
    "proxy_status": "evaluated"
   },
   {
@@ -20054,7 +20031,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 20036.679835095772,
    "ratio_oi_to_cap_proxy": 25.615736191831342,
-   "ratio_half_oi_to_cap_proxy": 12.807868095915671,
    "proxy_status": "evaluated"
   },
   {
@@ -20067,7 +20043,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 302834.43331086927,
    "ratio_oi_to_cap_proxy": 22.704772310478262,
-   "ratio_half_oi_to_cap_proxy": 11.352386155239131,
    "proxy_status": "evaluated"
   },
   {
@@ -20080,7 +20055,6 @@
    "cap_over_depth": 0.032,
    "K_star_proxy": 4516236.216387229,
    "ratio_oi_to_cap_proxy": 21.98043927420703,
-   "ratio_half_oi_to_cap_proxy": 10.990219637103515,
    "proxy_status": "evaluated"
   },
   {
@@ -20093,7 +20067,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 175924.20711918536,
    "ratio_oi_to_cap_proxy": 20.468897178080827,
-   "ratio_half_oi_to_cap_proxy": 10.234448589040413,
    "proxy_status": "evaluated"
   },
   {
@@ -20106,7 +20079,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": 1817.1123532737606,
    "ratio_oi_to_cap_proxy": 19.15342687164955,
-   "ratio_half_oi_to_cap_proxy": 9.576713435824775,
    "proxy_status": "evaluated"
   },
   {
@@ -20119,7 +20091,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 78098.71640446651,
    "ratio_oi_to_cap_proxy": 19.150242154357166,
-   "ratio_half_oi_to_cap_proxy": 9.575121077178583,
    "proxy_status": "evaluated"
   },
   {
@@ -20132,7 +20103,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": 5578.498030998196,
    "ratio_oi_to_cap_proxy": 19.08666865137313,
-   "ratio_half_oi_to_cap_proxy": 9.543334325686565,
    "proxy_status": "evaluated"
   },
   {
@@ -20145,7 +20115,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 17435.217392721708,
    "ratio_oi_to_cap_proxy": 18.687120926637274,
-   "ratio_half_oi_to_cap_proxy": 9.343560463318637,
    "proxy_status": "evaluated"
   },
   {
@@ -20158,7 +20127,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": 17266.627543473638,
    "ratio_oi_to_cap_proxy": 17.669052580294675,
-   "ratio_half_oi_to_cap_proxy": 8.834526290147338,
    "proxy_status": "evaluated"
   },
   {
@@ -20171,7 +20139,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": 3312.7549052847244,
    "ratio_oi_to_cap_proxy": 17.531846865987287,
-   "ratio_half_oi_to_cap_proxy": 8.765923432993644,
    "proxy_status": "evaluated"
   },
   {
@@ -20184,7 +20151,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 6127.00105335966,
    "ratio_oi_to_cap_proxy": 17.165094305366754,
-   "ratio_half_oi_to_cap_proxy": 8.582547152683377,
    "proxy_status": "evaluated"
   },
   {
@@ -20197,7 +20163,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 131793.83558594002,
    "ratio_oi_to_cap_proxy": 16.676835564428146,
-   "ratio_half_oi_to_cap_proxy": 8.338417782214073,
    "proxy_status": "evaluated"
   },
   {
@@ -20210,7 +20175,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 10505.32043109755,
    "ratio_oi_to_cap_proxy": 16.610308737224244,
-   "ratio_half_oi_to_cap_proxy": 8.305154368612122,
    "proxy_status": "evaluated"
   },
   {
@@ -20223,7 +20187,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 41348.8543835641,
    "ratio_oi_to_cap_proxy": 16.315236302705294,
-   "ratio_half_oi_to_cap_proxy": 8.157618151352647,
    "proxy_status": "evaluated"
   },
   {
@@ -20236,7 +20199,6 @@
    "cap_over_depth": 0.08,
    "K_star_proxy": 91208.8715312078,
    "ratio_oi_to_cap_proxy": 15.835347008495917,
-   "ratio_half_oi_to_cap_proxy": 7.917673504247959,
    "proxy_status": "evaluated"
   },
   {
@@ -20249,7 +20211,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 92197.8130567013,
    "ratio_oi_to_cap_proxy": 15.433172209940807,
-   "ratio_half_oi_to_cap_proxy": 7.716586104970403,
    "proxy_status": "evaluated"
   },
   {
@@ -20262,7 +20223,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 6823.990910638875,
    "ratio_oi_to_cap_proxy": 15.0681272001245,
-   "ratio_half_oi_to_cap_proxy": 7.53406360006225,
    "proxy_status": "evaluated"
   },
   {
@@ -20275,7 +20235,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 32430.017015600704,
    "ratio_oi_to_cap_proxy": 14.4468335635661,
-   "ratio_half_oi_to_cap_proxy": 7.22341678178305,
    "proxy_status": "evaluated"
   },
   {
@@ -20288,7 +20247,6 @@
    "cap_over_depth": 0.1064,
    "K_star_proxy": 511617.6201426628,
    "ratio_oi_to_cap_proxy": 13.585169879704107,
-   "ratio_half_oi_to_cap_proxy": 6.792584939852054,
    "proxy_status": "evaluated"
   },
   {
@@ -20301,7 +20259,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 155631.45675782725,
    "ratio_oi_to_cap_proxy": 13.239307101816822,
-   "ratio_half_oi_to_cap_proxy": 6.619653550908411,
    "proxy_status": "evaluated"
   },
   {
@@ -20314,7 +20271,6 @@
    "cap_over_depth": 0.2,
    "K_star_proxy": 13801.534978502641,
    "ratio_oi_to_cap_proxy": 13.02249034994652,
-   "ratio_half_oi_to_cap_proxy": 6.51124517497326,
    "proxy_status": "evaluated"
   },
   {
@@ -20327,7 +20283,6 @@
    "cap_over_depth": 0.032,
    "K_star_proxy": 14623177.909023063,
    "ratio_oi_to_cap_proxy": 12.963835873834407,
-   "ratio_half_oi_to_cap_proxy": 6.4819179369172035,
    "proxy_status": "evaluated"
   },
   {
@@ -20340,7 +20295,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": 14717.440971891125,
    "ratio_oi_to_cap_proxy": 12.886644651079566,
-   "ratio_half_oi_to_cap_proxy": 6.443322325539783,
    "proxy_status": "evaluated"
   },
   {
@@ -20353,7 +20307,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": 3706.2673227831324,
    "ratio_oi_to_cap_proxy": 12.334422904409298,
-   "ratio_half_oi_to_cap_proxy": 6.167211452204649,
    "proxy_status": "evaluated"
   },
   {
@@ -20366,7 +20319,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 37050.12497761924,
    "ratio_oi_to_cap_proxy": 11.567861467158275,
-   "ratio_half_oi_to_cap_proxy": 5.783930733579138,
    "proxy_status": "evaluated; minimum at edge of visible range"
   },
   {
@@ -20379,7 +20331,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 16018.192736091793,
    "ratio_oi_to_cap_proxy": 10.821069867229665,
-   "ratio_half_oi_to_cap_proxy": 5.410534933614833,
    "proxy_status": "evaluated"
   },
   {
@@ -20392,7 +20343,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 26941.402007433328,
    "ratio_oi_to_cap_proxy": 10.750404975958146,
-   "ratio_half_oi_to_cap_proxy": 5.375202487979073,
    "proxy_status": "evaluated"
   },
   {
@@ -20405,7 +20355,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 10104.107703832924,
    "ratio_oi_to_cap_proxy": 10.737542960556905,
-   "ratio_half_oi_to_cap_proxy": 5.368771480278452,
    "proxy_status": "evaluated"
   },
   {
@@ -20418,7 +20367,6 @@
    "cap_over_depth": 0.08,
    "K_star_proxy": 525961.3021824498,
    "ratio_oi_to_cap_proxy": 10.55709192468662,
-   "ratio_half_oi_to_cap_proxy": 5.27854596234331,
    "proxy_status": "evaluated"
   },
   {
@@ -20431,7 +20379,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 3766.8088442667695,
    "ratio_oi_to_cap_proxy": 9.681799380265337,
-   "ratio_half_oi_to_cap_proxy": 4.840899690132669,
    "proxy_status": "evaluated"
   },
   {
@@ -20444,7 +20391,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 73064.77575368535,
    "ratio_oi_to_cap_proxy": 8.90625229122362,
-   "ratio_half_oi_to_cap_proxy": 4.45312614561181,
    "proxy_status": "evaluated"
   },
   {
@@ -20457,7 +20403,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 7830.246174062133,
    "ratio_oi_to_cap_proxy": 8.698709198393527,
-   "ratio_half_oi_to_cap_proxy": 4.349354599196763,
    "proxy_status": "evaluated"
   },
   {
@@ -20470,7 +20415,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 4209.4850480663445,
    "ratio_oi_to_cap_proxy": 8.258394277458923,
-   "ratio_half_oi_to_cap_proxy": 4.129197138729461,
    "proxy_status": "evaluated"
   },
   {
@@ -20483,7 +20427,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": 17679.75660941403,
    "ratio_oi_to_cap_proxy": 8.144960416441656,
-   "ratio_half_oi_to_cap_proxy": 4.072480208220828,
    "proxy_status": "evaluated"
   },
   {
@@ -20496,7 +20439,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 21851.446195398712,
    "ratio_oi_to_cap_proxy": 7.849651519546497,
-   "ratio_half_oi_to_cap_proxy": 3.9248257597732485,
    "proxy_status": "evaluated"
   },
   {
@@ -20509,7 +20451,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 34935.417526562174,
    "ratio_oi_to_cap_proxy": 7.761954699520211,
-   "ratio_half_oi_to_cap_proxy": 3.8809773497601054,
    "proxy_status": "evaluated"
   },
   {
@@ -20522,7 +20463,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 76266.41467408132,
    "ratio_oi_to_cap_proxy": 7.092994425760532,
-   "ratio_half_oi_to_cap_proxy": 3.546497212880266,
    "proxy_status": "evaluated"
   },
   {
@@ -20535,7 +20475,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 34143.37574253456,
    "ratio_oi_to_cap_proxy": 6.806979609765654,
-   "ratio_half_oi_to_cap_proxy": 3.403489804882827,
    "proxy_status": "evaluated"
   },
   {
@@ -20548,7 +20487,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 10604.506481007988,
    "ratio_oi_to_cap_proxy": 6.476618691591543,
-   "ratio_half_oi_to_cap_proxy": 3.2383093457957717,
    "proxy_status": "evaluated"
   },
   {
@@ -20561,7 +20499,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 44582.69872088367,
    "ratio_oi_to_cap_proxy": 6.299545217715642,
-   "ratio_half_oi_to_cap_proxy": 3.149772608857821,
    "proxy_status": "evaluated"
   },
   {
@@ -20574,7 +20511,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 19658.66418622841,
    "ratio_oi_to_cap_proxy": 6.220039752836302,
-   "ratio_half_oi_to_cap_proxy": 3.110019876418151,
    "proxy_status": "evaluated"
   },
   {
@@ -20587,7 +20523,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 13095.192511910318,
    "ratio_oi_to_cap_proxy": 6.105877103927801,
-   "ratio_half_oi_to_cap_proxy": 3.0529385519639005,
    "proxy_status": "evaluated"
   },
   {
@@ -20600,7 +20535,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 6637.398456554853,
    "ratio_oi_to_cap_proxy": 5.9711939976813815,
-   "ratio_half_oi_to_cap_proxy": 2.9855969988406907,
    "proxy_status": "evaluated"
   },
   {
@@ -20613,7 +20547,6 @@
    "cap_over_depth": 0.2,
    "K_star_proxy": 36929.488641201766,
    "ratio_oi_to_cap_proxy": 5.904801245980746,
-   "ratio_half_oi_to_cap_proxy": 2.952400622990373,
    "proxy_status": "evaluated"
   },
   {
@@ -20626,7 +20559,6 @@
    "cap_over_depth": 0.064,
    "K_star_proxy": 2097287.365548827,
    "ratio_oi_to_cap_proxy": 5.827463743696243,
-   "ratio_half_oi_to_cap_proxy": 2.9137318718481215,
    "proxy_status": "evaluated"
   },
   {
@@ -20639,7 +20571,6 @@
    "cap_over_depth": 0.2,
    "K_star_proxy": 9231.7224099527,
    "ratio_oi_to_cap_proxy": 5.422650590103315,
-   "ratio_half_oi_to_cap_proxy": 2.7113252950516573,
    "proxy_status": "evaluated"
   },
   {
@@ -20652,7 +20583,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 12989.77735966133,
    "ratio_oi_to_cap_proxy": 5.368848192315612,
-   "ratio_half_oi_to_cap_proxy": 2.684424096157806,
    "proxy_status": "evaluated; minimum at edge of visible range"
   },
   {
@@ -20665,7 +20595,6 @@
    "cap_over_depth": 0.08,
    "K_star_proxy": 662692.8103910472,
    "ratio_oi_to_cap_proxy": 5.057289679307614,
-   "ratio_half_oi_to_cap_proxy": 2.528644839653807,
    "proxy_status": "evaluated"
   },
   {
@@ -20678,7 +20607,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 62234.77935575087,
    "ratio_oi_to_cap_proxy": 4.861500166434544,
-   "ratio_half_oi_to_cap_proxy": 2.430750083217272,
    "proxy_status": "evaluated"
   },
   {
@@ -20691,7 +20619,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 44701.219796671525,
    "ratio_oi_to_cap_proxy": 4.756485685069199,
-   "ratio_half_oi_to_cap_proxy": 2.3782428425345996,
    "proxy_status": "evaluated; minimum at edge of visible range"
   },
   {
@@ -20704,7 +20631,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 6537.243473071081,
    "ratio_oi_to_cap_proxy": 4.593016999242109,
-   "ratio_half_oi_to_cap_proxy": 2.2965084996210545,
    "proxy_status": "evaluated"
   },
   {
@@ -20717,7 +20643,6 @@
    "cap_over_depth": 0.064,
    "K_star_proxy": 500878.9859918169,
    "ratio_oi_to_cap_proxy": 4.56608363397654,
-   "ratio_half_oi_to_cap_proxy": 2.28304181698827,
    "proxy_status": "evaluated"
   },
   {
@@ -20730,7 +20655,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 2938.508505234428,
    "ratio_oi_to_cap_proxy": 4.3199679488377996,
-   "ratio_half_oi_to_cap_proxy": 2.1599839744188998,
    "proxy_status": "evaluated"
   },
   {
@@ -20743,7 +20667,6 @@
    "cap_over_depth": 0.1064,
    "K_star_proxy": 100300.93938599003,
    "ratio_oi_to_cap_proxy": 4.181260918664729,
-   "ratio_half_oi_to_cap_proxy": 2.0906304593323646,
    "proxy_status": "evaluated"
   },
   {
@@ -20756,7 +20679,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": 3118.8607887862677,
    "ratio_oi_to_cap_proxy": 4.0812337920839115,
-   "ratio_half_oi_to_cap_proxy": 2.0406168960419557,
    "proxy_status": "evaluated"
   },
   {
@@ -20769,7 +20691,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 311271.6421877492,
    "ratio_oi_to_cap_proxy": 3.806294926941566,
-   "ratio_half_oi_to_cap_proxy": 1.903147463470783,
    "proxy_status": "evaluated"
   },
   {
@@ -20782,7 +20703,6 @@
    "cap_over_depth": 0.1064,
    "K_star_proxy": 203405.4448679858,
    "ratio_oi_to_cap_proxy": 3.6356196805840346,
-   "ratio_half_oi_to_cap_proxy": 1.8178098402920173,
    "proxy_status": "evaluated"
   },
   {
@@ -20795,7 +20715,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 10781.548504088028,
    "ratio_oi_to_cap_proxy": 3.483686364510496,
-   "ratio_half_oi_to_cap_proxy": 1.741843182255248,
    "proxy_status": "evaluated"
   },
   {
@@ -20808,7 +20727,6 @@
    "cap_over_depth": 0.1064,
    "K_star_proxy": 37912.07069938334,
    "ratio_oi_to_cap_proxy": 3.3407709871690052,
-   "ratio_half_oi_to_cap_proxy": 1.6703854935845026,
    "proxy_status": "evaluated"
   },
   {
@@ -20821,7 +20739,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": 4021.3566647591756,
    "ratio_oi_to_cap_proxy": 3.2736797656788745,
-   "ratio_half_oi_to_cap_proxy": 1.6368398828394373,
    "proxy_status": "evaluated"
   },
   {
@@ -20834,7 +20751,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 83621.33154454274,
    "ratio_oi_to_cap_proxy": 3.002227875219525,
-   "ratio_half_oi_to_cap_proxy": 1.5011139376097624,
    "proxy_status": "evaluated"
   },
   {
@@ -20847,7 +20763,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 41787.425368620075,
    "ratio_oi_to_cap_proxy": 2.585674170324412,
-   "ratio_half_oi_to_cap_proxy": 1.292837085162206,
    "proxy_status": "evaluated"
   },
   {
@@ -20860,7 +20775,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 201588.1369449099,
    "ratio_oi_to_cap_proxy": 2.5668202152064454,
-   "ratio_half_oi_to_cap_proxy": 1.2834101076032227,
    "proxy_status": "evaluated"
   },
   {
@@ -20873,7 +20787,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": 5808.145282035413,
    "ratio_oi_to_cap_proxy": 2.4806683504567597,
-   "ratio_half_oi_to_cap_proxy": 1.2403341752283799,
    "proxy_status": "evaluated"
   },
   {
@@ -20886,7 +20799,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 4512.282505880298,
    "ratio_oi_to_cap_proxy": 2.323604139664685,
-   "ratio_half_oi_to_cap_proxy": 1.1618020698323426,
    "proxy_status": "evaluated"
   },
   {
@@ -20899,7 +20811,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": 2989.700149329255,
    "ratio_oi_to_cap_proxy": 2.2406824167644124,
-   "ratio_half_oi_to_cap_proxy": 1.1203412083822062,
    "proxy_status": "evaluated"
   },
   {
@@ -20912,7 +20823,6 @@
    "cap_over_depth": 0.1064,
    "K_star_proxy": 418671.7186974009,
    "ratio_oi_to_cap_proxy": 2.1917700162193845,
-   "ratio_half_oi_to_cap_proxy": 1.0958850081096922,
    "proxy_status": "evaluated"
   },
   {
@@ -20925,7 +20835,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 43361.469381121286,
    "ratio_oi_to_cap_proxy": 2.1354703424398926,
-   "ratio_half_oi_to_cap_proxy": 1.0677351712199463,
    "proxy_status": "evaluated"
   },
   {
@@ -20938,7 +20847,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 64868.68765318509,
    "ratio_oi_to_cap_proxy": 2.111255978295955,
-   "ratio_half_oi_to_cap_proxy": 1.0556279891479774,
    "proxy_status": "evaluated"
   },
   {
@@ -20951,7 +20859,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 64942.06324523317,
    "ratio_oi_to_cap_proxy": 1.9256551864970086,
-   "ratio_half_oi_to_cap_proxy": 0.9628275932485043,
    "proxy_status": "evaluated"
   },
   {
@@ -20964,7 +20871,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 322621.1335409586,
    "ratio_oi_to_cap_proxy": 1.8123141767641524,
-   "ratio_half_oi_to_cap_proxy": 0.9061570883820762,
    "proxy_status": "evaluated"
   },
   {
@@ -20977,7 +20883,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 327938.2984806232,
    "ratio_oi_to_cap_proxy": 1.6934848481346692,
-   "ratio_half_oi_to_cap_proxy": 0.8467424240673346,
    "proxy_status": "evaluated"
   },
   {
@@ -20990,7 +20895,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 148097.9126666017,
    "ratio_oi_to_cap_proxy": 1.6323797859341382,
-   "ratio_half_oi_to_cap_proxy": 0.8161898929670691,
    "proxy_status": "evaluated"
   },
   {
@@ -21003,7 +20907,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 57556.7750155058,
    "ratio_oi_to_cap_proxy": 1.618865337449817,
-   "ratio_half_oi_to_cap_proxy": 0.8094326687249085,
    "proxy_status": "evaluated"
   },
   {
@@ -21016,7 +20919,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 190306.00439728788,
    "ratio_oi_to_cap_proxy": 1.5696191395853667,
-   "ratio_half_oi_to_cap_proxy": 0.7848095697926833,
    "proxy_status": "evaluated"
   },
   {
@@ -21029,7 +20931,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 313363.4922338092,
    "ratio_oi_to_cap_proxy": 1.5301099630146011,
-   "ratio_half_oi_to_cap_proxy": 0.7650549815073006,
    "proxy_status": "evaluated"
   },
   {
@@ -21042,7 +20943,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": 2099.645830035784,
    "ratio_oi_to_cap_proxy": 1.4049398797652104,
-   "ratio_half_oi_to_cap_proxy": 0.7024699398826052,
    "proxy_status": "evaluated"
   },
   {
@@ -21055,7 +20955,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 74509.16407907884,
    "ratio_oi_to_cap_proxy": 1.2281819502749596,
-   "ratio_half_oi_to_cap_proxy": 0.6140909751374798,
    "proxy_status": "evaluated"
   },
   {
@@ -21068,7 +20967,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 35503.105554319874,
    "ratio_oi_to_cap_proxy": 1.0839286140509916,
-   "ratio_half_oi_to_cap_proxy": 0.5419643070254958,
    "proxy_status": "evaluated"
   },
   {
@@ -21081,7 +20979,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 683067.0604444197,
    "ratio_oi_to_cap_proxy": 0.8805836731998924,
-   "ratio_half_oi_to_cap_proxy": 0.4402918365999462,
    "proxy_status": "evaluated"
   },
   {
@@ -21094,7 +20991,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 79655.13935293871,
    "ratio_oi_to_cap_proxy": 0.8289594852308036,
-   "ratio_half_oi_to_cap_proxy": 0.4144797426154018,
    "proxy_status": "evaluated"
   },
   {
@@ -21107,7 +21003,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 334184.8263874193,
    "ratio_oi_to_cap_proxy": 0.7830535764919199,
-   "ratio_half_oi_to_cap_proxy": 0.39152678824595993,
    "proxy_status": "evaluated"
   },
   {
@@ -21120,7 +21015,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": 107555.27364852508,
    "ratio_oi_to_cap_proxy": 0.7456758800882826,
-   "ratio_half_oi_to_cap_proxy": 0.3728379400441413,
    "proxy_status": "evaluated"
   },
   {
@@ -21133,7 +21027,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": 61578.452872665104,
    "ratio_oi_to_cap_proxy": 0.5695771350820886,
-   "ratio_half_oi_to_cap_proxy": 0.2847885675410443,
    "proxy_status": "evaluated"
   },
   {
@@ -21146,7 +21039,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21159,7 +21051,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21172,7 +21063,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21185,7 +21075,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21198,7 +21087,6 @@
    "cap_over_depth": 0.08,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21211,7 +21099,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21224,7 +21111,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21237,7 +21123,6 @@
    "cap_over_depth": 0.08,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21250,7 +21135,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21263,7 +21147,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21276,7 +21159,6 @@
    "cap_over_depth": 0.064,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21289,7 +21171,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21302,7 +21183,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21315,7 +21195,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21328,7 +21207,6 @@
    "cap_over_depth": 0.064,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21341,7 +21219,6 @@
    "cap_over_depth": 0.08,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21354,7 +21231,6 @@
    "cap_over_depth": 0.08,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21367,7 +21243,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21380,7 +21255,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21393,7 +21267,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21406,7 +21279,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21419,7 +21291,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21432,7 +21303,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21445,7 +21315,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21458,7 +21327,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21471,7 +21339,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21484,7 +21351,6 @@
    "cap_over_depth": 0.0532,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21497,7 +21363,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21510,7 +21375,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21523,7 +21387,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21536,7 +21399,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21549,7 +21411,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21562,7 +21423,6 @@
    "cap_over_depth": 0.064,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21575,7 +21435,6 @@
    "cap_over_depth": 0.032,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21588,7 +21447,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21601,7 +21459,6 @@
    "cap_over_depth": 0.032,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21614,7 +21471,6 @@
    "cap_over_depth": 0.064,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21627,7 +21483,6 @@
    "cap_over_depth": 0.08,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21640,7 +21495,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21653,7 +21507,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21666,7 +21519,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21679,7 +21531,6 @@
    "cap_over_depth": 0.2664,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21692,7 +21543,6 @@
    "cap_over_depth": 0.08,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21705,7 +21555,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21718,7 +21567,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21731,7 +21579,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21744,7 +21591,6 @@
    "cap_over_depth": 0.08,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21757,7 +21603,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21770,7 +21615,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21783,7 +21627,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21796,7 +21639,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21809,7 +21651,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21822,7 +21663,6 @@
    "cap_over_depth": 0.08,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21835,7 +21675,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21848,7 +21687,6 @@
    "cap_over_depth": 0.064,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21861,7 +21699,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21874,7 +21711,6 @@
    "cap_over_depth": 0.08,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21887,7 +21723,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21900,7 +21735,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21913,7 +21747,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21926,7 +21759,6 @@
    "cap_over_depth": 0.0532,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21939,7 +21771,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21952,7 +21783,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21965,7 +21795,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21978,7 +21807,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -21991,7 +21819,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22004,7 +21831,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22017,7 +21843,6 @@
    "cap_over_depth": 0.08,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22030,7 +21855,6 @@
    "cap_over_depth": 0.32,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22043,7 +21867,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22056,7 +21879,6 @@
    "cap_over_depth": 0.064,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22069,7 +21891,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22082,7 +21903,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22095,7 +21915,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22108,7 +21927,6 @@
    "cap_over_depth": 0.08,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22121,7 +21939,6 @@
    "cap_over_depth": 0.032,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22134,7 +21951,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22147,7 +21963,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22160,7 +21975,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22173,7 +21987,6 @@
    "cap_over_depth": 0.08,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22186,7 +21999,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22199,7 +22011,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22212,7 +22023,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22225,7 +22035,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22238,7 +22047,6 @@
    "cap_over_depth": 0.08,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22251,7 +22059,6 @@
    "cap_over_depth": 0.08,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22264,7 +22071,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22277,7 +22083,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22290,7 +22095,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22303,7 +22107,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22316,7 +22119,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22329,7 +22131,6 @@
    "cap_over_depth": 0.08,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22342,7 +22143,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22355,7 +22155,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22368,7 +22167,6 @@
    "cap_over_depth": 0.08,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22381,7 +22179,6 @@
    "cap_over_depth": 0.08,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22394,7 +22191,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22407,7 +22203,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22420,7 +22215,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22433,7 +22227,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22446,7 +22239,6 @@
    "cap_over_depth": 0.064,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22459,7 +22251,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22472,7 +22263,6 @@
    "cap_over_depth": 0.08,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22485,7 +22275,6 @@
    "cap_over_depth": 0.032,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22498,7 +22287,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22511,7 +22299,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22524,7 +22311,6 @@
    "cap_over_depth": 0.08,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22537,7 +22323,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22550,7 +22335,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22563,7 +22347,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22576,7 +22359,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22589,7 +22371,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22602,7 +22383,6 @@
    "cap_over_depth": 0.08,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22615,7 +22395,6 @@
    "cap_over_depth": 0.08,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22628,7 +22407,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22641,7 +22419,6 @@
    "cap_over_depth": 0.032,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22654,7 +22431,6 @@
    "cap_over_depth": 0.5332,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22667,7 +22443,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22680,7 +22455,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   },
   {
@@ -22693,7 +22467,6 @@
    "cap_over_depth": 0.16,
    "K_star_proxy": null,
    "ratio_oi_to_cap_proxy": null,
-   "ratio_half_oi_to_cap_proxy": null,
    "proxy_status": "no matching spot books in snapshot"
   }
  ]

@@ -16,7 +16,14 @@ window is fully covered by the returned trades, it divides the absolute change
 by the size traded in the window and tabulates the ratios. Read-only, public
 endpoints, no key, no account; nothing is stored except the counts.
 
-    python scripts/check_oi_unit.py [--seconds 120] [--dex NAME ...] [--out FILE]
+    python scripts/check_oi_unit.py [--seconds 120] [--dex NAME ...] [--out FILE [--add]]
+
+With ``--lighter`` the same question is put to Lighter's ``open_interest`` field
+(``orderBookDetails``). Lighter's ``recentTrades`` gives the position of each
+party before the trade, so the change of one side is known exactly: the ratio
+of the field's change to it is 1 for a one-sided field and 2 for a two-sided
+one. Those responses also carry account and order identifiers; the script reads
+the time, the size and the two position sizes and discards the rest.
 
 ``--dex ""`` is the venue's own exchange; the default is that plus the first
 builder-deployed exchange the venue lists. Poll times are local and trade times
@@ -100,9 +107,124 @@ def reading(table):
     return "undetermined"
 
 
+COUNT_KEYS = ("changes", "equal_to_size", "twice_size", "below_size", "between_size_and_twice", "above_twice_size")
+
+
+def combine(runs):
+    """Totals over several runs: per exchange and overall, with the reading of the totals."""
+    ex = {}
+    for run in runs:
+        for name, x in run["exchanges"].items():
+            t = ex.setdefault(name, {k: 0 for k in COUNT_KEYS} | {"largest_ratio": None})
+            for k in COUNT_KEYS:
+                t[k] += x[k]
+            if x["largest_ratio"] is not None:
+                t["largest_ratio"] = max(t["largest_ratio"] or 0.0, x["largest_ratio"])
+    for t in ex.values():
+        t["reading"] = reading(t)
+    total = {k: sum(t[k] for t in ex.values()) for k in COUNT_KEYS}
+    total["reading"] = reading(total)
+    return {"runs": runs, "poll_seconds_total": sum(r["poll_seconds"] for r in runs), "exchanges": ex, "all": total}
+
+
 def one_side(field_value: float, counts_both_sides: bool = True) -> float:
     """The long side (equal to the short side) implied by the field."""
     return field_value / 2.0 if counts_both_sides else field_value
+
+
+# ---- Lighter: the trade list gives each party's position before the trade, so the change of
+# one side of the market is known exactly and with its sign.
+
+def one_side_change(buyer_before: float, seller_before: float, size: float) -> float:
+    """Change of one side of the market (sum of longs = sum of shorts = half the sum of
+    absolute positions) when a buyer and a seller with the given signed positions trade."""
+    return 0.5 * (abs(buyer_before + size) - abs(buyer_before) + abs(seller_before - size) - abs(seller_before))
+
+
+def exact_ratios(samples, trades, lead=LEAD, lag=LAG):
+    """Ratios (change of the field) / (change of one side implied by the trades): 1 for a
+    field that counts one side, 2 for one that counts both.
+
+    ``samples``: (request sent, answer arrived, field value) in time order. ``trades``:
+    (time, change of one side). A pair of consecutive samples is used when the field
+    changed, the trade list reaches back beyond the earlier sample, no trade falls where
+    it is unclear whether a sample already includes it ([sent - lead, arrived + lag] of
+    either sample), and the trades in between change one side by a non-zero amount.
+    """
+    trades = sorted(trades)
+    out = []
+    for a, b in zip(samples, samples[1:]):
+        if a[2] == b[2] or not trades or trades[0][0] > a[0] - lead:
+            continue
+        if any(x[0] - lead <= t <= x[1] + lag for x in (a, b) for t, _ in trades):
+            continue
+        change = sum(d for t, d in trades if a[1] + lag < t < b[0] - lead)
+        if abs(change) > 1e-9 * max(1.0, abs(a[2])):
+            out.append((b[2] - a[2]) / change)
+    return out
+
+
+LIGHTER = "https://mainnet.zklighter.elliot.ai/api/v1/"
+
+
+def get(url, timeout=20):
+    req = urllib.request.Request(url, headers={"accept": "application/json", "user-agent": "python"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read())
+
+
+def lighter_trades(market_id):
+    """(time, change of one side) per trade. Only the time, the size and the two position
+    sizes before the trade are read; account and order identifiers are discarded here."""
+    out = []
+    for t in get(f"{LIGHTER}recentTrades?market_id={market_id}&limit=100")["trades"]:
+        q = float(t["size"])
+        taker, maker = float(t["taker_position_size_before"]), float(t["maker_position_size_before"])
+        buyer, seller = (taker, maker) if t["is_maker_ask"] else (maker, taker)
+        out.append((t["timestamp"] / 1000.0, one_side_change(buyer, seller, q)))
+    return out
+
+
+def check_lighter(seconds, n_markets=6, min_trades=1500):
+    """Poll the open interest of a few moderately active Lighter perpetual markets."""
+    details = [d for d in get(LIGHTER + "orderBookDetails")["order_book_details"]
+               if d.get("market_type") == "perp" and d.get("status") == "active"
+               and float(d.get("open_interest") or 0) > 0 and (d.get("daily_trades_count") or 0) >= min_trades]
+    ids = [d["market_id"] for d in sorted(details, key=lambda d: d["daily_trades_count"])[:n_markets]]
+    series, t0 = {i: [] for i in ids}, time.time()
+    while time.time() - t0 < seconds:
+        for i in ids:
+            sent = time.time()
+            try:
+                d = get(f"{LIGHTER}orderBookDetails?market_id={i}")["order_book_details"][0]
+            except Exception:
+                continue
+            series[i].append((sent, time.time(), float(d["open_interest"])))
+    ratios, used = [], 0
+    for i in ids:
+        try:
+            r = exact_ratios(series[i], lighter_trades(i))
+        except Exception:
+            continue
+        ratios += r
+        used += bool(r)
+    near = lambda v: sum(1 for r in ratios if abs(r - v) <= TOL)   # noqa: E731
+    table = {"markets_polled": len(ids), "markets_with_usable_changes": used, "changes": len(ratios),
+             "ratio_one": near(1.0), "ratio_two": near(2.0)}
+    table["other"] = table["changes"] - table["ratio_one"] - table["ratio_two"]
+    table["reading"] = ("one side" if table["ratio_one"] and not table["ratio_two"] else
+                        "both sides" if table["ratio_two"] and not table["ratio_one"] else "undetermined")
+    return table, ratios
+
+
+def combine_lighter(runs):
+    """Totals over several Lighter runs."""
+    out = {"venue": "Lighter", "runs": runs, "poll_seconds_total": sum(r["poll_seconds"] for r in runs)}
+    for k in ("changes", "ratio_one", "ratio_two", "other"):
+        out[k] = sum(r[k] for r in runs)
+    out["reading"] = ("one side" if out["ratio_one"] and not out["ratio_two"] else
+                      "both sides" if out["ratio_two"] and not out["ratio_one"] else "undetermined")
+    return out
 
 
 def post(body, timeout=10):
@@ -156,7 +278,23 @@ def main() -> int:
     ap.add_argument("--dex", action="append", default=None, help='exchange name; "" is the venue\'s own')
     ap.add_argument("--max-markets", type=int, default=30, help="markets per exchange whose trades are fetched")
     ap.add_argument("--out", default=None, help="also write the result to this JSON file")
+    ap.add_argument("--lighter", action="store_true", help="check Lighter's open_interest field instead; prints counts")
+    ap.add_argument("--add", action="store_true", help="add this run to the runs already in --out instead of replacing them")
     args = ap.parse_args()
+    if args.lighter:
+        started = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        table, ratios = check_lighter(args.seconds)
+        result = {"started_utc": started, "venue": "Lighter", "poll_seconds": args.seconds, "tolerance": TOL,
+                  "lead_s": LEAD, "lag_s": LAG, **table}
+        print(json.dumps(result, indent=1))
+        print("ratios:", [round(r, 4) for r in ratios], file=sys.stderr)
+        if args.out:
+            runs = []
+            if args.add and Path(args.out).exists():
+                runs = json.loads(Path(args.out).read_text(encoding="utf-8"))["runs"]
+            Path(args.out).write_text(json.dumps(combine_lighter(runs + [result]), indent=1) + "\n",
+                                      encoding="utf-8", newline="\n")
+        return 0
     dexes = args.dex
     if dexes is None:
         listed = [d["name"] for d in post({"type": "perpDexs"}) if d]
@@ -166,11 +304,10 @@ def main() -> int:
     result = {"started_utc": started, "poll_seconds": args.seconds, "poll_interval_seconds": args.interval,
               "tolerance": TOL, "lead_s": LEAD, "lag_s": LAG, "isolation_s": ISOLATION,
               "exchanges": {(d or "validator-operated"): check_dex(series[d], args.max_markets) for d in dexes}}
-    total = [0, 0, 0, 0]
-    for x in result["exchanges"].values():
-        for i, k in enumerate(("changes", "twice_size", "between_size_and_twice", "above_twice_size")):
-            total[i] += x[k]
-    result["all"] = dict(zip(("changes", "twice_size", "between_size_and_twice", "above_twice_size"), total))
+    runs = []
+    if args.add and args.out and Path(args.out).exists():
+        runs = json.loads(Path(args.out).read_text(encoding="utf-8"))["runs"]
+    result = combine(runs + [result])
     text = json.dumps(result, indent=1)
     print(text)
     if args.out:
