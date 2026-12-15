@@ -108,9 +108,24 @@ def test_positions_that_are_not_episodes_are_left_out():
             fill(30, "v", "buy", 4, 99.0, 0, takeover=True, mark=100.0, event=2),
             fill(31, "v", "sell", 4, 99.5, 4, pnl=2.0)]
     eps, tally = M.build_episodes(rows, "x", "C")
+    assert len(eps) == 2 and [e.clean for e in eps] == [False, True]
+    assert eps[0].residual == 5 and eps[0].events == [1]
+    assert eps[1].events == [2] and eps[1].result == pytest.approx(2.0)
+    assert tally["rows_outside_episodes"] == 3 and tally["pnl_outside_episodes"] == pytest.approx(1.0)
+    # the rule of the first run: nothing until the position is exactly zero
+    eps, tally = M.build_episodes_first_run(rows, "x", "C")
     assert len(eps) == 1 and eps[0].events == [2] and eps[0].result == pytest.approx(2.0)
     assert tally["open_at_start"] and tally["non_takeover_openings"] == 1
     assert tally["rows_outside_episodes"] == 5 and tally["pnl_outside_episodes"] == pytest.approx(3.0)
+
+
+def test_a_small_residual_does_not_hide_an_episode():
+    rows = [fill(0, "v", "sell", 1, 100.0, 1.5),                                        # dust left from before the data
+            fill(5, "v", "buy", 100, 99.0, 0.5, takeover=True, mark=100.0, event=1),
+            fill(9, "v", "sell", 100, 98.0, 100.5, pnl=-100.0)]
+    eps, _ = M.build_episodes(rows, "x", "C")
+    assert len(eps) == 1 and eps[0].closed and eps[0].clean and eps[0].result == pytest.approx(-100.0)
+    assert M.build_episodes_first_run(rows, "x", "C")[0] == []
 
 
 def test_episode_closes_within_one_per_cent_of_its_peak():
@@ -185,3 +200,19 @@ def test_c5_winners():
     assert not M.c5_winners([(-80, 50.0)], 100.0)[0]
     # more than five accounts are needed: not met
     assert not M.c5_winners([(9, 1.0)] * 10, 100.0)[0]
+
+
+def test_chain_order_restores_the_order_of_fills_in_one_block():
+    # a position of 10 closed by three fills that arrive out of order
+    rows = [fill(7, "v", "sell", 3, 100.0, 3), fill(7, "v", "sell", 5, 100.0, 10), fill(7, "v", "sell", 2, 100.0, 5)]
+    assert [r["start_position"] for r in M.chain_order(rows)] == [10, 5, 3]
+    # rows that do not link are returned as given
+    loose = [fill(7, "v", "sell", 1, 100.0, 9), fill(7, "v", "sell", 1, 100.0, 4)]
+    assert M.chain_order(loose) == loose
+    # in an episode: without the ordering the episode would close on the first row and lose the rest
+    take = fill(0, "v", "buy", 10, 99.0, 0, takeover=True, mark=100.0, event=1)
+    for r, pnl in zip(rows, (-3.0, -5.0, -2.0)):
+        r["realized_pnl"] = pnl
+    eps, _ = M.build_episodes(M.in_position_order([take] + rows), "x", "C")
+    assert len(eps) == 1 and eps[0].closed and eps[0].result == pytest.approx(-10.0)
+    assert M.build_episodes([take] + rows, "x", "C")[0][0].result == pytest.approx(-3.0)

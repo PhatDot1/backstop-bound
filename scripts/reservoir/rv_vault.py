@@ -26,6 +26,12 @@ liquidator; they are not named anywhere).
     python scripts/reservoir/rv_vault.py set data/processed/reservoir/vault_addresses.json
     python scripts/reservoir/rv_vault.py fills
     python scripts/reservoir/rv_vault.py bfills
+    python scripts/reservoir/rv_vault.py crash data/processed/reservoir/vault_addresses.json
+
+Pass ``crash``: 10 October 2025 is before the daily fills begin; the archive
+has that day as one file. The fills of the listed child vaults that took
+backstop positions that day.
+  -> out/crash_vault.parquet
 """
 from __future__ import annotations
 
@@ -111,6 +117,16 @@ def main() -> None:
                 miss.parent.mkdir(parents=True, exist_ok=True)
                 miss.write_text("no file\n")
             print(day, {True: "ok", None: "no file", False: "FAILED"}[ok], round(time.time() - t0, 1), flush=True)
+    elif mode == "crash":
+        import json
+        kids = [x.lower() for x in json.load(open(sys.argv[2], encoding="utf-8"))["child_addresses"]]
+        inl = ", ".join("'" + k.replace("'", "") + "'" for k in kids)
+        f = f"{HF}/crash_fills/fills_2025-10-10.parquet"
+        takers = [r[0] for r in c.execute(f"""SELECT DISTINCT lower(address) FROM '{f}' WHERE lower(address) IN ({inl})
+            AND liquidation_method = 'backstop' AND NOT coalesce(is_liquidation, false) AND direction <> 'Auto-Deleveraging'""").fetchall()]
+        tin = ", ".join("'" + k + "'" for k in takers)
+        write_atomic(c, f"SELECT {COLS.replace(', tx_hash', '')} FROM '{f}' WHERE lower(address) IN ({tin})", OUT / "crash_vault.parquet")
+        print(len(takers), c.execute(f"SELECT count(*), sum(realized_pnl) - sum(fee) FROM '{(OUT / 'crash_vault.parquet').as_posix()}'").fetchall())
     elif mode == "bfills":
         o = (OUT / "other_side.parquet").as_posix()
         for dex, first in c.execute(f"SELECT dex, strftime(min(first_t), '%Y-%m-%d') FROM '{o}' WHERE kind = 'other account' AND dex <> '{MAIN}' GROUP BY 1 ORDER BY 1").fetchall():

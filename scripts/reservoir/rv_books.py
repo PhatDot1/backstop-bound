@@ -50,8 +50,8 @@ def main() -> None:
                        WHERE b.time >= e.t - INTERVAL 10 MINUTE)
             SELECT event_id, snap_time,
                    (bids[1].px::DOUBLE + asks[1].px::DOUBLE) / 2 AS mid,
-                   list_transform(CASE WHEN d = 1 THEN bids ELSE asks END, x -> x.px::DOUBLE) AS px,
-                   list_transform(CASE WHEN d = 1 THEN bids ELSE asks END, x -> x.sz::DOUBLE) AS sz
+                   list_transform(CASE WHEN d = 1 THEN bids ELSE asks END, lambda x: x.px::DOUBLE) AS px,
+                   list_transform(CASE WHEN d = 1 THEN bids ELSE asks END, lambda x: x.sz::DOUBLE) AS sz
             FROM j WHERE len(bids) > 0 AND len(asks) > 0
         """
         ok = False

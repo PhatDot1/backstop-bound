@@ -28,6 +28,18 @@ One file per market and venue; where a venue does not list the asset the file re
 
 Separately, `scripts/pull_jelly_history.py` reads two responses from the same Hyperliquid endpoint (`candleSnapshot` at one minute and `fundingHistory` for the delisted JELLY market on 26 March 2025) into `data/raw/jelly_event/`, also git-ignored. It publishes only what `data/processed/jelly_event.json` holds: token volumes of four intervals, a handful of prices, the closing price every five minutes over the event (30 points), and the 24 hourly funding rates of that day.
 
+## The public archive used in Section 7.2
+
+Section 7.2 of the paper uses a public archive and not data collected by this repository:
+
+> Hydromancer. *Reservoir: Hyperliquid historical market data.* <https://docs.hydromancer.xyz/reservoir>
+
+in the frozen copy published as the Hugging Face dataset `Hydromancer/hyperliquid-reservoir` (<https://huggingface.co/datasets/Hydromancer/hyperliquid-reservoir>), read anonymously on 15 and 16 December 2026. Its dataset card gives the licence as **CC BY 4.0** and asks for credit to Hydromancer with a link to <https://hydromancer.xyz>. The archive is Hydromancer's work; the tables derived from it here are this repository's and carry the same credit.
+
+Parts read, with the coverage stated on the card: the liquidation fills (28 July 2025 to 17 November 2026) and the auto-deleveraging fills (26 August 2025 to 13 November 2026), downloaded whole (about 2.3 GB); one-minute candles and the 13 position snapshots, downloaded; the perpetual fills (18 November 2025 to 17 November 2026, about 120 GB for the validator-operated venue) and the one-minute order books of the top 20 levels (from 15 December 2025), queried in place with filters and never downloaded whole.
+
+None of it is redistributed. `data/processed/reservoir/` holds only aggregates computed by `scripts/reservoir/`: `results.json` and `classes.json` (every figure quoted), `by_market.csv` and `by_month.csv` (counts and notional per market and per month), `episodes.csv` (one row per closed episode of a backstop taker: market, time, size, result, depth figures), `candidates.csv` and `candidates_c45.csv` (the events that passed the first three screening criteria: market, time, size, flags). The archive identifies accounts by address. No address is stored in this repository other than the venue's publicly listed vault addresses (`vault_addresses.json`, from the venue's public `vaultDetails` response); the accounts of liquidated traders, of auto-deleveraged traders and of the builder-deployed venues' liquidators are used only inside the git-ignored work directory and are not named anywhere.
+
 ## What is published instead
 
 - `scripts/pull_snapshot.py` and `scripts/pull_jelly_history.py`: the collectors. It writes to `data/raw/<snapshot-id>/`, which is git-ignored.

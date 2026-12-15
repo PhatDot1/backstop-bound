@@ -20,6 +20,7 @@ import csv
 import datetime as dt
 import json
 import math
+import os
 from collections import Counter, defaultdict
 
 import rv_model as M
@@ -88,6 +89,7 @@ def main() -> None:
                 "isolated_share_of_events": share(sum(1 for e in es if e["isolated"]), len(es)),
                 "size_usd": q5([e["n_usd"] for e in es]),
                 "largest_usd": max((e["n_usd"] for e in es), default=None),
+                "realized_pnl_of_liquidated_accounts_usd": sum(e["user_pnl"] or 0.0 for e in es),
                 "events_of_1m_usd_or_more": sum(1 for e in es if e["n_usd"] >= 1e6),
                 "adl_within_1h_events": sum(1 for e in es if e["adl_fills_1h"] > 0),
                 "adl_within_1h_share_of_notional": share(sum(e["n_usd"] for e in es if e["adl_fills_1h"] > 0), n)}
@@ -235,7 +237,7 @@ def main() -> None:
              AND e.settled = 'vault'
         WHERE b.is_liquidation GROUP BY 1, 2""")
     srcs = [g for g, d in ((f"'{P('vfills')}/*.parquet'", OUT / "vfills"), (f"'{P('bfills')}/*/*.parquet'", OUT / "bfills"))
-            if d.exists() and any(d.rglob("*.parquet"))]
+            if d.exists() and any(d.rglob("*.parquet")) and not (d.name == "bfills" and os.environ.get("RV_MAIN_ONLY"))]
     cur = c.execute(f"""
         SELECT f.dex, f.coin, epoch(f.timestamp) AS ts, f.address, f.side, f.size, f.price, f.start_position,
                coalesce(f.realized_pnl, 0) AS realized_pnl, coalesce(f.fee, 0) AS fee, f.direction, f.crossed,
@@ -251,16 +253,21 @@ def main() -> None:
     names = [d[0] for d in cur.description]
     VT = lambda dex: "validator_operated" if dex == MAIN else "builder_deployed"   # noqa: E731
     episodes, tallies, labels_all = [], defaultdict(Counter), defaultdict(Counter)
+    episodes_first, tallies_first = [], defaultdict(Counter)
     tot = defaultdict(lambda: defaultdict(float))
     buf, key = [], None
 
     def flush():
         if not buf:
             return
-        eps, tally = M.build_episodes(buf, key[0], key[1])
+        eps, tally = M.build_episodes(M.in_position_order(buf), key[0], key[1])
         episodes.extend(eps)
         for k, v in tally.items():
             tallies[VT(key[0])][k] += (1 if v is True else (0 if v is False else v))
+        eps, tally = M.build_episodes_first_run(buf, key[0], key[1])
+        episodes_first.extend(eps)
+        for k, v in tally.items():
+            tallies_first[VT(key[0])][k] += (1 if v is True else (0 if v is False else v))
     while True:
         rows = cur.fetchmany(50_000)
         if not rows:
@@ -286,138 +293,153 @@ def main() -> None:
             buf.append(d)
     flush()
 
-    def vault_block(vt):
-        eps = [e for e in episodes if VT(e.dex) == vt]
-        closed = [e for e in eps if e.closed and e.n_usd > 0]
-        lost = [e for e in closed if e.result < 0]
-        dur = [e.end - e.start for e in closed]
-        n_closed = sum(e.n_usd for e in closed)
-        lab, tl = Counter(), sum(labels_all[vt].values())
-        for e in closed:
-            for k, v in e.close_by_label.items():
-                lab[k] += v
-        by_loss = sorted(closed, key=lambda e: e.result)
-        return dict(
-            {k: v for k, v in tot[vt].items()},
-            turnover_by_label_share={k: v / tl for k, v in labels_all[vt].most_common(12)},
-            episodes=len(eps), closed_episodes=len(closed), open_when_data_end=len([e for e in eps if not e.closed]),
-            markets_with_position_at_start=tallies[vt]["open_at_start"],
-            openings_without_takeover=tallies[vt]["non_takeover_openings"],
-            fills_outside_episodes=tallies[vt]["rows_outside_episodes"],
-            result_outside_episodes_usd=tallies[vt]["pnl_outside_episodes"],
-            closed={
-                "takeovers": sum(e.takeovers for e in closed), "notional_usd": n_closed,
-                "markets": len({(e.dex, e.coin) for e in closed}),
-                "result_usd": sum(e.result for e in closed),
-                "forfeited_margin_usd": sum(e.margin_usd for e in closed),
-                "result_less_margin_usd": sum(e.result - e.margin_usd for e in closed),
-                "episodes_with_loss": len(lost), "share_with_loss": share(len(lost), len(closed)),
-                "notional_of_episodes_with_loss_usd": sum(e.n_usd for e in lost),
-                "sum_of_losses_usd": sum(e.result for e in lost),
-                "sum_of_gains_usd": sum(e.result for e in closed if e.result > 0),
-                "largest_loss_usd": by_loss[0].result if by_loss else None,
-                "largest_loss_market": by_loss[0].coin if by_loss else None,
-                "largest_loss_notional_usd": by_loss[0].n_usd if by_loss else None,
-                "five_largest_losses_usd": [e.result for e in by_loss[:5] if e.result < 0],
-                "largest_gain_usd": by_loss[-1].result if by_loss else None,
-                "result_over_notional": share(sum(e.result for e in closed), n_closed),
-                "loss_rate": q5([e.loss_rate for e in closed]),
-                "s": q5([e.s for e in closed]),
-                "share_of_episodes_losing_more_than_margin_ratio": share(sum(1 for e in closed if e.loss_rate > 0), len(closed)),
-                "duration_seconds": q5(dur),
-                "closed_within_1m_share": share(sum(1 for x in dur if x <= 60), len(dur)),
-                "closed_within_1h_share": share(sum(1 for x in dur if x <= 3600), len(dur)),
-                "closed_within_24h_share": share(sum(1 for x in dur if x <= 86400), len(dur)),
-                "single_takeover_episodes": sum(1 for e in closed if e.takeovers == 1),
-                "closing_notional_by_label_share": {k: v / sum(lab.values()) for k, v in lab.most_common(10)} if lab else {}})
-    R["vault"] = {vt: vault_block(vt) for vt in ("validator_operated", "builder_deployed")}
-    closed = [e for e in episodes if e.closed and e.n_usd > 0]
-
-    # ------------------------------------------------------ books, T2 and T3
     books = {}
     for eid, snap, mid, px, sz in c.execute(f"SELECT event_id, epoch(snap_time), mid, px, sz FROM read_parquet('{P('books')}/*.parquet')").fetchall():
         if px and mid and mid > 0:
             books[eid] = (snap, mid, px, sz)
-    big = 1e18
-    desc = {}
-    for grp in ("all",) + M.CLASSES:
-        es = [e for e in W if e["event_id"] in books and (grp == "all" or e["cls"] == grp)]
-        rv, rk = [], []
-        for e in es:
-            _, mid, px, sz = books[e["event_id"]]
-            v20, _, d_hat = M.depth(px, sz, mid)
-            rv.append(e["n_usd"] / v20 if v20 > 0 else big)
-            rk.append(min(M.ratio_to_cap(e["n_usd"], e["s_obs"], d_hat), big))
-        desc[grp] = {"events_with_book": len(es), "events_in_book_period": sum(1 for e in W if e["day"] >= BOOKS_FIRST and (grp == "all" or e["cls"] == grp)),
-                     "n_over_v20": q5(rv), "events_larger_than_v20": sum(1 for x in rv if x > 1),
-                     "n_over_k_lin": q5(rk), "events_above_k_lin": sum(1 for x in rk if x > 1),
-                     "notional_above_k_lin_usd": sum(e["n_usd"] for e, x in zip(es, rk) if x > 1),
-                     "notional_usd": sum(e["n_usd"] for e in es)}
-    R["size_against_book"] = desc
 
-    t2_rows, t3_rows = [], []
-    for e in closed:
-        day = dt.datetime.fromtimestamp(e.start, dt.timezone.utc).strftime("%Y-%m-%d")
-        b = books.get(e.first_event)
-        row = {"dex": e.dex, "coin": e.coin, "start_utc": dt.datetime.fromtimestamp(e.start, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-               "duration_s": round(e.end - e.start, 3), "takeovers": e.takeovers, "direction": e.direction,
-               "n_usd": round(e.n_usd, 2), "s": e.s, "result_usd": round(e.result, 4), "loss_rate": e.loss_rate,
-               "v20_usd": "", "d_max": "", "k_lin_usd": "", "n_over_k_lin": "", "walk_slippage": "", "realised_slippage": ""}
-        if b:
-            snap, mid, px, sz = b
-            v20, d_max, d_hat = M.depth(px, sz, mid)
-            ratio = M.ratio_to_cap(e.n_usd, e.s, d_hat)
-            row.update(v20_usd=round(v20, 2), d_max=d_max, k_lin_usd=round(M.k_lin(e.s, d_hat), 2),
-                       n_over_k_lin=ratio if math.isfinite(ratio) else "inf")
-            t2_rows.append((day, ratio > 1.0, e.result < 0, ratio, e.loss_rate, e.n_usd, VT(e.dex), e.result))
-            if e.takeovers == 1 and e.close_vwap is not None and e.n_usd <= v20:
-                q = e.n_usd / by_id[e.first_event]["p_m"] if e.first_event in by_id else None
-                walk = M.walk_slippage(q, px, sz, mid) if q else None
-                if walk is not None and walk > 0:
-                    real = e.direction * (mid - e.close_vwap) / mid
-                    row.update(walk_slippage=walk, realised_slippage=real)
-                    t3_rows.append((real / walk, real, walk, e.end - e.start, e.n_usd,
-                                    e.close_within.get("1m", 0.0) / e.close_qty, e.close_within.get("1h", 0.0) / e.close_qty,
-                                    e.close_within.get("24h", 0.0) / e.close_qty, VT(e.dex)))
-        e.row = row
+    def evaluate(episodes, tallies):
+        def vault_block(vt):
+            eps = [e for e in episodes if VT(e.dex) == vt]
+            closed = [e for e in eps if e.closed and e.n_usd > 0 and e.clean]
+            lost = [e for e in closed if e.result < 0]
+            dur = [e.end - e.start for e in closed]
+            n_closed = sum(e.n_usd for e in closed)
+            lab, tl = Counter(), sum(labels_all[vt].values())
+            for e in closed:
+                for k, v in e.close_by_label.items():
+                    lab[k] += v
+            by_loss = sorted(closed, key=lambda e: e.result)
+            return dict(
+                {k: v for k, v in tot[vt].items()},
+                turnover_by_label_share={k: v / tl for k, v in labels_all[vt].most_common(12)},
+                episodes=len(eps), closed_episodes=len(closed), open_when_data_end=len([e for e in eps if not e.closed]),
+                started_from_a_position=len([e for e in eps if e.closed and not e.clean]),
+                started_from_a_position_takeover_usd=sum(e.n_usd for e in eps if e.closed and not e.clean),
+                started_from_a_position_result_usd=sum(e.result for e in eps if e.closed and not e.clean),
+                markets_with_position_at_start=tallies[vt]["open_at_start"],
+                openings_without_takeover=tallies[vt]["non_takeover_openings"],
+                fills_outside_episodes=tallies[vt]["rows_outside_episodes"],
+                result_outside_episodes_usd=tallies[vt]["pnl_outside_episodes"],
+                closed={
+                    "takeovers": sum(e.takeovers for e in closed), "notional_usd": n_closed,
+                    "markets": len({(e.dex, e.coin) for e in closed}),
+                    "result_usd": sum(e.result for e in closed),
+                    "forfeited_margin_usd": sum(e.margin_usd for e in closed),
+                    "result_less_margin_usd": sum(e.result - e.margin_usd for e in closed),
+                    "episodes_with_loss": len(lost), "share_with_loss": share(len(lost), len(closed)),
+                    "notional_of_episodes_with_loss_usd": sum(e.n_usd for e in lost),
+                    "sum_of_losses_usd": sum(e.result for e in lost),
+                    "sum_of_gains_usd": sum(e.result for e in closed if e.result > 0),
+                    "largest_loss_usd": by_loss[0].result if by_loss else None,
+                    "largest_loss_market": by_loss[0].coin if by_loss else None,
+                    "largest_loss_notional_usd": by_loss[0].n_usd if by_loss else None,
+                    "five_largest_losses_usd": [e.result for e in by_loss[:5] if e.result < 0],
+                    "largest_gain_usd": by_loss[-1].result if by_loss else None,
+                    "result_over_notional": share(sum(e.result for e in closed), n_closed),
+                    "loss_rate": q5([e.loss_rate for e in closed]),
+                    "s": q5([e.s for e in closed]),
+                    "share_of_episodes_losing_more_than_margin_ratio": share(sum(1 for e in closed if e.loss_rate > 0), len(closed)),
+                    "duration_seconds": q5(dur),
+                    "closed_within_1m_share": share(sum(1 for x in dur if x <= 60), len(dur)),
+                    "closed_within_1h_share": share(sum(1 for x in dur if x <= 3600), len(dur)),
+                    "closed_within_24h_share": share(sum(1 for x in dur if x <= 86400), len(dur)),
+                    "single_takeover_episodes": sum(1 for e in closed if e.takeovers == 1),
+                    "closing_notional_by_label_share": {k: v / sum(lab.values()) for k, v in lab.most_common(10)} if lab else {}})
+        vault_res = {vt: vault_block(vt) for vt in ("validator_operated", "builder_deployed")}
+        closed = [e for e in episodes if e.closed and e.n_usd > 0 and e.clean]
 
-    def t2(rows):
-        sd = M.share_difference([(r[0], r[1], r[2]) for r in rows])
-        out = dict(sd, episodes_with_book=len(rows),
-                   spearman_ratio_vs_loss_rate=M.spearman([min(r[3], big) for r in rows], [r[4] for r in rows]),
-                   n_over_k_lin=q5([min(r[3], big) for r in rows]),
-                   notional_above_usd=sum(r[5] for r in rows if r[1]),
-                   notional_at_or_below_usd=sum(r[5] for r in rows if not r[1]),
-                   result_above_usd=sum(r[7] for r in rows if r[1]),
-                   result_at_or_below_usd=sum(r[7] for r in rows if not r[1]),
-                   losses_above_usd=sum(r[7] for r in rows if r[1] and r[7] < 0),
-                   losses_at_or_below_usd=sum(r[7] for r in rows if not r[1] and r[7] < 0),
-                   largest_loss_at_or_below_usd=min((r[7] for r in rows if not r[1]), default=None),
-                   median_loss_rate_above=M.quantiles([r[4] for r in rows if r[1]])[2],
-                   median_loss_rate_at_or_below=M.quantiles([r[4] for r in rows if not r[1]])[2])
-        out["passed"] = bool(sd["difference"] is not None and sd["difference"] >= 0.10 and sd["ci95"] and sd["ci95"][0] > 0)
-        return out
-    R["T2"] = dict(t2(t2_rows), prediction="difference >= 0.10 and ci95 lower bound > 0",
-                   validator_operated=t2([r for r in t2_rows if r[6] == "validator_operated"]),
-                   builder_deployed=t2([r for r in t2_rows if r[6] == "builder_deployed"]))
+        # ------------------------------------------------------ books, T2 and T3
+        big = 1e18
+        desc = {}
+        for grp in ("all",) + M.CLASSES:
+            es = [e for e in W if e["event_id"] in books and (grp == "all" or e["cls"] == grp)]
+            rv, rk = [], []
+            for e in es:
+                _, mid, px, sz = books[e["event_id"]]
+                v20, _, d_hat = M.depth(px, sz, mid)
+                rv.append(e["n_usd"] / v20 if v20 > 0 else big)
+                rk.append(min(M.ratio_to_cap(e["n_usd"], e["s_obs"], d_hat), big))
+            desc[grp] = {"events_with_book": len(es), "events_in_book_period": sum(1 for e in W if e["day"] >= BOOKS_FIRST and (grp == "all" or e["cls"] == grp)),
+                         "n_over_v20": q5(rv), "events_larger_than_v20": sum(1 for x in rv if x > 1),
+                         "n_over_k_lin": q5(rk), "events_above_k_lin": sum(1 for x in rk if x > 1),
+                         "notional_above_k_lin_usd": sum(e["n_usd"] for e, x in zip(es, rk) if x > 1),
+                         "notional_usd": sum(e["n_usd"] for e in es)}
+        R["size_against_book"] = desc
 
-    def t3(rows):
-        ratios = [x[0] for x in rows]
-        w = sum(x[4] for x in rows)
-        out = {"episodes": len(rows), "realised_over_static": q5(ratios),
-               "share_below_1": share(sum(1 for x in ratios if x < 1), len(ratios)),
-               "share_negative_realised": share(sum(1 for x in rows if x[1] < 0), len(rows)),
-               "realised_slippage": q5([x[1] for x in rows]), "static_slippage": q5([x[2] for x in rows]),
-               "duration_seconds": q5([x[3] for x in rows]),
-               "closed_within_1m_share_of_size": share(sum(x[5] * x[4] for x in rows), w),
-               "closed_within_1h_share_of_size": share(sum(x[6] * x[4] for x in rows), w),
-               "closed_within_24h_share_of_size": share(sum(x[7] * x[4] for x in rows), w)}
-        med = out["realised_over_static"]["p50"]
-        out["passed"] = bool(med is not None and med < 1)
-        return out
-    R["T3"] = dict(t3(t3_rows), prediction="median realised_over_static < 1",
-                   validator_operated=t3([r for r in t3_rows if r[8] == "validator_operated"]),
-                   builder_deployed=t3([r for r in t3_rows if r[8] == "builder_deployed"]))
+        t2_rows, t3_rows = [], []
+        for e in closed:
+            day = dt.datetime.fromtimestamp(e.start, dt.timezone.utc).strftime("%Y-%m-%d")
+            b = books.get(e.first_event)
+            row = {"dex": e.dex, "coin": e.coin, "start_utc": dt.datetime.fromtimestamp(e.start, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                   "duration_s": round(e.end - e.start, 3), "takeovers": e.takeovers, "direction": e.direction,
+                   "n_usd": round(e.n_usd, 2), "s": e.s, "result_usd": round(e.result, 4), "loss_rate": e.loss_rate,
+                   "v20_usd": "", "d_max": "", "k_lin_usd": "", "n_over_k_lin": "", "walk_slippage": "", "realised_slippage": ""}
+            if b:
+                snap, mid, px, sz = b
+                v20, d_max, d_hat = M.depth(px, sz, mid)
+                ratio = M.ratio_to_cap(e.n_usd, e.s, d_hat)
+                row.update(v20_usd=round(v20, 2), d_max=d_max, k_lin_usd=round(M.k_lin(e.s, d_hat), 2),
+                           n_over_k_lin=ratio if math.isfinite(ratio) else "inf")
+                t2_rows.append((day, ratio > 1.0, e.result < 0, ratio, e.loss_rate, e.n_usd, VT(e.dex), e.result))
+                if e.takeovers == 1 and e.close_vwap is not None and e.n_usd <= v20:
+                    q = e.n_usd / by_id[e.first_event]["p_m"] if e.first_event in by_id else None
+                    walk = M.walk_slippage(q, px, sz, mid) if q else None
+                    if walk is not None and walk > 0:
+                        real = e.direction * (mid - e.close_vwap) / mid
+                        row.update(walk_slippage=walk, realised_slippage=real)
+                        t3_rows.append((real / walk, real, walk, e.end - e.start, e.n_usd,
+                                        e.close_within.get("1m", 0.0) / e.close_qty, e.close_within.get("1h", 0.0) / e.close_qty,
+                                        e.close_within.get("24h", 0.0) / e.close_qty, VT(e.dex)))
+            e.row = row
+
+        def t2(rows):
+            sd = M.share_difference([(r[0], r[1], r[2]) for r in rows])
+            out = dict(sd, episodes_with_book=len(rows),
+                       spearman_ratio_vs_loss_rate=M.spearman([min(r[3], big) for r in rows], [r[4] for r in rows]),
+                       n_over_k_lin=q5([min(r[3], big) for r in rows]),
+                       notional_above_usd=sum(r[5] for r in rows if r[1]),
+                       notional_at_or_below_usd=sum(r[5] for r in rows if not r[1]),
+                       result_above_usd=sum(r[7] for r in rows if r[1]),
+                       result_at_or_below_usd=sum(r[7] for r in rows if not r[1]),
+                       losses_above_usd=sum(r[7] for r in rows if r[1] and r[7] < 0),
+                       losses_at_or_below_usd=sum(r[7] for r in rows if not r[1] and r[7] < 0),
+                       largest_loss_at_or_below_usd=min((r[7] for r in rows if not r[1]), default=None),
+                       median_loss_rate_above=M.quantiles([r[4] for r in rows if r[1]])[2],
+                       median_loss_rate_at_or_below=M.quantiles([r[4] for r in rows if not r[1]])[2])
+            out["passed"] = bool(sd["difference"] is not None and sd["difference"] >= 0.10 and sd["ci95"] and sd["ci95"][0] > 0)
+            return out
+        t2_res = dict(t2(t2_rows), prediction="difference >= 0.10 and ci95 lower bound > 0",
+                       validator_operated=t2([r for r in t2_rows if r[6] == "validator_operated"]),
+                       builder_deployed=t2([r for r in t2_rows if r[6] == "builder_deployed"]))
+
+        def t3(rows):
+            ratios = [x[0] for x in rows]
+            w = sum(x[4] for x in rows)
+            out = {"episodes": len(rows), "realised_over_static": q5(ratios),
+                   "share_below_1": share(sum(1 for x in ratios if x < 1), len(ratios)),
+                   "share_negative_realised": share(sum(1 for x in rows if x[1] < 0), len(rows)),
+                   "realised_slippage": q5([x[1] for x in rows]), "static_slippage": q5([x[2] for x in rows]),
+                   "duration_seconds": q5([x[3] for x in rows]),
+                   "closed_within_1m_share_of_size": share(sum(x[5] * x[4] for x in rows), w),
+                   "closed_within_1h_share_of_size": share(sum(x[6] * x[4] for x in rows), w),
+                   "closed_within_24h_share_of_size": share(sum(x[7] * x[4] for x in rows), w)}
+            med = out["realised_over_static"]["p50"]
+            out["passed"] = bool(med is not None and med < 1)
+            return out
+        t3_res = dict(t3(t3_rows), prediction="median realised_over_static < 1",
+                       validator_operated=t3([r for r in t3_rows if r[8] == "validator_operated"]),
+                       builder_deployed=t3([r for r in t3_rows if r[8] == "builder_deployed"]))
+        return vault_res, t2_res, t3_res, closed
+
+    R["vault"], R["T2"], R["T3"], closed = evaluate(episodes, tallies)
+    v1, t2_1, t3_1, _ = evaluate(episodes_first, tallies_first)
+    keep = ("episodes", "closed_episodes", "markets_with_position_at_start", "openings_without_takeover", "fills_outside_episodes",
+            "result_outside_episodes_usd")
+    R["first_run_rule"] = {
+        "what": "episodes built with the rule as first coded (rv_model.build_episodes_first_run); see docs/REVIEW.md",
+        "vault": {vt: dict({k: v1[vt][k] for k in keep}, closed=v1[vt]["closed"]) for vt in v1},
+        "T2": t2_1, "T3": t3_1}
     with open(RES / "episodes.csv", "w", newline="", encoding="utf-8") as f:
         keys = ["dex", "coin", "start_utc", "duration_s", "takeovers", "direction", "n_usd", "s", "result_usd", "loss_rate",
                 "v20_usd", "d_max", "k_lin_usd", "n_over_k_lin", "walk_slippage", "realised_slippage"]
@@ -425,6 +447,27 @@ def main() -> None:
         w.writerow(keys)
         for e in sorted(closed, key=lambda x: x.start):
             w.writerow([e.row[k] for k in keys])
+
+    # ----------------------------------- 10 October 2025 (description only)
+    cv = OUT / "crash_vault.parquet"
+    if cv.exists():
+        g = f"'{cv.as_posix()}'"
+        kind = """CASE WHEN liquidation_method = 'backstop' AND coalesce(is_liquidation, false) THEN 'own_position_deleveraged'
+                       WHEN liquidation_method = 'backstop' AND direction <> 'Auto-Deleveraging' THEN 'takeover'
+                       WHEN direction = 'Auto-Deleveraging' THEN 'deleveraged_as_counterparty'
+                       ELSE 'closing_orders' END"""
+        rows = c.execute(f"""SELECT {kind} AS k, count(*), sum(price * size), sum(realized_pnl), sum(fee), count(DISTINCT coin),
+                                    strftime(min(timestamp), '%H:%M:%S'), strftime(max(timestamp), '%H:%M:%S')
+                             FROM {g} GROUP BY 1""").fetchall()
+        R["day_2025_10_10_vault"] = {
+            "source": "crash_fills/fills_2025-10-10.parquet, fills of the listed child vaults that took backstop positions that day",
+            "addresses": c.execute(f"SELECT count(DISTINCT address) FROM {g}").fetchone()[0],
+            "realised_result_usd": c.execute(f"SELECT sum(realized_pnl) - sum(fee) FROM {g}").fetchone()[0],
+            "by_kind": {k: {"fills": n, "usd": u, "realized_pnl_usd": pnl, "fees_usd": fee, "markets": m, "first_utc": a_, "last_utc": b_}
+                        for k, n, u, pnl, fee, m, a_, b_ in rows},
+            "own_position_deleveraged_within": c.execute(f"""SELECT strftime(quantile_cont(timestamp, 0.01), '%H:%M:%S'),
+                strftime(quantile_cont(timestamp, 0.99), '%H:%M:%S') FROM {g}
+                WHERE liquidation_method = 'backstop' AND coalesce(is_liquidation, false)""").fetchone()}
 
     # ------------------------------------------- classification, C1 to C3
     ep_of = {}
@@ -436,9 +479,9 @@ def main() -> None:
         c1 = M.c1_large(e["n_usd"], e["vol24_usd"])
         c2 = M.c2_kept_going(e["d"], e["p_m"], e["s_obs"], e["adverse_60m"])
         ep = ep_of.get(e["event_id"])
-        c3 = bool(ep is not None and ep.closed and ep.result < 0)
+        c3 = bool(ep is not None and ep.closed and ep.clean and ep.result < 0)
         e["c"] = [c1, c2, c3]
-        e["episode_known"] = ep is not None and ep.closed
+        e["episode_known"] = ep is not None and ep.closed and ep.clean
         for st in (steps["all"], steps[e["cls"]]):
             st["events"] += 1
             st["C1"] += c1

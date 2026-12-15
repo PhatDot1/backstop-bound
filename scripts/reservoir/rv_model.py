@@ -92,6 +92,8 @@ class Episode:
     close_by_label: Dict[str, float] = field(default_factory=dict)
     close_within: Dict[str, float] = field(default_factory=dict)   # quantity closed within 60 s, 3600 s, 86400 s
     closed: bool = False
+    residual: float = 0.0              # absolute position held just before the opening takeover
+    clean: bool = True                 # the residual is within the tolerance of the peak
 
     @property
     def s(self) -> float:
@@ -106,8 +108,131 @@ class Episode:
         return self.close_usd / self.close_qty if self.close_qty else None
 
 
+def chain_order(rows: List[dict]) -> List[dict]:
+    """Fills of one account in one market that carry the same time stamp, put in
+    the order in which they changed the position: each fill's start_position is
+    the previous fill's start_position plus its signed size. The archive's
+    trade ids do not always follow that order inside one block. Rows that do
+    not link are left in the order given, after the linked ones."""
+    if len(rows) < 2:
+        return list(rows)
+
+    def key(x: float) -> int:
+        return int(round(x * 1e6))
+
+    def end(r: dict) -> float:
+        return r["start_position"] + (r["size"] if r["side"] == "buy" else -r["size"])
+    by_start: Dict[int, List[dict]] = {}
+    for r in rows:
+        by_start.setdefault(key(r["start_position"]), []).append(r)
+    ends: Dict[int, int] = {}
+    for r in rows:
+        ends[key(end(r))] = ends.get(key(end(r)), 0) + 1
+    firsts = [r for r in rows if ends.get(key(r["start_position"]), 0) == 0]
+    if len(firsts) != 1:
+        return list(rows)
+    out, cur = [], firsts[0]
+    by_start[key(cur["start_position"])].remove(cur)
+    while cur is not None:
+        out.append(cur)
+        nxt = by_start.get(key(end(cur)))
+        cur = nxt.pop(0) if nxt else None
+    seen = {id(r) for r in out}
+    return out + [r for r in rows if id(r) not in seen]
+
+
+def in_position_order(rows: List[dict]) -> List[dict]:
+    """Rows sorted by time; inside one time stamp, each account's fills are put
+    in chain order (accounts in order of first appearance)."""
+    out: List[dict] = []
+    i = 0
+    while i < len(rows):
+        j = i
+        while j + 1 < len(rows) and rows[j + 1]["ts"] == rows[i]["ts"]:
+            j += 1
+        if j > i:
+            groups: Dict[str, List[dict]] = {}
+            for r in rows[i:j + 1]:
+                groups.setdefault(r["address"], []).append(r)
+            for g in groups.values():
+                out.extend(chain_order(g))
+        else:
+            out.append(rows[i])
+        i = j + 1
+    return out
+
+
 def build_episodes(rows: Iterable[dict], dex: str, coin: str, flat_tol: float = 0.01) -> Tuple[List[Episode], dict]:
     """Episodes of one market from the vault set's fills.
+
+    rows: dicts with ts (epoch seconds), address, side ('buy'/'sell'), size,
+    price, start_position, realized_pnl, fee, direction, takeover (bool: the
+    vault's side of a backstop fill), mark (liquidation_mark_px), event_id.
+    Rows must be sorted by ts. The aggregate position is the sum over the
+    vault set's addresses of start_position plus the signed size of each
+    address's latest fill.
+
+    An episode opens at the first takeover made while no episode is open and
+    closes when the absolute aggregate position is back within flat_tol of the
+    episode's peak. ``residual`` is the absolute position held just before the
+    opening takeover; an episode is ``clean`` if that residual is itself within
+    flat_tol of the peak. Fills made while no episode is open are counted in
+    the tally and skipped."""
+    pos: Dict[str, float] = {}
+    eps: List[Episode] = []
+    tally = {"rows": 0, "rows_outside_episodes": 0, "open_at_start": False, "non_takeover_openings": 0,
+             "pnl_outside_episodes": 0.0}
+    cur: Optional[Episode] = None
+    eps_abs = 1e-9
+    for r in rows:
+        tally["rows"] += 1
+        a = r["address"]
+        signed = r["size"] if r["side"] == "buy" else -r["size"]
+        before = sum(pos.values()) if a in pos else sum(pos.values()) + r["start_position"]
+        pos[a] = r["start_position"] + signed
+        after = sum(pos.values())
+        pnl = r["realized_pnl"] - r["fee"]
+        if cur is None and r["takeover"]:
+            cur = Episode(dex=dex, coin=coin, start=r["ts"], direction=1 if signed > 0 else -1,
+                          first_event=r.get("event_id"), residual=abs(before))
+        if cur is None:
+            tally["rows_outside_episodes"] += 1
+            tally["pnl_outside_episodes"] += pnl
+            continue
+        cur.result += pnl
+        cur.peak = max(cur.peak, abs(after), abs(before))
+        if r["takeover"]:
+            d = 1 if signed > 0 else -1
+            cur.takeovers += 1
+            cur.n_usd += r["size"] * r["mark"]
+            cur.margin_usd += d * r["size"] * (r["mark"] - r["price"])
+            if r.get("event_id") is not None and r["event_id"] not in cur.events:
+                cur.events.append(r["event_id"])
+        elif abs(after) < abs(before) - eps_abs:
+            q = min(r["size"], abs(before) - abs(after))
+            cur.close_qty += q
+            cur.close_usd += q * r["price"]
+            lab = r["direction"] + (" (taker)" if r.get("crossed") else " (maker)")
+            cur.close_by_label[lab] = cur.close_by_label.get(lab, 0.0) + q * r["price"]
+            for name, lim in (("1m", 60.0), ("1h", 3600.0), ("24h", 86400.0)):
+                if r["ts"] - cur.start <= lim:
+                    cur.close_within[name] = cur.close_within.get(name, 0.0) + q
+        if abs(after) <= max(eps_abs, flat_tol * cur.peak):
+            cur.end, cur.closed = r["ts"], True
+            cur.clean = cur.residual <= max(eps_abs, flat_tol * cur.peak)
+            eps.append(cur)
+            cur = None
+    if cur is not None:
+        eps.append(cur)                 # still open when the data end
+    return eps, tally
+
+
+def build_episodes_first_run(rows: Iterable[dict], dex: str, coin: str, flat_tol: float = 0.01) -> Tuple[List[Episode], dict]:
+    """The rule as first coded, kept because the first run of the tests used it
+    (docs/REVIEW.md): a market in which the vault set held anything at its first
+    fill, however small, yields no episode until the position is exactly zero.
+
+    Episodes of one market from the vault set's fills.
 
     rows: dicts with ts (epoch seconds), address, side ('buy'/'sell'), size,
     price, start_position, realized_pnl, fee, direction, takeover (bool: the
