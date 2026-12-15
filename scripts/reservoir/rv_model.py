@@ -52,6 +52,25 @@ def walk_slippage(q: float, px: Sequence[float], sz: Sequence[float], mid: float
     return None
 
 
+CLASSES = ("vault_takeover", "adl_settled", "vault_position_deleveraged",
+           "builder_liquidator_takeover", "builder_adl_settled")
+
+
+def event_class(validator_operated: bool, settled: str, account_is_vault: bool) -> str:
+    """How a backstop liquidation was settled (docs/REVIEW.md, deviations of 0.3.0).
+
+    vault_takeover: a child vault of the community vault took the position.
+    adl_settled: closed directly against opposing traders by auto-deleveraging.
+    vault_position_deleveraged: the liquidated account is itself a child vault.
+    builder_*: the same two on builder-deployed venues, where the taker is the
+    venue's liquidator account, not the community vault."""
+    if account_is_vault:
+        return "vault_position_deleveraged"
+    if validator_operated:
+        return "vault_takeover" if settled == "vault" else "adl_settled"
+    return "builder_liquidator_takeover" if settled == "vault" else "builder_adl_settled"
+
+
 # ------------------------------------------------------------------ episodes
 
 @dataclass
@@ -257,3 +276,30 @@ def classify(c: Sequence[bool], accounts_within_5m: int) -> str:
     if all(c):
         return "manipulation-shaped"
     return "ordinary cascade" if accounts_within_5m >= 5 else "other"
+
+
+def c4_fresh_share(d: int, pos_before_liquidation: float, pos_72h_earlier: float) -> float:
+    """Share of the position held just before the liquidation that was not
+    already held 72 hours earlier (C4 asks for at least 0.8)."""
+    held = d * pos_before_liquidation
+    if held <= 0:
+        return 0.0
+    old = min(held, max(0.0, d * pos_72h_earlier))
+    return (held - old) / held
+
+
+def c5_winners(accounts: Sequence[Tuple[float, float]], q: float, top: int = 5, share: float = 0.5) -> Tuple[bool, float, float]:
+    """C5. accounts: (size opened in the direction of the later move in the 72
+    hours before, realised PnL in the market in the 24 hours after) for every
+    other account. True if the five largest openers, or the five largest
+    openers among those with a positive PnL afterwards, opened at least half of
+    q together and their combined PnL afterwards is positive. Returns
+    (met, combined opened size, combined PnL) of the set that met it, or of the
+    five largest openers."""
+    pos = sorted((a for a in accounts if a[0] > 0), key=lambda a: -a[0])
+    first = pos[:top]
+    for group in (first, [a for a in pos if a[1] > 0][:top]):
+        size, pnl = sum(a[0] for a in group), sum(a[1] for a in group)
+        if group and size >= share * q and pnl > 0:
+            return True, size, pnl
+    return False, sum(a[0] for a in first), sum(a[1] for a in first)

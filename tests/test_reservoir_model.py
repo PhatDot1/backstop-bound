@@ -150,3 +150,38 @@ def test_criteria():
     assert M.classify([True] * 5, 1) == "manipulation-shaped"
     assert M.classify([True, True, True, True, False], 9) == "ordinary cascade"
     assert M.classify([False] * 5, 2) == "other"
+
+
+def test_event_class():
+    assert M.event_class(True, "vault", False) == "vault_takeover"
+    assert M.event_class(True, "adl", False) == "adl_settled"
+    assert M.event_class(True, "adl", True) == "vault_position_deleveraged"
+    assert M.event_class(False, "vault", False) == "builder_liquidator_takeover"
+    assert M.event_class(False, "adl", False) == "builder_adl_settled"
+    assert set(M.CLASSES) == {M.event_class(a, b, c) for a in (True, False) for b in ("vault", "adl") for c in (True, False)}
+
+
+def test_c4_fresh_share():
+    assert M.c4_fresh_share(1, 100.0, 0.0) == 1.0
+    assert M.c4_fresh_share(1, 100.0, 30.0) == pytest.approx(0.7)
+    assert M.c4_fresh_share(1, 100.0, 250.0) == 0.0
+    assert M.c4_fresh_share(1, 100.0, -50.0) == 1.0          # was short, turned long
+    assert M.c4_fresh_share(-1, -100.0, -10.0) == pytest.approx(0.9)
+    assert M.c4_fresh_share(1, 0.0, 0.0) == 0.0
+
+
+def test_c5_winners():
+    # the five largest openers hold 60 % of q and won
+    met, size, pnl = M.c5_winners([(20, 5.0), (20, -1.0), (20, 3.0), (1, 100.0)], 100.0)
+    assert met and size == 61 and pnl == 107.0
+    # the largest openers lost, but winners alone still opened half
+    met, size, pnl = M.c5_winners([(40, -50.0), (30, 1.0), (25, 1.0), (1, -1.0), (1, -1.0), (1, -1.0)], 100.0)
+    assert met and size == 55 and pnl == 2.0
+    # not enough size
+    assert not M.c5_winners([(10, 5.0), (10, 5.0)], 100.0)[0]
+    # enough size, nobody won
+    assert not M.c5_winners([(60, -5.0), (10, 0.0)], 100.0)[0]
+    # accounts that closed (negative opened size) do not count
+    assert not M.c5_winners([(-80, 50.0)], 100.0)[0]
+    # more than five accounts are needed: not met
+    assert not M.c5_winners([(9, 1.0)] * 10, 100.0)[0]
