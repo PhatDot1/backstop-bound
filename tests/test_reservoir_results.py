@@ -21,7 +21,8 @@ def table(name):
         return list(csv.DictReader(f))
 
 
-EP = [e for e in table("episodes.csv") if e["dex"] == "hyperliquid"]
+ALL = table("episodes.csv")
+EP = [e for e in ALL if e["dex"] == "hyperliquid"]
 
 
 def test_census_adds_up():
@@ -113,7 +114,18 @@ def test_standing_book_prediction_failed():
     assert R["T3"]["passed"] is False
 
 
-def test_first_coded_rule_fails_the_same_way():
+def test_static_cap_does_not_mark_the_large_losses_on_builder_venues():
+    b = R["T2"]["builder_deployed"]
+    assert (b["above"], b["above_lost"], b["at_or_below"], b["at_or_below_lost"]) == (14, 3, 50, 10)
+    assert b["largest_loss_at_or_below_usd"] == pytest.approx(-1.018e6, rel=1e-3)
+    assert abs(b["losses_at_or_below_usd"]) > abs(b["losses_above_usd"])
+    worst = min(ALL, key=lambda e: float(e["result_usd"]) if e["dex"] != "hyperliquid" else 0.0)
+    assert float(worst["result_usd"]) == pytest.approx(-1.018e6, rel=1e-3) and float(worst["n_over_k_lin"]) < 1
+    assert R["vault"]["builder_deployed"]["closed"]["result_usd"] == pytest.approx(-1.276e6, rel=1e-3)
+    assert "came from a takeover below that cap" in ABSTRACT
+
+
+def test_stricter_episode_rule_fails_the_same_way():
     f = R["first_run_rule"]
     assert f["vault"]["validator_operated"]["closed_episodes"] == 61
     assert f["T2"]["passed"] is False and f["T3"]["passed"] is False
@@ -122,13 +134,14 @@ def test_first_coded_rule_fails_the_same_way():
 def test_classes():
     assert sum(C["classes"].values()) == C["events_in_window"] == 6529
     assert C["without_fills"] == 0
-    assert C["classes"]["manipulation-shaped"] == C["C4_and_C5"] == 12
-    assert C["T4"]["passed"] is True and C["T4"]["with_book"] == 12 and C["T4"]["at_or_below_k_lin"] == 0
+    assert C["classes"]["manipulation-shaped"] == C["C4_and_C5"] == 13
+    assert C["T4"]["passed"] is True and C["T4"]["with_book"] == 13 and C["T4"]["at_or_below_k_lin"] == 0
     cand = {r["event_id"]: r for r in table("candidates.csv")}
     ms = [r for r in table("candidates_c45.csv") if r["class"] == "manipulation-shaped"]
-    episodes = {(cand[r["event_id"]]["coin"], cand[r["event_id"]]["episode_result_usd"]) for r in ms}
-    assert len(ms) == 12 and len(episodes) == 3
-    # they are the three largest losses of the year
+    every = {(cand[r["event_id"]]["dex"], cand[r["event_id"]]["coin"], cand[r["event_id"]]["episode_result_usd"]) for r in ms}
+    episodes = {x[1:] for x in every if x[0] == "hyperliquid"}
+    assert len(ms) == 13 and len(every) == 4 and len(episodes) == 3
+    # the community vault's three are its three largest losses of the year
     worst = sorted(float(e["result_usd"]) for e in EP)[:3]
     assert sorted(round(float(x[1])) for x in episodes) == [round(x) for x in worst]
     assert sum(worst) == pytest.approx(-2.228e6, rel=1e-3)
@@ -147,6 +160,6 @@ def test_no_account_is_stored():
 
 
 def test_section_quotes_the_stored_figures():
-    assert "30,349 events" in SEC and "**12 meet all five**" in SEC
+    assert "30,349 events" in SEC and "**13 meet all five**" in SEC
     assert SEC.count("**It failed.**") == 3 and SEC.count("**It held**") == 1
     assert "[S44]" in SEC and "docs/EMPIRICAL_PLAN.md" in SEC

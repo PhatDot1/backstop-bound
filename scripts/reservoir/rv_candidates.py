@@ -5,7 +5,7 @@ classes (docs/EMPIRICAL_PLAN.md).
 For each candidate the market's fills from 72 hours before to 24 hours after
 the takeover are read remotely, one day and market at a time, into
 ``out/candfills/`` (resumable). Accounts are used only inside the work
-directory; the result files hold counts, sizes and flags.
+directory; the result files hold counts, rounded sizes, days and flags.
 
   -> out/results/classes.json, out/results/candidates_c45.csv
 
@@ -116,18 +116,18 @@ def main() -> None:
             linked = (with_them / tot) if tot else None
         c4, c5 = fresh >= 0.8, met
         cls = M.classify(flags[eid]["c"] + [c4, c5], flags[eid]["accounts_10m"])
-        rows.append({"event_id": eid, "dex": dex, "coin": coin, "time_utc": t.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                     "n_usd": round(n_usd, 2), "fresh_share": fresh, "c4": c4, "c5": c5,
-                     "c5_opened_over_q": size / q, "c5_pnl_24h_usd": round(pnl, 2),
-                     "linked_share": linked, "linked": bool(linked is not None and linked >= 0.25),
+        rows.append({"event_id": eid, "dex": dex, "coin": coin, "day_utc": t.strftime("%Y-%m-%d"),
+                     "n_usd_rounded": round(n_usd, -3), "fresh_share": round(fresh, 2), "c4": c4, "c5": c5,
+                     "c5_opened_over_q": round(size / q, 2), "c5_pnl_24h_usd": round(pnl, -2),
+                     "linked_share": None if linked is None else round(linked, 2), "linked": bool(linked is not None and linked >= 0.25),
                      "accounts_liquidated_within_5m": flags[eid]["accounts_10m"], "class": cls})
-    keys = ["event_id", "dex", "coin", "time_utc", "n_usd", "fresh_share", "c4", "c5", "c5_opened_over_q",
+    keys = ["event_id", "dex", "coin", "day_utc", "n_usd_rounded", "fresh_share", "c4", "c5", "c5_opened_over_q",
             "c5_pnl_24h_usd", "linked_share", "linked", "accounts_liquidated_within_5m", "class"]
     with open(RES / "candidates_c45.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
         w.writerow(keys)
         for r in rows:
-            w.writerow([r.get(k, "") for k in keys])
+            w.writerow(["" if r.get(k) is None else r[k] for k in keys])
     cand_cls = {r["event_id"]: r.get("class") for r in rows}
     final, by_cls = Counter(), {}
     for f in flags.values():

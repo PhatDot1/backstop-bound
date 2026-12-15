@@ -145,7 +145,7 @@ ul{padding-left:20px;max-width:76ch} li{margin-bottom:6px}
 <h2 id="takeovers">A year of backstop liquidations</h2>
 <div id="rvText"></div>
 <div class="tablewrap">
-<table id="rv"><thead><tr><th class="l">Market</th><th class="l">Day</th><th>Events</th><th>Taken over in the episode</th><th>Vault's result</th><th>Gain of the opposing accounts, 24 h</th></tr></thead><tbody></tbody></table>
+<table id="rv"><thead><tr><th class="l">Market</th><th class="l">Day</th><th>Events</th><th>Taken over in the episode</th><th>Result of the account that took over</th><th>Gain of the opposing accounts, 24 h</th></tr></thead><tbody></tbody></table>
 </div>
 <p class="small muted" style="margin-top:10px" id="rvNote"></p>
 
@@ -283,7 +283,7 @@ const DATA = /*__DATA__*/null;
   if (RV) {
     $('rvText').innerHTML = RV.paragraphs.map(t => '<p>' + t.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</p>').join('');
     $('rv').tBodies[0].innerHTML = RV.episodes.map(e => '<tr><td class="l">' + e.coin + '</td><td class="l">' + e.day + '</td><td class="mono">' + e.events +
-      '</td><td class="mono">' + usd(e.n_usd) + '</td><td class="mono">' + usd(e.episode_result_usd) + '</td><td class="mono">' + usd(e.c5_pnl_24h_usd) + '</td></tr>').join('');
+      '</td><td class="mono">' + usd(e.n_usd) + '</td><td class="mono">' + (e.episode_result_usd < 0 ? '−' + usd(-e.episode_result_usd) : usd(e.episode_result_usd)) + '</td><td class="mono">' + usd(e.c5_pnl_24h_usd) + '</td></tr>').join('');
     $('rvNote').textContent = RV.note;
   }
 

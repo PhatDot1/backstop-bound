@@ -8,7 +8,7 @@ small result files to ``out/results/`` (no account addresses):
   by_market.csv     takeovers per market
   by_month.csv      takeovers per month and venue
   episodes.csv      one row per closed episode in the fills window
-  candidates.csv    events that pass C1 to C3 (market, time, sizes; no accounts)
+  candidates.csv    events that pass C1 to C3 (market, day, rounded size; no accounts, no times)
 
     python scripts/reservoir/rv_analyse.py --lmax data/processed/latest.json \
         --vaults data/processed/reservoir/vault_addresses.json
@@ -502,7 +502,7 @@ def main() -> None:
     R["classification_steps"] = {k: dict(v) for k, v in steps.items()}
     with open(RES / "candidates.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["event_id", "class", "dex", "coin", "time_utc", "direction", "n_usd", "s_obs", "n_over_volume_24h",
+        w.writerow(["event_id", "class", "dex", "coin", "day_utc", "direction", "n_usd_rounded", "s_obs", "n_over_volume_24h",
                     "n_over_open_interest", "episode_result_usd", "episode_notional_usd", "accounts_liquidated_within_5m", "n_over_k_lin"])
         for e in cand:
             ep = ep_of[e["event_id"]]
@@ -511,9 +511,9 @@ def main() -> None:
             if b:
                 _, mid, px, sz = b
                 ratio = M.ratio_to_cap(e["n_usd"], e["s_obs"], M.depth(px, sz, mid)[2])
-            w.writerow([e["event_id"], e["cls"], e["dex"], e["coin"], dt.datetime.fromtimestamp(e["ts"], dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                        e["d"], round(e["n_usd"], 2), e["s_obs"], e["n_usd"] / e["vol24_usd"],
-                        (e["n_usd"] / e["oi_usd"]) if e["oi_usd"] else "", round(ep.result, 2), round(ep.n_usd, 2), e["accounts_10m"], ratio])
+            w.writerow([e["event_id"], e["cls"], e["dex"], e["coin"], e["day"],
+                        e["d"], round(e["n_usd"], -3), round(e["s_obs"], 4), round(e["n_usd"] / e["vol24_usd"], 3),
+                        round(e["n_usd"] / e["oi_usd"], 3) if e["oi_usd"] else "", round(ep.result, 2), round(ep.n_usd, 2), e["accounts_10m"], ratio])
     R["cascade_criterion"] = {
         "events_in_window": len(W),
         "with_5_or_more_accounts_liquidated_within_5m": sum(1 for e in W if e["accounts_10m"] >= 5),
