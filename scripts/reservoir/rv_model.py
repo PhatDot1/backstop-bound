@@ -93,6 +93,7 @@ class Episode:
     close_within: Dict[str, float] = field(default_factory=dict)   # quantity closed within 60 s, 3600 s, 86400 s
     closed: bool = False
     residual: float = 0.0              # absolute position held just before the opening takeover
+    last_takeover: Optional[float] = None
     clean: bool = True                 # the residual is within the tolerance of the peak
 
     @property
@@ -204,6 +205,7 @@ def build_episodes(rows: Iterable[dict], dex: str, coin: str, flat_tol: float = 
         if r["takeover"]:
             d = 1 if signed > 0 else -1
             cur.takeovers += 1
+            cur.last_takeover = r["ts"]
             cur.n_usd += r["size"] * r["mark"]
             cur.margin_usd += d * r["size"] * (r["mark"] - r["price"])
             if r.get("event_id") is not None and r["event_id"] not in cur.events:

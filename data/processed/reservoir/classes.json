@@ -1,0 +1,45 @@
+{
+ "events_in_window": 6529,
+ "classes": {
+  "ordinary cascade": 6407,
+  "other": 110,
+  "manipulation-shaped": 12
+ },
+ "classes_by_settlement": {
+  "vault_takeover": {
+   "ordinary cascade": 1877,
+   "other": 8,
+   "manipulation-shaped": 12
+  },
+  "builder_adl_settled": {
+   "other": 66,
+   "ordinary cascade": 1965
+  },
+  "adl_settled": {
+   "ordinary cascade": 829,
+   "other": 1
+  },
+  "builder_liquidator_takeover": {
+   "ordinary cascade": 1735,
+   "other": 35
+  },
+  "vault_position_deleveraged": {
+   "ordinary cascade": 1
+  }
+ },
+ "candidates_C1_C2_C3": 16,
+ "without_fills": 0,
+ "C4": 12,
+ "C5": 16,
+ "C4_and_C5": 12,
+ "linked_among_manipulation_shaped": 1,
+ "T4": {
+  "manipulation_shaped": 12,
+  "with_book": 12,
+  "above_k_lin": 12,
+  "at_or_below_k_lin": 0,
+  "prediction": "at_or_below_k_lin == 0",
+  "passed": true,
+  "vacuous": false
+ }
+}

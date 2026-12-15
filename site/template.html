@@ -142,6 +142,13 @@ ul{padding-left:20px;max-width:76ch} li{margin-bottom:6px}
 <div class="tablewrap"><table class="plain" id="jellyEv"><thead><tr><th>Quantity</th><th>Value</th></tr></thead><tbody></tbody></table></div>
 <p style="margin-top:14px" id="jellyEvText"></p>
 
+<h2 id="takeovers">A year of backstop liquidations</h2>
+<div id="rvText"></div>
+<div class="tablewrap">
+<table id="rv"><thead><tr><th class="l">Market</th><th class="l">Day</th><th>Events</th><th>Taken over in the episode</th><th>Vault's result</th><th>Gain of the opposing accounts, 24 h</th></tr></thead><tbody></tbody></table>
+</div>
+<p class="small muted" style="margin-top:10px" id="rvNote"></p>
+
 <h2 id="snapshot">Snapshot: open interest against the static safe cap</h2>
 <p class="small muted" id="snapMeta"></p>
 <div class="headline">
@@ -194,7 +201,7 @@ ul{padding-left:20px;max-width:76ch} li{margin-bottom:6px}
 <ul>
   <li><strong>Static books.</strong> Real books refill and arbitrageurs trade against a displaced price. The static cost is a lower bound that can be far below the true cost for actively traded assets; for the largest markets it is very far below.</li>
   <li><strong>Mark price.</strong> Liquidations use a mark price that is a median of several inputs; the model assumes it follows the oracle.</li>
-  <li><strong>A whole side of the open interest.</strong> The table uses one side of each market, half the venue's two-sided figure; one actor rarely controls all of it. Earlier versions of this page read the venue's figure as one-sided, which doubled every ratio.</li>
+  <li><strong>A whole side of the open interest.</strong> The table uses one side of each market, half the venue's two-sided figure; one actor rarely controls all of it.</li>
   <li><strong>The venue's response.</strong> Fees, funding and a fixed probability that the gain is cancelled are in the model. Whether a manipulator believes the venue will cancel the gain is the quantity the practical conclusion turns on, and it cannot be measured.</li>
   <li><strong>The venue's caps</strong> for its own markets are not published. What is said about them rests only on which markets are on the venue's “at cap” list. What that list means, and that a published cap limits the two-sided figure, were measured on one market of the venue's testnet on one day; that the main network behaves the same way is assumed.</li>
   <li><strong>Oracle composition</strong> per asset is not public; venues are matched by ticker with a 5 % price check. Only upward pushes are tabulated. Builder-deployed markets are not evaluated.</li>
@@ -271,14 +278,21 @@ const DATA = /*__DATA__*/null;
     E.break_even_reserve_over_market_value[0].toFixed(1) + ' to ' + E.break_even_reserve_over_market_value[1].toFixed(1) +
     ' times the token\'s reported market value. The venue then settled the market at the entry price, which cancelled the gain.';
 
+  // a year of backstop liquidations
+  const RV = DATA.reservoir;
+  if (RV) {
+    $('rvText').innerHTML = RV.paragraphs.map(t => '<p>' + t.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</p>').join('');
+    $('rv').tBodies[0].innerHTML = RV.episodes.map(e => '<tr><td class="l">' + e.coin + '</td><td class="l">' + e.day + '</td><td class="mono">' + e.events +
+      '</td><td class="mono">' + usd(e.n_usd) + '</td><td class="mono">' + usd(e.episode_result_usd) + '</td><td class="mono">' + usd(e.c5_pnl_24h_usd) + '</td></tr>').join('');
+    $('rvNote').textContent = RV.note;
+  }
+
   // snapshot
   const S = DATA.summary, A = DATA.summary_all, CV = DATA.coverage, RB = DATA.coverage.robust, SI = DATA.coverage.s_initial, NF = DATA.net, TT = DATA.top_tier, VC = DATA.venue_caps, BS = DATA.builder_summary;
   const oiAll = CV.oi_listed_usd, share = x => (100 * x / oiAll).toFixed(2) + ' %';
   $('snapMeta').textContent = 'Snapshot ' + DATA.snapshot_id + (DATA.complete ? '' : ' (incomplete)') + '. Venue data fetched ' + DATA.venue_time +
     '; order books fetched between ' + DATA.window[0] + ' and ' + DATA.window[1] + '. Validator-operated Hyperliquid perpetual markets; public endpoints only. ' +
-    'Where public books are truncated the cap shown is an upper bound on the static cap, given the oracle composition assumed (upper and lower bounds coincide in ' + DATA.bound_gap.coincide + ' of ' + DATA.bound_gap.both + ' markets). The figures assume an uncapped backstop; the venue has capped its liquidator since 2025 but does not publish the cap. ' +
-    'An earlier version of this page counted only markets whose books were fully visible: ' + DATA.previous.exceeding + ' of ' + DATA.previous.evaluated +
-    ', covering ' + Math.round(100 * DATA.previous.oi_share) + ' % of open interest.';
+    'Where public books are truncated the cap shown is an upper bound on the static cap, given the oracle composition assumed (upper and lower bounds coincide in ' + DATA.bound_gap.coincide + ' of ' + DATA.bound_gap.both + ' markets). The figures assume an uncapped backstop; the venue has capped its liquidator since 2025 but does not publish the cap. ';
   $('h1').textContent = CV.above.markets + ' of ' + S.evaluated;
   $('h1k').textContent = 'evaluated markets with open interest above the static cap, holding ' + share(CV.above.oi_usd) + ' of listed open interest (' + (S.markets - S.evaluated) + ' of ' + S.markets + ' not evaluated)';
   $('h2').textContent = rat(S.median_ratio);

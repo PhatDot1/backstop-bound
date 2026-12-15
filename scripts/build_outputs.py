@@ -45,16 +45,6 @@ def cap_unit():
     return a
 
 
-# Headline of the first version of the paper (snapshot 20261214T163430Z), which counted only
-# markets whose cheapest majority was fully visible. Kept so the change is stated in the paper.
-PREVIOUS = {"snapshot_id": "20261214T163430Z", "exceeding": 160, "evaluated": 161, "oi_share": 0.16}
-
-# Version 0.2.0 on the current snapshot, which read the venue's two-sided open-interest field as
-# one side and so doubled every ratio. Kept so the correction is stated next to the new figures.
-V020 = {"exceeding": 176, "evaluated": 178, "median_ratio": 81.8, "strict_exceeding": 172, "strict_evaluated": 174,
-        "strict_median_ratio": 43.1, "net_exceeding": 176, "net_evaluated": 178, "net_median_ratio": 75.5,
-        "not_at_cap_above": 174, "q_needed": 0.89, "oi_above_usd": 5670.2e6, "oi_listed_usd": 5670.7e6}
-
 def oi_unit_block(u) -> str:
     """Paragraph on the unit of the venue's open-interest field (Section 8)."""
     if not u:
@@ -80,12 +70,7 @@ def oi_unit_block(u) -> str:
             f"could hold and the most the vault could inherit. The `openInterest` field of `metaAndAssetCtxs` counts both sides, "
             f"so every figure below uses half of it. The documentation read here does not state the unit; the evidence is "
             f"arithmetic. A trade of size $q$ changes one side of the market by $-q$, $0$ or $+q$, so a one-sided field can "
-            f"change by at most $q$ across it and a two-sided field by at most $2q$. {own}"
-            f"Version 0.2.0 of "
-            f"this paper read the field as one side, which doubled every ratio: it reported {V020['exceeding']} of "
-            f"{V020['evaluated']} markets above the cap with a median ratio of {V020['median_ratio']}, and "
-            f"{V020['strict_exceeding']} of {V020['strict_evaluated']} with a median of {V020['strict_median_ratio']} on the "
-            f"strict figure. The corrected figures follow.")
+            f"change by at most $q$ across it and a two-sided field by at most $2q$. {own}".rstrip())
 
 
 def bound_gap(t):
@@ -318,7 +303,6 @@ def snapshot_block(t, u=None, ul=None) -> str:
     pf = ca["price_fits"]
     day = f"{int(ca['day'][8:])} December {ca['day'][:4]}" if ca["day"][5:7] == "12" else ca["day"]
     oi_rep = cv["oi_reported_listed_usd"]
-    old = PREVIOUS
     sc = sorted(sweep_cost(r) for r in ev)
     n1k, n10k = sum(1 for x in sc if x < 1e3), sum(1 for x in sc if x < 1e4)
     no_rb = [r["coin"] for r in ev if not r.get("robust")]
@@ -346,7 +330,7 @@ The two markets whose oracle is documented as Hyperliquid's own spot market ({',
 
 **Headline.** At the snapshot, open interest exceeded the static safe cap in **{cv['above']['markets']} of the {s['evaluated']} markets evaluated**, which hold {cv['above']['oi_usd'] / 1e6:,.1f}M of the {oi_all / 1e6:,.1f}M of open interest listed on one side ({cv['above']['oi_usd'] / oi_all:.2%}; the venue's two-sided field sums to {oi_rep / 1e6:,.1f}M). The median ratio of open interest to $K^*$ was {ratio(med)} (smallest {ratio(s['min_ratio'])}, largest {ratio(s['max_ratio'])}). Under the strict calculation the count is **{rb['above']} of {rb['evaluated']}**, holding {rb['oi_above_usd'] / oi_all:.1%} of listed open interest, with a median ratio of {ratio(rb['median_ratio'])} (largest {ratio(rb['max_ratio'])}); {len(no_rb)} markets ({', '.join(no_rb)}) have no strict figure, and the first of the Hyperliquid-spot markets among them, HYPE, holds most of the open interest that the strict count does not cover. The count is stable across the two calculations; the magnitudes are not, and the ratios should be read with that in mind.
 
-In {len(below)} market{'s' if len(below) != 1 else ''} ({', '.join(r['coin'] for r in below) or 'none'}) open interest was at or below the lower bound at every grid point; {f"in {len(undet)} ({', '.join(r['coin'] for r in undet)}) it lay between the bounds" if undet else "in none did it lie between the bounds"}; {len(not_ev)} ({', '.join(r['coin'] for r in not_ev) or 'none'}) could not be evaluated because no half of the oracle weight was visible beyond the backstop threshold. Requiring every observed venue to be moved, {sa['exceeding']} of the {sa['evaluated']} markets where that could be computed still exceeded the cap (median ratio {ratio(sa['median_ratio'])}). In {edge} markets the minimum lies at the edge of the visible range. The first version of this paper, on snapshot `{old['snapshot_id']}` and counting only markets whose cheapest majority was fully visible, reported {old['exceeding']} of {old['evaluated']} markets holding {old['oi_share']:.0%} of open interest.
+In {len(below)} market{'s' if len(below) != 1 else ''} ({', '.join(r['coin'] for r in below) or 'none'}) open interest was at or below the lower bound at every grid point; {f"in {len(undet)} ({', '.join(r['coin'] for r in undet)}) it lay between the bounds" if undet else "in none did it lie between the bounds"}; {len(not_ev)} ({', '.join(r['coin'] for r in not_ev) or 'none'}) could not be evaluated because no half of the oracle weight was visible beyond the backstop threshold. Requiring every observed venue to be moved, {sa['exceeding']} of the {sa['evaluated']} markets where that could be computed still exceeded the cap (median ratio {ratio(sa['median_ratio'])}). In {edge} markets the minimum lies at the edge of the visible range.
 
 All of these figures apply Theorem 3, that is an uncapped backstop ($V=\\infty$). The venue has since March 2025 capped its liquidator and added ADL beyond the cap (Section 1.3); under Theorem 4 the loss is then at most $V$ and the profit at most $(V-s^2D)^+$, but $V$ is not published (Section 8.4).
 
@@ -393,24 +377,24 @@ The tables take $s=b$, the lowest margin ratio an open account can have. Section
 
 *Validator-operated markets.* The API does not return these caps (Section 1.1). It returns a list of markets "at their open-interest cap", and what can be said rests on that list and on Proposition 2. It compares the *level* of the cap with $K^*$.
 
-*What the list means* was measured on one builder-deployed market of the venue's testnet (below). The market was not on the list with reported open interest at {dn(th_lo, 4)} of its cap and was on it at {up(th_hi, 4)} and above, on the way up and on the way down. While it was listed, {ca['accepted_while_listed']} orders that opened more were still filled; orders were refused only when open interest after the order would have exceeded the cap. Being listed had one effect of its own: a sell priced more than 1 % below the oracle price was refused with the text "Cannot place order 0.01 more aggressive than oracle when open interest is at cap" (one order). The list is therefore a band that begins at about nine tenths of the cap, not the set of markets whose cap has been reached, and Proposition 2 is stated with a threshold $\\theta$ for that reason. Earlier versions of this paper took $\\theta=1$. Whether validator-operated markets on the main network are listed by the same rule is not established: it is assumed that they run the same exchange software as the market measured.
+*What the list means* was measured on one builder-deployed market of the venue's testnet (below). The market was not on the list with reported open interest at {dn(th_lo, 4)} of its cap and was on it at {up(th_hi, 4)} and above, on the way up and on the way down. While it was listed, {ca['accepted_while_listed']} orders that opened more were still filled; orders were refused only when open interest after the order would have exceeded the cap. Being listed had one effect of its own: a sell priced more than 1 % below the oracle price was refused with the text "Cannot place order 0.01 more aggressive than oracle when open interest is at cap" (one order). The list is therefore a band that begins at about nine tenths of the cap, not the set of markets whose cap has been reached, and Proposition 2 is stated with a threshold $\\theta$ for that reason. Whether validator-operated markets on the main network are listed by the same rule is not established: it is assumed that they run the same exchange software as the market measured.
 
 *Units.* Proposition 2 uses no number in the venue's unit; it needs only that the venue compares its cap with open interest in one and the same unit. On the market measured both are two-sided. For validator-operated markets the unit of the cap is not known and that much is assumed. A cap on the two-sided figure is a cap of half that amount on each side, and it is this one-side equivalent that is compared below with $K^*$, a cap on one side. The price at which the venue values open interest for its test can differ from the mark price used here (on the testnet it fitted the larger of the oracle price and the order's price). The smallest ratio of open interest to $K^*$ among the markets counted in the first item is {ratio(vc['smallest_ratio_not_at_cap_above_K_star'])}, so a difference of a few per cent in price changes no count.
 
 - **Markets not on the list.** By Proposition 2 (i) their cap is above current open interest. This uses only that a market whose open interest has reached its cap is listed, which holds for any threshold $\\theta\\le 1$; where the band begins does not matter. In {vc['not_at_cap_above_K_star']} of them open interest is itself above $K^*$ ({rb['above_not_at_cap']} on the strict figure), so the venue's cap is above $K^*$ whatever its value. In at least {vc['not_at_cap_above_K_star']} of {s['evaluated']} evaluated markets, holding {pct_dn(oi_nc / oi_all, 2)} of listed open interest, **the venue's own cap does not keep open interest inside the static safe cap** ({rb['above_not_at_cap']} of {rb['evaluated']} and {pct_dn(rb['oi_above_not_at_cap_usd'] / oi_all, 1)} on the strict figure). If the measured threshold applies, more follows: the cap is above {dn(1 / th_hi)} times current open interest, so open interest {pct_dn(1 / th_hi - 1)} higher than today's would still be inside the venue's cap in each of these markets. How fast it could be added is a separate limit (Section 8.4).
-- **Markets on the list.** `perpsAtOpenInterestCap` named {len(atc)} listed markets at the snapshot: {at_txt}. Here the measured rule weakens what earlier versions said. With $\\theta=1$ the cap was at most current open interest and a listed market admitted nothing. With the band, Proposition 2 (ii) gives a cap below {up(1 / th_lo)} times current open interest, and a listed market may still admit new positions, up to about a tenth of its cap. One side of the contracts now open is worth {' and '.join(ratio(r['ratio_oi_to_cap']) for r in atc)} times today's $K^*$, so the cap is below {' and '.join(ratio_up(r['ratio_oi_to_cap'] / th_lo) for r in atc)} times $K^*$; it is below $K^*$ itself only if the cap, the price or the books have moved by about that factor since those contracts were admitted. (The endpoint also names delisted markets, among them JELLY, with zero open interest.)
+- **Markets on the list.** `perpsAtOpenInterestCap` named {len(atc)} listed markets at the snapshot: {at_txt}. A listed market need not be full. Proposition 2 (ii) gives a cap below {up(1 / th_lo)} times current open interest, and a listed market may still admit new positions, up to about a tenth of its cap. One side of the contracts now open is worth {' and '.join(ratio(r['ratio_oi_to_cap']) for r in atc)} times today's $K^*$, so the cap is below {' and '.join(ratio_up(r['ratio_oi_to_cap'] / th_lo) for r in atc)} times $K^*$; it is below $K^*$ itself only if the cap, the price or the books have moved by about that factor since those contracts were admitted. (The endpoint also names delisted markets, among them JELLY, with zero open interest.)
 
 The venue has said caps would be "dynamic relative to market cap" [S8]. The rule and its level are not published and are not estimated here.
 
-In summary, the venue's cap can be below $K^*$ (the market protected by it, in the model's terms) in at most {s['evaluated'] - vc['not_at_cap_above_K_star']} of {s['evaluated']} markets, holding {pct_up(1 - oi_nc / oi_all, 2)} of open interest; the venue allows open interest above $K^*$ in at least {vc['not_at_cap_above_K_star']} ({pct_dn(oi_nc / oi_all, 2)} of open interest); and current open interest is already above $K^*$ in {cv['above']['markets']} ({cv['above']['oi_usd'] / oi_all:.2%}). On the strict figure the last two counts are {rb['above_not_at_cap']} and {rb['above']} of {rb['evaluated']}. These counts are the same as in version 0.2.2: none of them depends on where the list begins. What changed is the reading of the {len(atc)} listed markets, which are no longer known to be full, and the lower bound on the cap of the others.
+In summary, the venue's cap can be below $K^*$ (the market protected by it, in the model's terms) in at most {s['evaluated'] - vc['not_at_cap_above_K_star']} of {s['evaluated']} markets, holding {pct_up(1 - oi_nc / oi_all, 2)} of open interest; the venue allows open interest above $K^*$ in at least {vc['not_at_cap_above_K_star']} ({pct_dn(oi_nc / oi_all, 2)} of open interest); and current open interest is already above $K^*$ in {cv['above']['markets']} ({cv['above']['oi_usd'] / oi_all:.2%}). On the strict figure the last two counts are {rb['above_not_at_cap']} and {rb['above']} of {rb['evaluated']}. None of these counts depends on where the list begins.
 
 *Builder-deployed exchanges.* Here the caps are published [S41, S42]. At the snapshot {bs['markets']} builder-deployed markets were listed with {usd(bs['oi_reported_usd'])} of open interest as the venue reports it, both sides counted ({usd(bs['oi_usd'])} on one side), against per-market caps summing to {usd(bs['caps_sum_usd'])}: {bd_txt}. {'None was' if bs['at_cap'] == 0 else str(bs['at_cap']) + ' were'} on the "at cap" list of its exchange.
 
-Version 0.2.2 could not say whether a published cap limits the two-sided figure or one side of it, and tabulated both. An experiment on the venue's testnet [S43] settles it for the case measured. On {day} two test accounts traded with each other in one builder-deployed market (`{ca['market']}`, per-market cap {ca['cap']:,.0f} dollars) in steps of {min(ca['sizes']):.2f} to {max(s_ for s_ in ca['sizes'] if s_ < 0.5):.2f} contracts until an order was refused, then stepped back and forward to narrow the point. A trade in which both accounts opened moved the reported field by {ca['field_change_per_unit_traded'][0]:.0f} times its size, as on the main network. Of {ca['opening_taker_orders']} orders that would have opened more, {ca['accepted']} were filled and {ca['refused']} refused, each refusal with the text "Asset open interest is at cap". Valued at the price that fits best (below), the reported field after the largest accepted order was worth {dn(ca['largest_accepted'])} dollars, {dn(ca['largest_accepted_over_cap'], 4)} of the cap; the smallest refused order would have made it {up(ca['smallest_refused'])}, {up(ca['smallest_refused_over_cap'], 4)} of the cap. Whichever candidate price is used (the oracle price, the order's price, the mark shown), every refusal fell between {dn(ca['any_price_refused_over_cap'][0], 3)} and {up(ca['any_price_refused_over_cap'][1], 3)} of the cap in the two-sided figure, which is {dn(ca['one_side_at_refusal_over_cap'][0], 3)} to {up(ca['one_side_at_refusal_over_cap'][1], 3)} of the cap on one side, and no accepted order went above {up(ca['any_price_largest_accepted_over_cap'], 3)}. A cap on one side would not have bound before twice that open interest. From one and the same level an order of {ca['same_level_filled_and_refused'][0]:.2f} contracts was filled and an order of {ca['same_level_filled_and_refused'][1]:.2f} refused, so the test is on open interest after the order. **The per-market cap is compared with the two-sided figure that the venue reports.** The price that places all {pf['larger of oracle and order']['orders']} orders on the right side of the cap is the larger of the oracle price and the order's price (the oracle price alone misplaces {pf['oracle']['misclassified_by_field_x_price_above_cap']}, the order's price alone {pf['order']['misclassified_by_field_x_price_above_cap']}); that is a fit to these orders, not a documented rule, and the two-sided finding does not depend on it. The reduced log is `data/processed/cap_unit_testnet.json`; `scripts/check_cap_unit.py` recomputes every figure of this paragraph from it, and `scripts/cap_unit_experiment.py` is the script that sent the orders.
+Whether a published cap limits the two-sided figure or one side of it is not documented. An experiment on the venue's testnet [S43] settles it for the case measured. On {day} two test accounts traded with each other in one builder-deployed market (`{ca['market']}`, per-market cap {ca['cap']:,.0f} dollars) in steps of {min(ca['sizes']):.2f} to {max(s_ for s_ in ca['sizes'] if s_ < 0.5):.2f} contracts until an order was refused, then stepped back and forward to narrow the point. A trade in which both accounts opened moved the reported field by {ca['field_change_per_unit_traded'][0]:.0f} times its size, as on the main network. Of {ca['opening_taker_orders']} orders that would have opened more, {ca['accepted']} were filled and {ca['refused']} refused, each refusal with the text "Asset open interest is at cap". Valued at the price that fits best (below), the reported field after the largest accepted order was worth {dn(ca['largest_accepted'])} dollars, {dn(ca['largest_accepted_over_cap'], 4)} of the cap; the smallest refused order would have made it {up(ca['smallest_refused'])}, {up(ca['smallest_refused_over_cap'], 4)} of the cap. Whichever candidate price is used (the oracle price, the order's price, the mark shown), every refusal fell between {dn(ca['any_price_refused_over_cap'][0], 3)} and {up(ca['any_price_refused_over_cap'][1], 3)} of the cap in the two-sided figure, which is {dn(ca['one_side_at_refusal_over_cap'][0], 3)} to {up(ca['one_side_at_refusal_over_cap'][1], 3)} of the cap on one side, and no accepted order went above {up(ca['any_price_largest_accepted_over_cap'], 3)}. A cap on one side would not have bound before twice that open interest. From one and the same level an order of {ca['same_level_filled_and_refused'][0]:.2f} contracts was filled and an order of {ca['same_level_filled_and_refused'][1]:.2f} refused, so the test is on open interest after the order. **The per-market cap is compared with the two-sided figure that the venue reports.** The price that places all {pf['larger of oracle and order']['orders']} orders on the right side of the cap is the larger of the oracle price and the order's price (the oracle price alone misplaces {pf['oracle']['misclassified_by_field_x_price_above_cap']}, the order's price alone {pf['order']['misclassified_by_field_x_price_above_cap']}); that is a fit to these orders, not a documented rule, and the two-sided finding does not depend on it. The reduced log is `data/processed/cap_unit_testnet.json`; `scripts/check_cap_unit.py` recomputes every figure of this paragraph from it, and `scripts/cap_unit_experiment.py` is the script that sent the orders.
 
-The limits of this evidence are plain. It is the testnet, one market, one cap value and one day; the main network is assumed to run the same exchange software. Only the per-market cap was reached, so nothing was learned about the cap on a whole exchange or the cap on size. Validator-operated markets, whose caps are not published, were not tested.
+The limits of this evidence: it is the testnet, one market, one cap value and one day; the main network is assumed to run the same exchange software. Only the per-market cap was reached, so nothing was learned about the cap on a whole exchange or the cap on size. Validator-operated markets, whose caps are not published, were not tested.
 
-On this reading the median builder-deployed market used {bs['utilisation_median']:.0%} of its cap at the snapshot and the fullest {bs['utilisation_max']:.0%}; {'none was' if bs['above_90pct_of_cap'] == 0 else str(bs['above_90pct_of_cap']) + ' were'} at nine tenths of its cap or more, which agrees with the empty lists. (Version 0.2.0 argued for a one-sided field from these caps and version 0.2.2 gave both readings; `builder_markets.csv` now carries one.) These markets are mostly equities, indices, commodities and rates whose oracle is set by the deployer, not a weighted median of the eight spot venues, and each exchange has its own backstop with a fall-back to ADL [S23]. $K^*$ cannot be computed for them from the data collected here: the cost of moving a deployer's price feed for a listed equity is not a spot order-book sweep. The comparison of cap with $K^*$ therefore cannot be made where the caps are public, and the caps are not public where $K^*$ can be computed. The six largest by open interest:
+On this reading the median builder-deployed market used {bs['utilisation_median']:.0%} of its cap at the snapshot and the fullest {bs['utilisation_max']:.0%}; {'none was' if bs['above_90pct_of_cap'] == 0 else str(bs['above_90pct_of_cap']) + ' were'} at nine tenths of its cap or more, which agrees with the empty lists. These markets are mostly equities, indices, commodities and rates whose oracle is set by the deployer, not a weighted median of the eight spot venues, and each exchange has its own backstop with a fall-back to ADL [S23]. $K^*$ cannot be computed for them from the data collected here: the cost of moving a deployer's price feed for a listed equity is not a spot order-book sweep. The comparison of cap with $K^*$ therefore cannot be made where the caps are public, and the caps are not public where $K^*$ can be computed. The six largest by open interest:
 
 {bhead}
 {chr(10).join(builder_row(r) for r in t['builder'][:6])}
@@ -428,6 +412,215 @@ The full list is in `data/processed/{t['snapshot_id']}/builder_markets.csv`.
 
 **Lighter.** The public market-details endpoint [S28], fetched at {ts(t['lighter_fetched_at_utc']) if t['lighter_fetched_at_utc'] else 'n/a'}, listed {ls['markets']} active perpetual markets assigned to {len(strategies)} distinct strategy indices, with close-out margin fractions between {cos[0]:.3f} and {cos[-1]:.3f} (median {cos[len(cos) // 2]:.3f}). With $s$ equal to the close-out fraction the linear cap is $4sD$, so $K^*/D$ ranges from {4 * cos[0]:.3f} to {4 * cos[-1]:.2f}. The collateral allocated to each strategy is not published in the sources found, so Theorem 4 could not be evaluated numerically. As a proxy only, applying the same spot books to the {ls['evaluated']} Lighter markets whose ticker matches an evaluated Hyperliquid market (which assumes, without verification, that Lighter's index providers draw on the same venues), reported open interest exceeded the proxy bound in {ls['exceeding']} of {ls['evaluated']} (median ratio {ratio(ls['median_ratio'])}). Lighter's reported open interest counts one side and is used as it is. Its documentation does not say so; the check is the same arithmetic as for Hyperliquid, made exact by the fact that Lighter's public trade list gives each party's position before the trade, so the change of one side of the market over an interval is known with its sign. In the stored result of `scripts/check_oi_unit.py --lighter` (`data/processed/oi_unit_check_lighter.json`: {len(ul['runs'])} run{'s' if len(ul['runs']) != 1 else ''} on {' and '.join(sorted({r['started_utc'][:10] for r in ul['runs']}))}, {ul['poll_seconds_total']:.0f} seconds of polling, {ul['runs'][0]['markets_polled']} markets at a time) the field changed by exactly that amount in {ul['ratio_one']} of {ul['changes']} usable intervals and by twice it in {ul['ratio_two']}. Lighter's per-order book endpoint was not used for the tables because its responses contain account identifiers; the trade list read by the check contains them too, and the script keeps only times, sizes and position sizes, and stores only counts.
 """
+
+
+def reservoir():
+    """Results of scripts/reservoir (Section 7.2), or None if they are not stored."""
+    d = PROC / "reservoir"
+    if not (d / "results.json").exists() or not (d / "classes.json").exists():
+        return None
+    R = json.loads((d / "results.json").read_text(encoding="utf-8"))
+    R["classes"] = cl = json.loads((d / "classes.json").read_text(encoding="utf-8"))
+    import csv
+
+    def table(name):
+        with open(d / name, encoding="utf-8", newline="") as f:
+            return list(csv.DictReader(f))
+
+    def cap_text(x):
+        if x in ("", None):
+            return "no book"
+        return "cap is zero" if x == "inf" else ratio(float(x))
+    main = [e for e in table("episodes.csv") if e["dex"] == "hyperliquid"]
+    for e in main:
+        for k in ("n_usd", "s", "result_usd", "duration_s", "takeover_span_s"):
+            e[k] = float(e[k])
+        e["takeovers"] = int(e["takeovers"])
+        e["n_over_k_lin_text"] = cap_text(e["n_over_k_lin"])
+        e["day"] = f"{int(e['start_utc'][8:10])} {MONTHS[int(e['start_utc'][5:7]) - 1]} {e['start_utc'][:4]}"
+    by = sorted(main, key=lambda e: e["result_usd"])
+    R["largest_losses"] = by[:5]
+    R["largest_gain"] = by[-1]
+    cand = {r["event_id"]: r for r in table("candidates.csv")}
+    groups = {}
+    zero = 0
+    for r in table("candidates_c45.csv"):
+        if r["class"] != "manipulation-shaped":
+            continue
+        k = cand[r["event_id"]]
+        zero += k["n_over_k_lin"] == "inf"
+        g = groups.setdefault((k["coin"], k["time_utc"][:10], k["episode_result_usd"]), {
+            "coin": k["coin"], "day": f"{int(k['time_utc'][8:10])} {MONTHS[int(k['time_utc'][5:7]) - 1]} {k['time_utc'][:4]}",
+            "events": 0, "n_usd": float(k["episode_notional_usd"]), "episode_result_usd": float(k["episode_result_usd"]),
+            "n_over_oi": None, "c5_pnl_24h_usd": 0.0, "linked_share_max": None, "linked": False})
+        g["events"] += 1
+        if k["n_over_open_interest"] != "":
+            g["n_over_oi"] = max(g["n_over_oi"] or 0.0, float(k["n_over_open_interest"]))
+        g["c5_pnl_24h_usd"] = max(g["c5_pnl_24h_usd"], float(r["c5_pnl_24h_usd"]))
+        if r["linked_share"] != "":
+            g["linked_share_max"] = max(g["linked_share_max"] or 0.0, float(r["linked_share"]))
+        g["linked"] = g["linked"] or r["linked"] == "True"
+    cl["manipulation_shaped_episodes"] = sorted(groups.values(), key=lambda g: g["episode_result_usd"])
+    worst = sorted(round(e["result_usd"], 0) for e in by[:len(groups)])
+    if worst != sorted(round(g["episode_result_usd"], 0) for g in groups.values()):
+        raise SystemExit("the manipulation-shaped episodes are not the largest losses: the text says they are")
+    cl["T4_zero_cap"] = zero
+    return R
+
+
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+
+def pc(x, nd=1):
+    return "n/a" if x is None else f"{100 * x:.{nd}f} %"
+
+
+def dur(sec):
+    if sec is None:
+        return "n/a"
+    if sec < 90:
+        return f"{sec:.0f} seconds"
+    if sec < 5400:
+        return f"{sec / 60:.0f} minutes"
+    return f"{sec / 3600:.1f} hours"
+
+
+RV_NAMES = [("vault_takeover", "Taken over by the vault"),
+            ("adl_settled", "Closed by ADL"),
+            ("vault_position_deleveraged", "The vault's own position, closed by ADL"),
+            ("builder_liquidator_takeover", "Builder venues: taken over by the liquidator"),
+            ("builder_adl_settled", "Builder venues: closed by ADL")]
+
+
+def reservoir_block(R) -> str:
+    if R is None:
+        return "Results not stored; run the scripts of `scripts/reservoir/`."
+    cb, ce, T1, T2, T3, cl = R["census_by_class"], R["census"], R["T1"], R["T2"], R["T3"], R["classes"]
+    vt, bt = cb["vault_takeover"], cb["builder_liquidator_takeover"]
+    V, B = R["vault"]["validator_operated"], R["vault"]["builder_deployed"]
+    vc, bc = V["closed"], B["closed"]
+    oc, t1v, t1b = R["day_2025_10_10_vault"], T1["by_class"]["vault_takeover"], T1["by_class"]["builder_liquidator_takeover"]
+    t1a = T1["by_class"]["adl_settled"]
+    mo = R["markouts"]["by_class"]["vault_takeover"]
+    sb = R["size_against_book"]["vault_takeover"]
+    st = R["classification_steps"]
+    T2m, T3m = T2["validator_operated"], T3["validator_operated"]
+    T4 = cl["T4"]
+    fr = R["first_run_rule"]
+    rows = "\n".join(
+        f"| {name} | {cb[k]['all']['events']:,} | {usd(cb[k]['all']['notional_usd'])} | {cb[k]['all']['markets']} | "
+        f"{usd(cb[k]['day_2025_10_10']['notional_usd']) if cb[k]['day_2025_10_10']['events'] else '0'} | "
+        f"{cb[k]['fills_window']['events']:,} | {usd(cb[k]['fills_window']['notional_usd'])} |" for k, name in RV_NAMES)
+    top = ce["top_days_by_notional"][0]
+    rel = ce["relative_size_fills_window"]
+    okind = oc["by_kind"]
+    eps = json.loads(json.dumps(R.get("largest_losses", [])))
+    loss_rows = "\n".join(
+        f"| {e['coin']} | {e['day']} | {e['takeovers']} | {usd(e['n_usd'])} | {pc(e['s'], 2)} | {usd(e['result_usd'])} | "
+        f"{dur(e['duration_s'])} | {e['n_over_k_lin_text']} |" for e in eps)
+    gain = R["largest_gain"]
+    ms = cl["manipulation_shaped_episodes"]
+    ms_rows = "\n".join(
+        f"| {m['coin']} | {m['day']} | {m['events']} | {usd(m['n_usd'])} | {pc(m['n_over_oi'], 0) if m['n_over_oi'] is not None else 'n/a'} | "
+        f"{usd(m['episode_result_usd'])} | {usd(m['c5_pnl_24h_usd'])} | {pc(m['linked_share_max'], 0) if m['linked_share_max'] is not None else 'n/a'} |"
+        for m in ms)
+    ci = T2["ci95"]
+    cim = T2m["ci95"]
+    n_ms = cl["classes"].get("manipulation-shaped", 0)
+    return f"""
+**Data.** Hydromancer's public archive of the venue's fills, *Reservoir* [S44]: every liquidation fill from 28 July 2025 to 17 November 2026, every fill of every account from 18 November 2025 to 17 November 2026, one-minute candles for the same year, and one-minute snapshots of the top 20 levels of each order book from 15 December 2025. The archive has fills, not orders, and begins after the incident of Section 7.1. The comparisons below were fixed in writing before any outcome was computed (`docs/EMPIRICAL_PLAN.md`); where the execution departs from that text, `docs/REVIEW.md` says how. The scripts are in `scripts/reservoir/` and the reduced results in `data/processed/reservoir/`.
+
+**How a backstop liquidation is settled.** The archive marks each liquidation fill as `market` (sent to the order book) or `backstop`. A backstop liquidation is settled in one of two ways, and only the first hands the vault a position. Either another account takes the position over, or the position is closed directly against traders on the other side by auto-deleveraging and no vault holds it. On the validator-operated venue the account that takes positions over is always one of four addresses that the venue's public `vaultDetails` response lists as child vaults of the community vault [S45]; they took {pc(R['other_side']['vault_set_share_of_listed_child_vault_notional'], 0)} of the notional not settled by ADL. On each builder-deployed venue it is a single account that is not one of them. An event below is the set of backstop fills of one liquidated account in one market in one transaction. "Closed by ADL" means closed against opposing traders; "builder venues" are the builder-deployed exchanges.
+
+| Class | Events | Notional | Markets | of which 10 Oct 2025 | Events from 18 Nov 2025 | Notional from 18 Nov 2025 |
+|---|---|---|---|---|---|---|
+{rows}
+
+The whole period holds {ce['all']['events']:,} events worth {usd(ce['all']['notional_usd'])} at the mark price, in {ce['all']['markets']} markets on {len(ce['by_venue'])} venues. One day, 10 October 2025, holds {pc(top['share'])} of that notional. In the year from 18 November 2025 a takeover was small against its market: the median event was {rel['n_over_volume_24h']['p50'] * 1e6:.1f} millionths of the market's traded notional of the previous 24 hours and the 95th percentile {pc(rel['n_over_volume_24h']['p95'], 2)}; {rel['events_above_1pct_of_open_interest']} of {rel['with_open_interest']:,} events with a position snapshot were at least 1 % of one side of the market's open interest and {rel['events_above_10pct_of_open_interest']} at least 10 %.
+
+**10 October 2025.** The two child vaults that act as liquidators took over {usd(okind['takeover']['usd'])} of positions in {okind['takeover']['markets']} markets that day. Between {oc['own_position_deleveraged_within'][0]} and {oc['own_position_deleveraged_within'][1]} UTC, {usd(okind['own_position_deleveraged']['usd'])} of what they held was closed against opposing traders by ADL, at prices that realised {usd(okind['own_position_deleveraged']['realized_pnl_usd'])} for the vaults, {pc(okind['own_position_deleveraged']['realized_pnl_usd'] / okind['own_position_deleveraged']['usd'], 2)} of the amount; {usd(okind['closing_orders']['usd'])} was sold through the order book for a realised {usd(okind['closing_orders']['realized_pnl_usd'])}. The two vaults' realised result for the day was {usd(oc['realised_result_usd'])}. This is the mechanism of Section 6: beyond what the liquidator holds, positions pass to the traders on the other side. The vault's side of this day is known from a separate file of the archive; the day precedes the candles and the books, so none of the comparisons below includes it.
+
+**The transfer price.** Theorem 1 and Section 7.1 take the price at which the vault receives a position to be the price at which the liquidated account's equity is zero, which lies beyond the mark price by the account's remaining margin ratio $s$. In the archive the fill price of a takeover and the mark price that triggered it are both recorded, so $s_{{\\rm obs}}$, the distance of the fill price beyond the mark on the vault's favourable side, is observed. The prediction was $s_{{\\rm obs}}\\ge 0$ in at least 99 % of events and, for isolated positions, $s_{{\\rm obs}}\\le 1.05\\,b$ in at least 95 %, with $b=1/(3L_{{\\max}})$ at the maximum leverage of 14 December 2026. **It failed.** Over all {T1['events']:,} events $s_{{\\rm obs}}\\ge0$ in {pc(T1['share_nonnegative'])}, because settlement by ADL is at a price on the other side of the mark ({pc(t1a['share_nonnegative'])} non-negative among those events). Among the {t1v['events']:,} takeovers by the community vault it is {pc(t1v['share_nonnegative'])}, with a median of {pc(t1v['s_obs']['p50'], 2)} and a median $s_{{\\rm obs}}/b$ of {t1v['isolated_s_over_b']['p50']:.2f} for isolated and {t1v['cross_s_over_b']['p50']:.2f} for cross positions; {pc(t1v['share_isolated_within_1_05_b'])} of isolated takeovers are within $1.05\\,b$. Among the {t1b['events']:,} takeovers on builder-deployed venues the shares are {pc(t1b['share_nonnegative'], 0)} and {pc(t1b['share_isolated_within_1_05_b'], 0)}. The vault therefore usually, but not always, receives a position at a price better than the mark; the forfeited margin on its takeovers was {usd(t1v['forfeited_margin_usd'])} on {usd(vt['all']['notional_usd'])}, {pc(t1v['notional_weighted_s_obs'], 2)}. In {pc(1 - t1v['share_nonnegative'])} of its takeovers it received the position at a price worse than the mark, which the model does not allow for; the largest loss of the year began that way (below). Maximum leverage may have differed on the day of an event, which affects the comparison with $b$ and not the sign.
+
+**The vault's result, 18 November 2025 to 17 November 2026.** The four vaults took {vc['takeovers']:,} positions worth {usd(vc['notional_usd'])} in {vc['markets']} markets and {'never opened a position in any other way' if V['fills_that_open_without_a_takeover'] == 0 else 'XXX'}. Grouping their fills into episodes (from a takeover until the vaults' position in that market is back within 1 % of its peak) gives {V['closed_episodes']} episodes. They close fast and by taking liquidity: the median episode lasts {dur(vc['duration_seconds']['p50'])}, {pc(vc['closed_within_1m_share'], 0)} are over within a minute and {pc(vc['closed_within_1h_share'], 0)} within an hour, and {pc(sum(v for k, v in vc['closing_notional_by_label_share'].items() if '(taker)' in k), 0)} of the closing notional was traded as taker. The realised result of the episodes, after fees, was **{usd(vc['result_usd'])}**, {pc(vc['result_over_notional'])} of the notional taken over, of which {usd(vc['forfeited_margin_usd'])} is the forfeited margin. One episode supplies most of it: {gain['coin']} on {gain['day']}, {usd(gain['n_usd'])} taken over and {usd(gain['result_usd'])} realised. {vc['episodes_with_loss']} of the {V['closed_episodes']} episodes lost, {usd(-vc['sum_of_losses_usd'])} in all. The largest losses:
+
+| Market | Day | Takeovers | Notional | $s$ of the episode | Result | Duration | $N/K_{{\\rm lin}}$ |
+|---|---|---|---|---|---|---|---|
+{loss_rows}
+
+In the first of these the vaults received {usd(eps[0]['n_usd'])} of long positions within {dur(eps[0]['takeover_span_s'])}, sold for {dur(eps[0]['duration_s'])} into a falling market, and the remainder, {usd(V['own_position_deleveraged_usd'])}, was then closed against opposing traders by ADL at a realised loss of {usd(-V['own_position_deleveraged_result_usd'])}. It is the only time in the year that a position of the vault itself was deleveraged; in the same market, ADL fills followed within an hour of {cb['vault_takeover']['fills_window']['adl_within_1h_events']} of the {cb['vault_takeover']['fills_window']['events']:,} takeovers. After a takeover by the vault the price was beyond the vault's entry price, against it, one minute later in {pc(mo['px_1m']['below_entry_share_of_events'])} of events ({pc(mo['px_1m']['below_entry_share_of_notional'])} of notional), one hour later in {pc(mo['px_1h']['below_entry_share_of_events'])} ({pc(mo['px_1h']['below_entry_share_of_notional'])}) and one day later in {pc(mo['px_24h']['below_entry_share_of_events'])} ({pc(mo['px_24h']['below_entry_share_of_notional'])}).
+
+**Does the static cap predict the vault's result?** For each episode from 15 December 2025 the standing book of the venue itself, on the side the vault must trade into, was read from the last snapshot between ten minutes and one second before the first takeover: its total notional $V_{{20}}$, the distance $d_{{\\max}}$ of its farthest level, and the depth coefficient $\\hat D=V_{{20}}/(2d_{{\\max}})$ of the linear book with the same total. $K_{{\\rm lin}}=4\\,s\\,\\hat D$ is Theorem 3's cap for that book, and the size at which selling the whole position into it at once costs exactly the forfeited margin. It uses the venue's own book in place of the oracle venues' books, which the archive does not hold, and extrapolates 20 levels linearly. If books were static and nothing else moved, an episode would lose exactly when $N>K_{{\\rm lin}}$. The prediction was that the share of losing episodes is higher above the cap than below it by at least 10 percentage points, with a 95 % interval (bootstrap over days) that excludes zero. **It failed.** Of {T2['episodes_with_book']} episodes with a book, {T2['above']} were above the cap and {T2['above_lost']} of them lost ({pc(T2['share_lost_above'], 0)}); {T2['at_or_below']} were at or below it and {T2['at_or_below_lost']} lost ({pc(T2['share_lost_at_or_below'], 0)}). The difference is {100 * T2['difference']:.0f} points with an interval from {100 * ci[0]:.0f} to {100 * ci[1]:.0f}, and the rank correlation between $N/K_{{\\rm lin}}$ and the loss rate is {T2['spearman_ratio_vs_loss_rate']:.2f}.{f" On the validator-operated venue alone: {T2m['above_lost']} of {T2m['above']} against {T2m['at_or_below_lost']} of {T2m['at_or_below']}, a difference of {100 * T2m['difference']:.0f} points, interval {100 * cim[0]:.0f} to {100 * cim[1]:.0f}." if T2['episodes_with_book'] != T2m['episodes_with_book'] else ""} Being above the static cap does not predict a loss: the episodes above it realised {usd(T2m['result_above_usd'])} in total on the validator-operated venue, and the most profitable episode of the year was {gain['n_over_k_lin_text']} times the cap. What the cap does separate is where the large losses are. Episodes above it account for {usd(-T2m['losses_above_usd'])} of the {usd(-(T2m['losses_above_usd'] + T2m['losses_at_or_below_usd']))} lost on the validator-operated venue; the largest loss in an episode at or below the cap was {usd(-T2m['largest_loss_at_or_below_usd'])}. By notional, {pc(sb['notional_above_k_lin_usd'] / sb['notional_usd'], 0)} of what the vault took over from 15 December 2025 arrived in events larger than $K_{{\\rm lin}}$ ({sb['events_above_k_lin']} of {sb['events_with_book']:,} events; {sb['events_larger_than_v20']} were larger than the whole of the 20 visible levels). The static cap is a statement about what a manipulator can extract when the price is pushed and held; this year's takeovers above it were, with the exceptions below, followed by a rebound, and the vault gained.
+
+**Does the standing book overstate the cost of unwinding?** The paper treats static books as understating a manipulator's cost and would expect the same of the vault's unwind: a patient seller should pay less than the cost of walking the standing book at once. For episodes with a single takeover no larger than $V_{{20}}$, the realised slippage of the vault's closing fills against the mid price of the snapshot was compared with the cost of walking the snapshot's levels for the same size; the prediction was a median ratio below 1. **It failed.** In {T3['episodes']} such episodes the median ratio is {ratio(T3['realised_over_static']['p50'])} (realised slippage {pc(T3['realised_slippage']['p50'], 2)} at the median, static cost {pc(T3['static_slippage']['p50'], 2)}), and {pc(T3['share_below_1'], 0)} are below 1. The vault is not a patient seller, {pc(T3['closed_within_1m_share_of_size'], 0)} of the size was closed within a minute, and the book it trades into during a liquidation is not the book that stood up to ten minutes earlier: the realised figure includes the price move over that interval as well as the vault's own impact, and the two cannot be separated with one-minute books. For the venue's own book in the minutes around a liquidation, the standing book flatters the unwind. Assumption A5 concerns the spot books of the oracle venues, which the archive does not hold; this result does not test it, and it removes any presumption that static depth is a conservative guide to what the vault pays.
+
+**Manipulation-shaped events.** An event from 18 November 2025 is called manipulation-shaped if it meets five criteria fixed in advance: (C1) at least 50,000 dollars and 1 % of the market's traded notional of the previous 24 hours; (C2) within an hour the price moved against the vault, beyond the mark, by at least the larger of $2s_{{\\rm obs}}$ and 3 %; (C3) the vault's episode lost; (C4) at least 80 % of the liquidated position had been opened in the previous 72 hours; (C5) among the other accounts, the five largest openers in the direction of the later move over those 72 hours, or the five largest among those that then gained, had opened at least half the liquidated size together and realised a combined gain in the market in the following 24 hours. An event that is not manipulation-shaped is an ordinary cascade if at least five accounts were liquidated in the market within five minutes of it. Of {cl['events_in_window']:,} events, {st['all']['C1']} meet C1, {st['all']['C1_C2']} also C2, {cl['candidates_C1_C2_C3']} also C3, and **{n_ms} meet all five**; {cl['classes'].get('ordinary cascade', 0):,} are ordinary cascades and {cl['classes'].get('other', 0)} neither. An event settled by ADL has no vault episode and cannot meet C3; {st['adl_settled']['C1_C2'] + st['builder_adl_settled']['C1_C2']} such events meet C1 and C2. The {n_ms} events belong to {len(ms)} episodes:
+
+| Market | Day | Events | Notional of the episode | Largest event against one side of open interest | Vault's result | Gain of the opposing accounts, 24 h | Largest share of the liquidated account's opening volume traded against them |
+|---|---|---|---|---|---|---|---|
+{ms_rows}
+
+The fourth prediction was that every manipulation-shaped event with a book has $N>K_{{\\rm lin}}$. **It held**: {T4['above_k_lin']} of {T4['with_book']}; in {cl['T4_zero_cap']} of them $s_{{\\rm obs}}$ was not positive, so the cap is zero and the comparison is empty. The criteria describe a shape. They do not establish intent, and the archive cannot: it has no orders, so placements and cancellations are not seen, and no spot-venue books, so a push of the oracle cannot be measured. In {sum(1 for m in ms if m['linked'])} of the {len(ms)} episodes at least a quarter of the liquidated account's opening volume was traded directly against the accounts that later gained. No account is identified here.
+
+**What this establishes.** (1) The mechanism the model describes occurs: positions large against their market are handed to the vault, the price continues, and the vault loses; in a year this happened at a scale of {usd(-vc['sum_of_losses_usd'])} against {usd(vc['sum_of_gains_usd'])} gained on the other episodes. (2) The loss formula's premise, a transfer at a price beyond the mark that leaves the vault the forfeited margin, holds in {pc(t1v['share_nonnegative'], 0)} of the vault's takeovers and not in the rest. (3) The static cap computed from the venue's own book did not predict which episodes lose; it marks the sizes at which the large losses occurred, which is the weaker statement. (4) The standing book understated the vault's cost of unwinding. (5) Every manipulation-shaped event was above the static cap: {len(ms)} episodes in {len({m['coin'] for m in ms})} market{'s' if len({m['coin'] for m in ms}) != 1 else ''}, which are the vault's {len(ms)} largest losses of the year. None of this bears on the theorems, which are arithmetic given their assumptions; it bears on how far the static quantities of Section 8 describe realised outcomes, and the answer is: as a threshold for where losses can be large, not as a predictor. Under a stricter episode rule, which discards every market in which the vaults held any residual position at their first fill and leaves {fr['vault']['validator_operated']['closed_episodes']} episodes, the same two predictions fail ({fr['T2']['above_lost']} of {fr['T2']['above']} against {fr['T2']['at_or_below_lost']} of {fr['T2']['at_or_below']}; median ratio {ratio(fr['T3']['realised_over_static']['p50'])}).
+
+**Limits.** One venue and one year, in which a single day outside the tested window holds most of the backstop notional. Maximum leverage is taken as of 14 December 2026. Books are the top 20 levels once a minute, on the venue itself; $K_{{\\rm lin}}$ is an extrapolation and not the cap of Section 8, which uses spot books. Open interest comes from {R['oi_snapshots']} position snapshots and is the nearest earlier one. Results are realised profit and loss as the venue reports it on each fill. The archive is a frozen copy and was not checked against the venue.
+"""
+
+
+def reservoir_readme(R) -> str:
+    if R is None:
+        return "- **A year of backstop liquidations**: results not stored."
+    cl, V, T2, T3 = R["classes"], R["vault"]["validator_operated"], R["T2"], R["T3"]
+    vc, t1v, ce = V["closed"], R["T1"]["by_class"]["vault_takeover"], R["census"]
+    ms = cl["manipulation_shaped_episodes"]
+    return (f"- **A year of backstop liquidations** (public archive, 28 July 2025 to 17 November 2026; Section 7.2). "
+            f"{ce['all']['events']:,} backstop liquidations worth {usd(ce['all']['notional_usd'])}, "
+            f"{pc(ce['top_days_by_notional'][0]['share'], 0)} of it on 10 October 2025. A backstop liquidation is either taken over "
+            f"by the vault or closed directly against opposing traders by ADL. From 18 November 2025 the community vault took over "
+            f"{vc['takeovers']:,} positions worth {usd(vc['notional_usd'])} in {V['closed_episodes']} episodes and realised "
+            f"{usd(vc['result_usd'])}; {vc['episodes_with_loss']} episodes lost {usd(-vc['sum_of_losses_usd'])} in all, the largest "
+            f"{usd(-vc['largest_loss_usd'])}. Four comparisons were fixed before the outcomes were computed. Three failed: the "
+            f"transfer price is beyond the mark on the vault's side in {pc(t1v['share_nonnegative'])} of the vault's takeovers, not "
+            f"99 %; a static cap computed from the venue's own book does not predict which episodes lose "
+            f"({T2['above_lost']} of {T2['above']} above it against {T2['at_or_below_lost']} of {T2['at_or_below']} at or below, "
+            f"interval includes zero), although episodes above it hold {pc(T2['validator_operated']['losses_above_usd'] / (T2['validator_operated']['losses_above_usd'] + T2['validator_operated']['losses_at_or_below_usd']), 0)} of the vault's losses; "
+            f"and the standing book understated the vault's cost of unwinding (median ratio {ratio(T3['realised_over_static']['p50'])}, "
+            f"predicted below 1). One held: all {cl['classes'].get('manipulation-shaped', 0)} events that meet the five pre-set criteria of a "
+            f"manipulation-shaped event, in {len(ms)} episodes, were above that cap; they are the vault's {len(ms)} largest losses of the year. "
+            f"The criteria describe a shape and do not establish intent.")
+
+
+def reservoir_site(R):
+    if R is None:
+        return None
+    cl, V, T2, T3 = R["classes"], R["vault"]["validator_operated"], R["T2"], R["T3"]
+    vc, t1v, ce, oc = V["closed"], R["T1"]["by_class"]["vault_takeover"], R["census"], R["day_2025_10_10_vault"]
+    T2m = T2["validator_operated"]
+    ms = cl["manipulation_shaped_episodes"]
+    n_ms = cl["classes"].get("manipulation-shaped", 0)
+    paragraphs = [
+        f"Hydromancer's public archive of the venue's fills (Reservoir, CC BY 4.0) holds every liquidation from 28 July 2025 to "
+        f"17 November 2026: {ce['all']['events']:,} backstop liquidations worth {usd(ce['all']['notional_usd'])}, "
+        f"{pc(ce['top_days_by_notional'][0]['share'], 0)} of it on 10 October 2025. A backstop liquidation is settled in one of two ways: "
+        f"the community vault takes the position over, or the position is closed directly against traders on the other side by "
+        f"auto-deleveraging. On 10 October 2025 the vault took over {usd(oc['by_kind']['takeover']['usd'])} and "
+        f"{usd(oc['by_kind']['own_position_deleveraged']['usd'])} of what it held was passed on by auto-deleveraging within four minutes.",
+        f"From 18 November 2025 to 17 November 2026 the vault took over {vc['takeovers']:,} positions worth {usd(vc['notional_usd'])} "
+        f"and realised {usd(vc['result_usd'])} on them; one episode supplied {usd(vc['largest_gain_usd'])}. "
+        f"{vc['episodes_with_loss']} of {V['closed_episodes']} episodes lost, {usd(-vc['sum_of_losses_usd'])} in all.",
+        f"Four comparisons with the model were fixed before the outcomes were computed. Three failed. The vault receives a position at a "
+        f"price beyond the mark on its favourable side in {pc(t1v['share_nonnegative'])} of takeovers, not the 99 % predicted. A static cap "
+        f"computed from the venue's own order book does not predict which episodes lose: {T2['above_lost']} of {T2['above']} episodes above it "
+        f"lost against {T2['at_or_below_lost']} of {T2['at_or_below']} at or below it, a difference whose interval includes zero; the episodes "
+        f"above it do hold {pc(T2m['losses_above_usd'] / (T2m['losses_above_usd'] + T2m['losses_at_or_below_usd']), 0)} of the vault's losses. "
+        f"The standing book understated what the vault paid to unwind (median ratio {ratio(T3['realised_over_static']['p50'])}, predicted below 1). "
+        f"One held: all {n_ms} events that meet five pre-set criteria of a manipulation-shaped event were above that cap. They fall in the "
+        f"{len(ms)} episodes below, which are the vault's {len(ms)} largest losses of the year."]
+    return {"paragraphs": paragraphs, "episodes": ms,
+            "note": "The criteria describe a shape (a large fresh position, a price that kept going, a loss for the vault, gains for accounts "
+                    "positioned the other way) and do not establish intent. The archive has fills, not orders, and no spot-venue books. "
+                    "No account is identified. Method, counts and limits: Section 7.2 of the paper."}
 
 
 def tests_block() -> str:
@@ -455,8 +648,9 @@ def readme_block(t, j) -> str:
 - **Snapshot `{t['snapshot_id']}`** (books fetched {ts(t['window_start_utc'])} to {ts(t['window_end_utc'])}). Open interest exceeded the static safe cap in **{cv['above']['markets']} of {s['evaluated']}** evaluated Hyperliquid markets ({s['markets'] - s['evaluated']} of {s['markets']} not evaluated), holding {cv['above']['oi_usd'] / oi_all:.2%} of listed open interest ({cv['above']['oi_usd'] / 1e6:,.1f}M of {oi_all / 1e6:,.1f}M on one side); median ratio {ratio(s['median_ratio'])}. The cap reported is an upper bound on the static cap where public books are truncated (upper and lower bounds coincide in {bound_gap(t)['coincide']} markets). Requiring all oracle venues to be moved: {sa['exceeding']} of {sa['evaluated']}, median ratio {ratio(sa['median_ratio'])}. Requiring a strict majority and treating unobserved oracle weight as unmovable: {cv['robust']['above']} of {cv['robust']['evaluated']}, median ratio {ratio(cv['robust']['median_ratio'])}. With the starting margin at initial margin instead of the backstop threshold: {cv['s_initial']['above']} of {cv['s_initial']['evaluated']}.
 - **After fees and one hour of funding at the venue's cap** (Theorem 5): {net['exceeding']} of {net['evaluated']}, median ratio {ratio(net['median_ratio'])}. **At the highest margin tier**: {tt['exceeding_at_top_tier']} of {tt['markets_with_tiers']} tiered markets.
 - **The venue's own open-interest caps.** Not published for validator-operated markets. A market that is not on the venue's "at cap" list has a cap above its open interest, so the venue's cap is above the static safe cap in at least {vc['not_at_cap_above_K_star']} of {s['evaluated']} markets. {len(vc['at_cap'])} listed markets were on the list. On the testnet the list began at about {ca['list_listed_min_over_cap']:.1f} of the cap (not listed at {dn(ca['list_not_listed_max_over_cap'], 4)}, listed at {up(ca['list_listed_min_over_cap'], 4)}), so being on it does not mean the cap has been reached; the count of {vc['not_at_cap_above_K_star']} does not depend on that threshold. Builder-deployed exchanges publish their caps ({bs['markets']} markets, {usd(bs['oi_reported_usd'])} of reported two-sided open interest against {usd(bs['caps_sum_usd'])} of caps, none on the list). A published cap limits the two-sided figure: on the venue's testnet a market with a cap of {ca['cap']:,.0f} dollars accepted orders up to {dn(ca['largest_accepted_over_cap'], 3)} of the cap in the reported two-sided figure and refused them from {up(ca['smallest_refused_over_cap'], 3)} (one market, one day; the main network is assumed to behave the same). On that reading the fullest builder-deployed market uses {bs['utilisation_max']:.0%} of its cap and the median {bs['utilisation_median']:.0%}. The static cap cannot be computed for these markets.
-- **Correction in 0.2.1: open interest is one side.** Hyperliquid's `openInterest` field counts both sides of every contract; the model's leg is one side, so the field is halved. Version 0.2.0 read the field as one side and reported {V020['exceeding']} of {V020['evaluated']} markets (median ratio {V020['median_ratio']}), {V020['strict_exceeding']} of {V020['strict_evaluated']} on the strict reading (median {V020['strict_median_ratio']}), and {V020['net_exceeding']} of {V020['net_evaluated']} after fees (median {V020['net_median_ratio']}). The counts move little; every ratio is half what it was. For the median market the gain would have to be cancelled with probability at least {pct_dn(1 - s['median_ratio'] ** -0.5)} (was {V020['q_needed']:.0%}) for it to be inside the cap of Theorem 5. Evidence and a script that repeats the check: Section 8 of the paper and `scripts/check_oi_unit.py`.
-- This measures how little the *static* order book protects; it is not an estimate of exploitability (see Limitations). Version 0.1 reported {PREVIOUS['exceeding']} of {PREVIOUS['evaluated']} markets covering {PREVIOUS['oi_share']:.0%} of open interest; the count now covers almost all of it.
+- **Open interest is one side.** Hyperliquid's `openInterest` field counts both sides of every contract; the model's leg is one side, so every figure here uses half the field. Evidence and a script that repeats the check: Section 8 of the paper and `scripts/check_oi_unit.py`. For the median market the gain would have to be cancelled with probability at least {pct_dn(1 - s['median_ratio'] ** -0.5)} for it to be inside the cap of Theorem 5.
+{reservoir_readme(reservoir())}
+- The snapshot measures how little the *static* order book protects; it is not an estimate of exploitability (see Limitations).
 """
 
 
@@ -471,6 +665,7 @@ def main() -> int:
     lp = PROC / "oi_unit_check_lighter.json"
     ul = json.loads(lp.read_text(encoding="utf-8")) if lp.exists() else None
     md = fill(md, "SNAPSHOT", snapshot_block(t, u, ul))
+    md = fill(md, "RESERVOIR", reservoir_block(reservoir()))
     md = fill(md, "TESTS", tests_block())
     (ROOT / "paper" / "backstop_bound.md").write_text(md, encoding="utf-8", newline="\n")
     (ROOT / "paper" / "backstop_bound.tex").write_text(md_to_tex.convert(md), encoding="utf-8", newline="\n")
@@ -515,7 +710,7 @@ def main() -> int:
                                 "listed_at": up(ca["list_listed_min_over_cap"], 4)},
                    "share_not_listed_above": pct_dn(sum(r["oi_usd"] for r in t["hyperliquid"] if r.get("classification") == "above"
                                                         and not r.get("at_oi_cap")) / t["coverage"]["oi_listed_usd"], 2).replace("%", " %"),
-                   "previous": PREVIOUS,
+                   "reservoir": reservoir_site(reservoir()),
                    "jelly": {"inputs": {k: v["value"] for k, v in j["inputs"].items()}, "derived": j["derived"],
                              "event": j["event"]}}
         html = tpl.read_text(encoding="utf-8").replace(

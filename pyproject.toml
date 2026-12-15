@@ -1,6 +1,6 @@
 [project]
 name = "backstop-bound"
-version = "0.2.4"
+version = "0.3.0"
 description = "A loss bound and safe open-interest cap for liquidation-backstop vaults on perpetual futures venues"
 readme = "README.md"
 requires-python = ">=3.10"

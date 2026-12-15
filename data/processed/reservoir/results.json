@@ -1,0 +1,2102 @@
+{
+ "dataset": "Hydromancer/hyperliquid-reservoir (CC BY 4.0)",
+ "plan": "docs/EMPIRICAL_PLAN.md",
+ "census_by_class": {
+  "vault_takeover": {
+   "all": {
+    "events": 22066,
+    "fills": 22066,
+    "notional_usd": 2889418441.432412,
+    "markets": 175,
+    "days": 63,
+    "inherited_long_share_of_notional": 0.9625474515106848,
+    "isolated_share_of_events": 0.49333816731623314,
+    "size_usd": {
+     "p05": 11.617645,
+     "p25": 117.32210025,
+     "p50": 852.937115,
+     "p75": 7031.511231750001,
+     "p95": 211399.92135
+    },
+    "largest_usd": 222656075.92284,
+    "realized_pnl_of_liquidated_accounts_usd": -859198186.807912,
+    "events_of_1m_usd_or_more": 387,
+    "adl_within_1h_events": 16464,
+    "adl_within_1h_share_of_notional": 0.7745377028513966
+   },
+   "fills_window": {
+    "events": 1897,
+    "fills": 1897,
+    "notional_usd": 439880819.09576,
+    "markets": 39,
+    "days": 35,
+    "inherited_long_share_of_notional": 0.8756044658383846,
+    "isolated_share_of_events": 0.7348444913020559,
+    "size_usd": {
+     "p05": 8.63577,
+     "p25": 62.11896,
+     "p50": 403.36634,
+     "p75": 3818.40641,
+     "p95": 173162.47026199976
+    },
+    "largest_usd": 222656075.92284,
+    "realized_pnl_of_liquidated_accounts_usd": -125846134.56802602,
+    "events_of_1m_usd_or_more": 32,
+    "adl_within_1h_events": 14,
+    "adl_within_1h_share_of_notional": 0.038047683135332515
+   },
+   "day_2025_10_10": {
+    "events": 17893,
+    "fills": 17893,
+    "notional_usd": 2297689625.104215,
+    "markets": 169,
+    "days": 1,
+    "inherited_long_share_of_notional": 0.9806735621867767,
+    "isolated_share_of_events": 0.43776895992846365,
+    "size_usd": {
+     "p05": 12.069,
+     "p25": 147.02895,
+     "p50": 1033.60684,
+     "p75": 8153.4,
+     "p95": 219800.6341199993
+    },
+    "largest_usd": 88831913.54385,
+    "realized_pnl_of_liquidated_accounts_usd": -717976574.783654,
+    "events_of_1m_usd_or_more": 316,
+    "adl_within_1h_events": 16410,
+    "adl_within_1h_share_of_notional": 0.9541875230791741
+   }
+  },
+  "adl_settled": {
+   "all": {
+    "events": 3580,
+    "fills": 7991,
+    "notional_usd": 249621819.496477,
+    "markets": 100,
+    "days": 17,
+    "inherited_long_share_of_notional": 0.4788770498281064,
+    "isolated_share_of_events": 0.7494413407821229,
+    "size_usd": {
+     "p05": 7.5539250000000004,
+     "p25": 64.747525,
+     "p50": 590.34624,
+     "p75": 6334.3983800000005,
+     "p95": 156364.3054199996
+    },
+    "largest_usd": 34191142.08408,
+    "realized_pnl_of_liquidated_accounts_usd": -91484385.7211,
+    "events_of_1m_usd_or_more": 47,
+    "adl_within_1h_events": 3580,
+    "adl_within_1h_share_of_notional": 1.0
+   },
+   "fills_window": {
+    "events": 830,
+    "fills": 2061,
+    "notional_usd": 20213846.689745,
+    "markets": 5,
+    "days": 11,
+    "inherited_long_share_of_notional": 0.8558574249353447,
+    "isolated_share_of_events": 0.9867469879518073,
+    "size_usd": {
+     "p05": 4.072941,
+     "p25": 19.470879,
+     "p50": 112.33439999999999,
+     "p75": 867.6524925,
+     "p95": 24522.559382999818
+    },
+    "largest_usd": 3252512.20878,
+    "realized_pnl_of_liquidated_accounts_usd": -55637.923290000195,
+    "events_of_1m_usd_or_more": 7,
+    "adl_within_1h_events": 830,
+    "adl_within_1h_share_of_notional": 1.0
+   },
+   "day_2025_10_10": {
+    "events": 1691,
+    "fills": 3856,
+    "notional_usd": 102572451.68679601,
+    "markets": 94,
+    "days": 1,
+    "inherited_long_share_of_notional": 0.994393572558371,
+    "isolated_share_of_events": 0.47604967474866944,
+    "size_usd": {
+     "p05": 8.013045,
+     "p25": 64.82699,
+     "p50": 495.32787,
+     "p75": 4232.684635,
+     "p95": 79497.0316785
+    },
+    "largest_usd": 34191142.08408,
+    "realized_pnl_of_liquidated_accounts_usd": -36237851.550928004,
+    "events_of_1m_usd_or_more": 10,
+    "adl_within_1h_events": 1691,
+    "adl_within_1h_share_of_notional": 1.0
+   }
+  },
+  "vault_position_deleveraged": {
+   "all": {
+    "events": 902,
+    "fills": 31965,
+    "notional_usd": 2014546507.12968,
+    "markets": 159,
+    "days": 3,
+    "inherited_long_share_of_notional": 0.999724152213917,
+    "isolated_share_of_events": 0.0,
+    "size_usd": {
+     "p05": 127.79373360000002,
+     "p25": 5884.32133125,
+     "p50": 43198.2689735,
+     "p75": 342070.13650749996,
+     "p95": 6061046.210263497
+    },
+    "largest_usd": 203360713.81504,
+    "realized_pnl_of_liquidated_accounts_usd": -4403789.070117006,
+    "events_of_1m_usd_or_more": 126,
+    "adl_within_1h_events": 902,
+    "adl_within_1h_share_of_notional": 1.0
+   },
+   "fills_window": {
+    "events": 1,
+    "fills": 463,
+    "notional_usd": 8931126.239308,
+    "markets": 1,
+    "days": 1,
+    "inherited_long_share_of_notional": 1.0,
+    "isolated_share_of_events": 0.0,
+    "size_usd": {
+     "p05": 8931126.239308,
+     "p25": 8931126.239308,
+     "p50": 8931126.239308,
+     "p75": 8931126.239308,
+     "p95": 8931126.239308
+    },
+    "largest_usd": 8931126.239308,
+    "realized_pnl_of_liquidated_accounts_usd": -1166157.3189309998,
+    "events_of_1m_usd_or_more": 1,
+    "adl_within_1h_events": 1,
+    "adl_within_1h_share_of_notional": 1.0
+   },
+   "day_2025_10_10": {
+    "events": 900,
+    "fills": 31166,
+    "notional_usd": 1984323116.530642,
+    "markets": 159,
+    "days": 1,
+    "inherited_long_share_of_notional": 0.9997199507533205,
+    "isolated_share_of_events": 0.0,
+    "size_usd": {
+     "p05": 127.59201375,
+     "p25": 5845.720395,
+     "p50": 43107.857843499994,
+     "p75": 339922.220938,
+     "p95": 5674721.1657909835
+    },
+    "largest_usd": 203360713.81504,
+    "realized_pnl_of_liquidated_accounts_usd": 2074453.025299993,
+    "events_of_1m_usd_or_more": 124,
+    "adl_within_1h_events": 900,
+    "adl_within_1h_share_of_notional": 1.0
+   }
+  },
+  "builder_liquidator_takeover": {
+   "all": {
+    "events": 1770,
+    "fills": 1770,
+    "notional_usd": 49922043.849808,
+    "markets": 32,
+    "days": 42,
+    "inherited_long_share_of_notional": 0.8542038379024421,
+    "isolated_share_of_events": 0.867231638418079,
+    "size_usd": {
+     "p05": 9.765009000000001,
+     "p25": 89.35395,
+     "p50": 481.023525,
+     "p75": 2592.0279375,
+     "p95": 54364.99167499997
+    },
+    "largest_usd": 5549844.23217,
+    "realized_pnl_of_liquidated_accounts_usd": -9363131.85742,
+    "events_of_1m_usd_or_more": 11,
+    "adl_within_1h_events": 458,
+    "adl_within_1h_share_of_notional": 0.6021415407864878
+   },
+   "fills_window": {
+    "events": 1770,
+    "fills": 1770,
+    "notional_usd": 49922043.849808,
+    "markets": 32,
+    "days": 42,
+    "inherited_long_share_of_notional": 0.8542038379024421,
+    "isolated_share_of_events": 0.867231638418079,
+    "size_usd": {
+     "p05": 9.765009000000001,
+     "p25": 89.35395,
+     "p50": 481.023525,
+     "p75": 2592.0279375,
+     "p95": 54364.99167499997
+    },
+    "largest_usd": 5549844.23217,
+    "realized_pnl_of_liquidated_accounts_usd": -9363131.85742,
+    "events_of_1m_usd_or_more": 11,
+    "adl_within_1h_events": 458,
+    "adl_within_1h_share_of_notional": 0.6021415407864878
+   },
+   "day_2025_10_10": {
+    "events": 0,
+    "fills": 0,
+    "notional_usd": 0,
+    "markets": 0,
+    "days": 0,
+    "inherited_long_share_of_notional": null,
+    "isolated_share_of_events": null,
+    "size_usd": {
+     "p05": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p95": null
+    },
+    "largest_usd": null,
+    "realized_pnl_of_liquidated_accounts_usd": 0,
+    "events_of_1m_usd_or_more": 0,
+    "adl_within_1h_events": 0,
+    "adl_within_1h_share_of_notional": null
+   }
+  },
+  "builder_adl_settled": {
+   "all": {
+    "events": 2031,
+    "fills": 4772,
+    "notional_usd": 90007240.740404,
+    "markets": 95,
+    "days": 94,
+    "inherited_long_share_of_notional": 0.7980097197405277,
+    "isolated_share_of_events": 0.9876907927129492,
+    "size_usd": {
+     "p05": 9.069045500000001,
+     "p25": 87.8371515,
+     "p50": 599.184978,
+     "p75": 4221.701789999999,
+     "p95": 69608.38631999999
+    },
+    "largest_usd": 24613926.36379,
+    "realized_pnl_of_liquidated_accounts_usd": -8410817.662780002,
+    "events_of_1m_usd_or_more": 14,
+    "adl_within_1h_events": 2031,
+    "adl_within_1h_share_of_notional": 1.0
+   },
+   "fills_window": {
+    "events": 2031,
+    "fills": 4772,
+    "notional_usd": 90007240.740404,
+    "markets": 95,
+    "days": 94,
+    "inherited_long_share_of_notional": 0.7980097197405277,
+    "isolated_share_of_events": 0.9876907927129492,
+    "size_usd": {
+     "p05": 9.069045500000001,
+     "p25": 87.8371515,
+     "p50": 599.184978,
+     "p75": 4221.701789999999,
+     "p95": 69608.38631999999
+    },
+    "largest_usd": 24613926.36379,
+    "realized_pnl_of_liquidated_accounts_usd": -8410817.662780002,
+    "events_of_1m_usd_or_more": 14,
+    "adl_within_1h_events": 2031,
+    "adl_within_1h_share_of_notional": 1.0
+   },
+   "day_2025_10_10": {
+    "events": 0,
+    "fills": 0,
+    "notional_usd": 0,
+    "markets": 0,
+    "days": 0,
+    "inherited_long_share_of_notional": null,
+    "isolated_share_of_events": null,
+    "size_usd": {
+     "p05": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p95": null
+    },
+    "largest_usd": null,
+    "realized_pnl_of_liquidated_accounts_usd": 0,
+    "events_of_1m_usd_or_more": 0,
+    "adl_within_1h_events": 0,
+    "adl_within_1h_share_of_notional": null
+   }
+  }
+ },
+ "census": {
+  "all": {
+   "events": 30349,
+   "fills": 68564,
+   "notional_usd": 5293516052.648781,
+   "markets": 286,
+   "days": 169,
+   "inherited_long_share_of_notional": 0.9500682572732452,
+   "isolated_share_of_events": 0.5637747536986392,
+   "size_usd": {
+    "p05": 10.761584000000001,
+    "p25": 111.4354,
+    "p50": 838.3466,
+    "p75": 7308.13492,
+    "p95": 235967.58286599995
+   },
+   "largest_usd": 222656075.92284,
+   "realized_pnl_of_liquidated_accounts_usd": -972860311.119329,
+   "events_of_1m_usd_or_more": 585,
+   "adl_within_1h_events": 23435,
+   "adl_within_1h_share_of_notional": 0.8731812995372238
+  },
+  "fills_window": {
+   "events": 6529,
+   "fills": 10963,
+   "notional_usd": 608955076.615025,
+   "markets": 146,
+   "days": 137,
+   "inherited_long_share_of_notional": 0.8635500076385407,
+   "isolated_share_of_events": 0.881298820646347,
+   "size_usd": {
+    "p05": 8.19291,
+    "p25": 62.371323,
+    "p50": 415.571304,
+    "p75": 3023.9545,
+    "p95": 85453.6246386
+   },
+   "largest_usd": 222656075.92284,
+   "realized_pnl_of_liquidated_accounts_usd": -144841879.33044702,
+   "events_of_1m_usd_or_more": 65,
+   "adl_within_1h_events": 3334,
+   "adl_within_1h_share_of_notional": 0.27251402027405724
+  },
+  "before_fills_window": {
+   "events": 23820,
+   "fills": 57601,
+   "notional_usd": 4684560976.033756,
+   "markets": 176,
+   "days": 32,
+   "inherited_long_share_of_notional": 0.9613149306764603,
+   "isolated_share_of_events": 0.4767422334172964,
+   "size_usd": {
+    "p05": 12.378245000000001,
+    "p25": 132.568275,
+    "p50": 1033.93759,
+    "p75": 9323.45766,
+    "p95": 283827.63664999994
+   },
+   "largest_usd": 203360713.81504,
+   "realized_pnl_of_liquidated_accounts_usd": -828018431.788882,
+   "events_of_1m_usd_or_more": 520,
+   "adl_within_1h_events": 20101,
+   "adl_within_1h_share_of_notional": 0.9512631925759033
+  },
+  "validator_operated": {
+   "events": 26548,
+   "fills": 62022,
+   "notional_usd": 5153586768.058569,
+   "markets": 182,
+   "days": 75,
+   "inherited_long_share_of_notional": 0.9536525797991208,
+   "isolated_share_of_events": 0.5111119481693536,
+   "size_usd": {
+    "p05": 10.990615200000004,
+    "p25": 115.80795499999999,
+    "p50": 906.19173,
+    "p75": 8268.884212500001,
+    "p95": 270937.97475149966
+   },
+   "largest_usd": 222656075.92284,
+   "realized_pnl_of_liquidated_accounts_usd": -955086361.5991291,
+   "events_of_1m_usd_or_more": 560,
+   "adl_within_1h_events": 20946,
+   "adl_within_1h_share_of_notional": 0.8735919373150864
+  },
+  "builder_deployed": {
+   "events": 3801,
+   "fills": 6542,
+   "notional_usd": 139929284.590212,
+   "markets": 104,
+   "days": 109,
+   "inherited_long_share_of_notional": 0.8180578836341393,
+   "isolated_share_of_events": 0.9315969481715338,
+   "size_usd": {
+    "p05": 9.369369,
+    "p25": 87.98981,
+    "p50": 532.1624,
+    "p75": 3348.073752,
+    "p95": 59418.0048
+   },
+   "largest_usd": 24613926.36379,
+   "realized_pnl_of_liquidated_accounts_usd": -17773949.5202,
+   "events_of_1m_usd_or_more": 25,
+   "adl_within_1h_events": 2489,
+   "adl_within_1h_share_of_notional": 0.8580575359543907
+  },
+  "day_2025_10_10": {
+   "events": 20484,
+   "fills": 52915,
+   "notional_usd": 4384585193.321653,
+   "markets": 171,
+   "days": 1,
+   "inherited_long_share_of_notional": 0.9896143131339151,
+   "isolated_share_of_events": 0.42169498144893575,
+   "size_usd": {
+    "p05": 11.616787000000002,
+    "p25": 147.31480499999998,
+    "p50": 1100.156274,
+    "p75": 9488.088251000001,
+    "p95": 283905.2950499999
+   },
+   "largest_usd": 203360713.81504,
+   "realized_pnl_of_liquidated_accounts_usd": -752139973.3092821,
+   "events_of_1m_usd_or_more": 450,
+   "adl_within_1h_events": 19001,
+   "adl_within_1h_share_of_notional": 0.9759925173579387
+  },
+  "first": "2025-07-28",
+  "last": "2026-11-15",
+  "by_venue": {
+   "hyperliquid": {
+    "events": 26548,
+    "notional_usd": 5153586768.058555
+   },
+   "xyz": {
+    "events": 3268,
+    "notional_usd": 133518067.0331222
+   },
+   "flx": {
+    "events": 54,
+    "notional_usd": 2661071.1646600007
+   },
+   "para": {
+    "events": 164,
+    "notional_usd": 1486401.9335869995
+   },
+   "km": {
+    "events": 46,
+    "notional_usd": 806880.2209299998
+   },
+   "cash": {
+    "events": 14,
+    "notional_usd": 588303.441401
+   },
+   "hyna": {
+    "events": 95,
+    "notional_usd": 491821.2092920001
+   },
+   "vntl": {
+    "events": 136,
+    "notional_usd": 299211.02983000013
+   },
+   "io": {
+    "events": 24,
+    "notional_usd": 77528.55738999999
+   }
+  },
+  "top_days_by_notional": [
+   {
+    "day": "2025-10-10",
+    "notional_usd": 4384585193.321667,
+    "share": 0.828293548128129
+   },
+   {
+    "day": "2026-01-31",
+    "notional_usd": 225100572.52699903,
+    "share": 0.042523829206933775
+   },
+   {
+    "day": "2025-08-26",
+    "notional_usd": 125275458.46261002,
+    "share": 0.023665831408960104
+   },
+   {
+    "day": "2026-11-08",
+    "notional_usd": 87467820.0704,
+    "share": 0.016523576995035778
+   },
+   {
+    "day": "2025-09-22",
+    "notional_usd": 67085711.67348398,
+    "share": 0.012673185649435311
+   }
+  ],
+  "relative_size_fills_window": {
+   "n_over_volume_24h": {
+    "p05": 2.0467839320746744e-08,
+    "p25": 4.851299894489361e-07,
+    "p50": 5.800401636141076e-06,
+    "p75": 8.009326201600085e-05,
+    "p95": 0.004841577678090837
+   },
+   "with_volume": 6529,
+   "n_over_open_interest": {
+    "p05": 4.397853295098642e-08,
+    "p25": 1.5038781923451905e-06,
+    "p50": 1.6772851478955636e-05,
+    "p75": 0.0002890627266323587,
+    "p95": 0.016192390703502795
+   },
+   "with_open_interest": 4943,
+   "events_above_1pct_of_open_interest": 319,
+   "events_above_10pct_of_open_interest": 76
+  }
+ },
+ "T1": {
+  "events": 30349,
+  "s_obs_nonnegative": 23371,
+  "share_nonnegative": 0.7700747965336584,
+  "s_obs_zero": 20,
+  "s_obs": {
+   "p05": -0.03392644290446938,
+   "p25": 0.0024055489964581143,
+   "p50": 0.013706413301662763,
+   "p75": 0.029703145098237068,
+   "p95": 0.07739018469656989
+  },
+  "events_with_threshold": 29350,
+  "isolated_with_threshold": 16544,
+  "isolated_within_1_05_b": 15471,
+  "share_isolated_within_1_05_b": 0.9351426499032882,
+  "isolated_s_over_b": {
+   "p05": -0.7502629426200711,
+   "p25": -0.14713094654242137,
+   "p50": 0.6481007565002829,
+   "p75": 0.8655120549313482,
+   "p95": 1.4467264013946144
+  },
+  "cross_with_threshold": 12806,
+  "cross_within_1_05_b": 11020,
+  "cross_s_over_b": {
+   "p05": -0.6418492600665386,
+   "p25": 0.2733054509734787,
+   "p50": 0.6646201180946767,
+   "p75": 0.9284182002935402,
+   "p95": 1.623766743010497
+  },
+  "notional_weighted_s_obs": 0.005993324484405225,
+  "forfeited_margin_usd": 31725759.366932034,
+  "prediction": "share_nonnegative >= 0.99 and share_isolated_within_1_05_b >= 0.95",
+  "passed": false,
+  "by_class": {
+   "vault_takeover": {
+    "events": 22066,
+    "share_nonnegative": 0.9676425269645609,
+    "s_obs": {
+     "p05": 0.002364354988275197,
+     "p25": 0.009842783074092644,
+     "p50": 0.022292718471868016,
+     "p75": 0.032903648462015905,
+     "p95": 0.09507243598590136
+    },
+    "isolated_with_threshold": 10655,
+    "share_isolated_within_1_05_b": 0.8992961051149695,
+    "isolated_s_over_b": {
+     "p05": 0.05829927330823614,
+     "p25": 0.5164191115488794,
+     "p50": 0.7464809277222594,
+     "p75": 0.9158084337146388,
+     "p95": 1.5858849045745234
+    },
+    "cross_with_threshold": 10864,
+    "cross_s_over_b": {
+     "p05": 0.08758345367698751,
+     "p25": 0.42906413927138976,
+     "p50": 0.7441753745022539,
+     "p75": 0.9569350878397636,
+     "p95": 1.6601935833847525
+    },
+    "share_cross_within_1_05_b": 0.8361561119293078,
+    "notional_weighted_s_obs": 0.017635950406511575,
+    "forfeited_margin_usd": 50957640.336761996
+   },
+   "adl_settled": {
+    "events": 3580,
+    "share_nonnegative": 0.0111731843575419,
+    "s_obs": {
+     "p05": -0.10035975110781734,
+     "p25": -0.05238509399879576,
+     "p50": -0.02601132306891623,
+     "p75": -0.012063085128299155,
+     "p95": -0.0031100019197542713
+    },
+    "isolated_with_threshold": 2678,
+    "share_isolated_within_1_05_b": 1.0,
+    "isolated_s_over_b": {
+     "p05": -1.7085401205535429,
+     "p25": -0.899266692396763,
+     "p50": -0.42884587926006823,
+     "p75": -0.19884726224784138,
+     "p95": -0.06388384754990953
+    },
+    "cross_with_threshold": 888,
+    "cross_s_over_b": {
+     "p05": -2.76187790779642,
+     "p25": -1.286489279256004,
+     "p50": -0.7537176206100928,
+     "p75": -0.37320023037051253,
+     "p95": -0.022798517230927642
+    },
+    "share_cross_within_1_05_b": 0.9966216216216216,
+    "notional_weighted_s_obs": -0.019421564251815814,
+    "forfeited_margin_usd": -4848046.206005998
+   },
+   "vault_position_deleveraged": {
+    "events": 902,
+    "share_nonnegative": 0.22838137472283815,
+    "s_obs": {
+     "p05": -0.05079693781458026,
+     "p25": -0.021688891343443043,
+     "p50": -0.009707017874392692,
+     "p75": -0.000752322384918552,
+     "p95": 0.019090102030019682
+    },
+    "isolated_with_threshold": 0,
+    "share_isolated_within_1_05_b": null,
+    "isolated_s_over_b": {
+     "p05": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p95": null
+    },
+    "cross_with_threshold": 819,
+    "cross_s_over_b": {
+     "p05": -0.9944698386429308,
+     "p25": -0.428244414396894,
+     "p50": -0.1518451300665443,
+     "p75": -0.013940075331127857,
+     "p95": 0.2719328435926273
+    },
+    "share_cross_within_1_05_b": 0.9975579975579976,
+    "notional_weighted_s_obs": -0.007417826910868644,
+    "forfeited_margin_usd": -14943557.29378297
+   },
+   "builder_liquidator_takeover": {
+    "events": 1770,
+    "share_nonnegative": 1.0,
+    "s_obs": {
+     "p05": 0.010563319530710888,
+     "p25": 0.01316304151137211,
+     "p50": 0.01599460542092361,
+     "p75": 0.023706662092960636,
+     "p95": 0.029253468993068205
+    },
+    "isolated_with_threshold": 1492,
+    "share_isolated_within_1_05_b": 1.0,
+    "isolated_s_over_b": {
+     "p05": 0.704031027466933,
+     "p25": 0.707740820372882,
+     "p50": 0.8098847123002353,
+     "p75": 0.8902076342733922,
+     "p95": 0.9766004016776539
+    },
+    "cross_with_threshold": 223,
+    "cross_s_over_b": {
+     "p05": 0.692449828762423,
+     "p25": 0.707182755319428,
+     "p50": 0.7767279595930036,
+     "p75": 0.9484638702119284,
+     "p95": 0.9829990526615002
+    },
+    "share_cross_within_1_05_b": 0.9955156950672646,
+    "notional_weighted_s_obs": 0.02060187407290931,
+    "forfeited_margin_usd": 1028487.6608560011
+   },
+   "builder_adl_settled": {
+    "events": 2031,
+    "share_nonnegative": 0.0014771048744460858,
+    "s_obs": {
+     "p05": -0.010101173265274243,
+     "p25": -0.009897963083272945,
+     "p50": -0.005017844777073495,
+     "p75": -0.004904364884747379,
+     "p95": -0.0004996216265445272
+    },
+    "isolated_with_threshold": 1719,
+    "share_isolated_within_1_05_b": 1.0,
+    "isolated_s_over_b": {
+     "p05": -0.6060841162824966,
+     "p25": -0.3014943633662507,
+     "p50": -0.2970255466224698,
+     "p75": -0.14773846503523122,
+     "p95": -0.01967358274722627
+    },
+    "cross_with_threshold": 12,
+    "cross_s_over_b": {
+     "p05": -0.6366065616094697,
+     "p25": -0.6060642754275161,
+     "p50": -0.42893007622067636,
+     "p75": -0.27857721148340286,
+     "p95": -0.08182867413826259
+    },
+    "share_cross_within_1_05_b": 1.0,
+    "notional_weighted_s_obs": -0.00520808245026633,
+    "forfeited_margin_usd": -468765.13089699467
+   }
+  }
+ },
+ "markouts": {
+  "px_1m": {
+   "events": 6518,
+   "below_entry_events": 3632,
+   "below_entry_share_of_events": 0.5572261429886468,
+   "below_entry_share_of_notional": 0.19849019583510216,
+   "move_against_vault_from_mark": {
+    "p05": -0.09366428045761682,
+    "p25": -0.012697683103750412,
+    "p50": 0.007826257092545322,
+    "p75": 0.06798772699429488,
+    "p95": 0.1381420644948635
+   },
+   "mark_to_market_vs_entry_usd": 18412399.225506995
+  },
+  "px_1h": {
+   "events": 6493,
+   "below_entry_events": 2290,
+   "below_entry_share_of_events": 0.3526875096257508,
+   "below_entry_share_of_notional": 0.16370797173559762,
+   "move_against_vault_from_mark": {
+    "p05": -0.23439186381392899,
+    "p25": -0.07749642993974448,
+    "p50": -0.011381475667189975,
+    "p75": 0.03585783317526967,
+    "p95": 0.12725995257393072
+   },
+   "mark_to_market_vs_entry_usd": 30557874.190806992
+  },
+  "px_24h": {
+   "events": 6285,
+   "below_entry_events": 2183,
+   "below_entry_share_of_events": 0.3473349244232299,
+   "below_entry_share_of_notional": 0.22182468190271556,
+   "move_against_vault_from_mark": {
+    "p05": -0.2557192982456141,
+    "p25": -0.0559924504561182,
+    "p50": -0.017431774910090864,
+    "p75": 0.039577023766747196,
+    "p95": 0.22652871621621629
+   },
+   "mark_to_market_vs_entry_usd": 12173719.81791701
+  },
+  "by_class": {
+   "vault_takeover": {
+    "px_1m": {
+     "events": 1897,
+     "below_entry_share_of_events": 0.0632577754348972,
+     "below_entry_share_of_notional": 0.029672957030416728,
+     "move_against_vault_from_mark": {
+      "p05": -0.08238737773970153,
+      "p25": -0.028378378378378467,
+      "p50": -0.012697683103750412,
+      "p75": -0.006006412861852382,
+      "p95": 0.01966066346592516
+     },
+     "mark_to_market_vs_entry_usd": 17270467.58027599
+    },
+    "px_1h": {
+     "events": 1897,
+     "below_entry_share_of_events": 0.1555086979441223,
+     "below_entry_share_of_notional": 0.09352848884976436,
+     "move_against_vault_from_mark": {
+      "p05": -0.1282000361076007,
+      "p25": -0.04049145299145304,
+      "p50": -0.017511771802155865,
+      "p75": -1.4516527066064715e-05,
+      "p95": 0.03585783317526988
+     },
+     "mark_to_market_vs_entry_usd": 19808283.35582899
+    },
+    "px_24h": {
+     "events": 1897,
+     "below_entry_share_of_events": 0.35687928307854505,
+     "below_entry_share_of_notional": 0.16478487429891367,
+     "move_against_vault_from_mark": {
+      "p05": -0.10626726821249946,
+      "p25": -0.03442197522401233,
+      "p50": -0.008522727272727272,
+      "p75": 0.040530364154698545,
+      "p95": 0.05360343948116301
+     },
+     "mark_to_market_vs_entry_usd": 10648441.942767011
+    }
+   },
+   "adl_settled": {
+    "px_1m": {
+     "events": 830,
+     "below_entry_share_of_events": 0.6927710843373494,
+     "below_entry_share_of_notional": 0.8986572661256864,
+     "move_against_vault_from_mark": {
+      "p05": -0.21696634965946285,
+      "p25": -0.09366428045761682,
+      "p50": -0.008908857906032517,
+      "p75": 0.01669716950384854,
+      "p95": 0.5432333333333332
+     },
+     "mark_to_market_vs_entry_usd": -487900.0767100002
+    },
+    "px_1h": {
+     "events": 830,
+     "below_entry_share_of_events": 0.22289156626506024,
+     "below_entry_share_of_notional": 0.7910388238595923,
+     "move_against_vault_from_mark": {
+      "p05": -0.6739279981655584,
+      "p25": -0.3383801383801385,
+      "p50": -0.2030983903752129,
+      "p75": -0.1456433929601846,
+      "p95": 0.06225392561026462
+     },
+     "mark_to_market_vs_entry_usd": 38266.98742500139
+    },
+    "px_24h": {
+     "events": 684,
+     "below_entry_share_of_events": 0.26608187134502925,
+     "below_entry_share_of_notional": 0.8282096943352519,
+     "move_against_vault_from_mark": {
+      "p05": -0.6106913756236637,
+      "p25": -0.3038350386628133,
+      "p50": -0.25571929824561396,
+      "p75": -0.028239689965569057,
+      "p95": 0.09750674924567254
+     },
+     "mark_to_market_vs_entry_usd": -987369.8097189998
+    }
+   },
+   "vault_position_deleveraged": {
+    "px_1m": {
+     "events": 1,
+     "below_entry_share_of_events": 1.0,
+     "below_entry_share_of_notional": 1.0,
+     "move_against_vault_from_mark": {
+      "p05": 0.022755546340452026,
+      "p25": 0.022755546340452026,
+      "p50": 0.022755546340452026,
+      "p75": 0.022755546340452026,
+      "p95": 0.022755546340452026
+     },
+     "mark_to_market_vs_entry_usd": -204158.54610899987
+    },
+    "px_1h": {
+     "events": 1,
+     "below_entry_share_of_events": 1.0,
+     "below_entry_share_of_notional": 1.0,
+     "move_against_vault_from_mark": {
+      "p05": 0.03794318888658522,
+      "p25": 0.03794318888658522,
+      "p50": 0.03794318888658522,
+      "p75": 0.03794318888658522,
+      "p95": 0.03794318888658522
+     },
+     "mark_to_market_vs_entry_usd": -339801.2989660006
+    },
+    "px_24h": {
+     "events": 1,
+     "below_entry_share_of_events": 1.0,
+     "below_entry_share_of_notional": 1.0,
+     "move_against_vault_from_mark": {
+      "p05": 0.09620568111134159,
+      "p25": 0.09620568111134159,
+      "p50": 0.09620568111134159,
+      "p75": 0.09620568111134159,
+      "p95": 0.09620568111134159
+     },
+     "mark_to_market_vs_entry_usd": -860150.9720420006
+    }
+   },
+   "builder_liquidator_takeover": {
+    "px_1m": {
+     "events": 1768,
+     "below_entry_share_of_events": 0.7437782805429864,
+     "below_entry_share_of_notional": 0.6310573012891416,
+     "move_against_vault_from_mark": {
+      "p05": -0.0037447215361327973,
+      "p25": 0.015809217577706355,
+      "p50": 0.04504005415886261,
+      "p75": 0.08931669134757768,
+      "p95": 0.11591948764867348
+     },
+     "mark_to_market_vs_entry_usd": -729311.106674999
+    },
+    "px_1h": {
+     "events": 1752,
+     "below_entry_share_of_events": 0.4560502283105023,
+     "below_entry_share_of_notional": 0.30110597882584567,
+     "move_against_vault_from_mark": {
+      "p05": -0.1504701970470992,
+      "p25": -0.036045033593608125,
+      "p50": 0.011062762740615089,
+      "p75": 0.04433394618084567,
+      "p95": 0.10897361385563176
+     },
+     "mark_to_market_vs_entry_usd": 3942488.1761539984
+    },
+    "px_24h": {
+     "events": 1743,
+     "below_entry_share_of_events": 0.32644865174985654,
+     "below_entry_share_of_notional": 0.4480903759482856,
+     "move_against_vault_from_mark": {
+      "p05": -0.07024635435648124,
+      "p25": -0.019823062662671215,
+      "p50": 0.00047099010920782395,
+      "p75": 0.08849500690363807,
+      "p95": 0.24264791351854004
+     },
+     "mark_to_market_vs_entry_usd": -410.6615050004329
+    }
+   },
+   "builder_adl_settled": {
+    "px_1m": {
+     "events": 2022,
+     "below_entry_share_of_events": 0.8016815034619189,
+     "below_entry_share_of_notional": 0.5468497210084081,
+     "move_against_vault_from_mark": {
+      "p05": -0.027145416411780122,
+      "p25": 0.002589019307350249,
+      "p50": 0.037728449290140534,
+      "p75": 0.08088516202965468,
+      "p95": 0.15710239976151436
+     },
+     "mark_to_market_vs_entry_usd": 2563301.3747250023
+    },
+    "px_1h": {
+     "events": 2013,
+     "below_entry_share_of_events": 0.50173869846001,
+     "below_entry_share_of_notional": 0.20663788266422456,
+     "move_against_vault_from_mark": {
+      "p05": -0.10234337637494018,
+      "p25": -0.06461173502186618,
+      "p50": -0.0027057818285388456,
+      "p75": 0.06612444082960561,
+      "p95": 0.17281602810614688
+     },
+     "mark_to_market_vs_entry_usd": 7108636.970365004
+    },
+    "px_24h": {
+     "events": 1960,
+     "below_entry_share_of_events": 0.3846938775510204,
+     "below_entry_share_of_notional": 0.1680134157869798,
+     "move_against_vault_from_mark": {
+      "p05": -0.1658291457286432,
+      "p25": -0.0777777136227707,
+      "p50": -0.0386832152559527,
+      "p75": 0.050529162965990096,
+      "p95": 0.28819875776397486
+     },
+     "mark_to_market_vs_entry_usd": 3373209.3184160013
+    }
+   }
+  }
+ },
+ "other_side": {
+  "window": "2025-11-18 to the end of the archive (the other side is only in the fills)",
+  "by_venue_and_kind": {
+   "builder-deployed | adl": {
+    "accounts": 2726,
+    "fills": 4772,
+    "usd": 90318059.14693905,
+    "reducing_fills": 4772,
+    "largest_account_usd": 0.0
+   },
+   "builder-deployed | other account": {
+    "accounts": 7,
+    "fills": 1770,
+    "usd": 49080691.29897187,
+    "reducing_fills": 1,
+    "largest_account_usd": 0.0
+   },
+   "cash | adl": {
+    "accounts": 15,
+    "fills": 17,
+    "usd": 298089.068057,
+    "reducing_fills": 17,
+    "largest_account_usd": 225164.61947
+   },
+   "cash | other account": {
+    "accounts": 1,
+    "fills": 8,
+    "usd": 292579.535009,
+    "reducing_fills": 0,
+    "largest_account_usd": 292579.535009
+   },
+   "flx | adl": {
+    "accounts": 288,
+    "fills": 333,
+    "usd": 2646681.4479339994,
+    "reducing_fills": 333,
+    "largest_account_usd": 159518.8098
+   },
+   "flx | other account": {
+    "accounts": 1,
+    "fills": 3,
+    "usd": 6892.667679,
+    "reducing_fills": 0,
+    "largest_account_usd": 6892.667679
+   },
+   "hyna | adl": {
+    "accounts": 104,
+    "fills": 163,
+    "usd": 319040.4408960001,
+    "reducing_fills": 163,
+    "largest_account_usd": 89980.60057999998
+   },
+   "hyna | other account": {
+    "accounts": 1,
+    "fills": 31,
+    "usd": 172415.83701399996,
+    "reducing_fills": 0,
+    "largest_account_usd": 172415.83701399996
+   },
+   "hyperliquid | adl": {
+    "accounts": 1561,
+    "fills": 2524,
+    "usd": 29605800.11562401,
+    "reducing_fills": 2524,
+    "largest_account_usd": 2894087.516782
+   },
+   "hyperliquid | listed child vault": {
+    "accounts": 4,
+    "fills": 1897,
+    "usd": 436142861.43585974,
+    "reducing_fills": 2,
+    "largest_account_usd": 349017931.88842475
+   },
+   "io | adl": {
+    "accounts": 7,
+    "fills": 10,
+    "usd": 33564.17456,
+    "reducing_fills": 10,
+    "largest_account_usd": 30427.371300000003
+   },
+   "io | other account": {
+    "accounts": 1,
+    "fills": 18,
+    "usd": 43786.07104200001,
+    "reducing_fills": 0,
+    "largest_account_usd": 43786.07104200001
+   },
+   "km | adl": {
+    "accounts": 24,
+    "fills": 43,
+    "usd": 28710.955443,
+    "reducing_fills": 43,
+    "largest_account_usd": 7192.69718
+   },
+   "km | other account": {
+    "accounts": 1,
+    "fills": 13,
+    "usd": 789568.423765,
+    "reducing_fills": 0,
+    "largest_account_usd": 789568.423765
+   },
+   "para | adl": {
+    "accounts": 156,
+    "fills": 287,
+    "usd": 1452753.8308709993,
+    "reducing_fills": 287,
+    "largest_account_usd": 171852.854619
+   },
+   "para | other account": {
+    "accounts": 1,
+    "fills": 24,
+    "usd": 21822.680526000004,
+    "reducing_fills": 0,
+    "largest_account_usd": 21822.680526000004
+   },
+   "validator-operated | adl": {
+    "accounts": 1561,
+    "fills": 2524,
+    "usd": 29605800.11562401,
+    "reducing_fills": 2524,
+    "largest_account_usd": 0.0
+   },
+   "validator-operated | listed child vault": {
+    "accounts": 4,
+    "fills": 1897,
+    "usd": 436142861.43585974,
+    "reducing_fills": 2,
+    "largest_account_usd": 0.0
+   },
+   "vntl | adl": {
+    "accounts": 44,
+    "fills": 166,
+    "usd": 297875.24096,
+    "reducing_fills": 166,
+    "largest_account_usd": 143652.46404000005
+   },
+   "xyz | adl": {
+    "accounts": 2088,
+    "fills": 3753,
+    "usd": 85241343.98821804,
+    "reducing_fills": 3753,
+    "largest_account_usd": 5605149.728640002
+   },
+   "xyz | other account": {
+    "accounts": 1,
+    "fills": 1673,
+    "usd": 47753626.08393687,
+    "reducing_fills": 1,
+    "largest_account_usd": 47753626.08393687
+   }
+  },
+  "vault_set_validator_operated": [
+   "0x2e3d94f0562703b25c83308a05046ddaf9a8dd14",
+   "0x2ed5c4484ea3ff8b57d5f2fb152a40d9f2b68308",
+   "0x5e177e5e39c0f4e421f5865a6d8beed8d921cb70",
+   "0xb0a55f13d22f66e6d495ac98113841b2326e9540"
+  ],
+  "vault_set_share_of_listed_child_vault_notional": 1.0,
+  "validator_operated_other_accounts": 0,
+  "how": "the other side (is_liquidation = false) of fills with liquidation_method = 'backstop'; 'adl' where that row's direction is Auto-Deleveraging (its trade id is in the ADL table); 'listed child vault' where the address is a childAddress of the community vault in the public vaultDetails response"
+ },
+ "size_against_book": {
+  "all": {
+   "events_with_book": 6057,
+   "events_in_book_period": 6096,
+   "n_over_v20": {
+    "p05": 2.3827292279247633e-05,
+    "p25": 0.0004197370783850141,
+    "p50": 0.0035212613401610494,
+    "p75": 0.03032634704821491,
+    "p95": 0.8514472852932329
+   },
+   "events_larger_than_v20": 274,
+   "n_over_k_lin": {
+    "p05": 2.04847329047725e-06,
+    "p25": 0.0001148081766933498,
+    "p50": 1.3467132260929564,
+    "p75": 1e+18,
+    "p95": 1e+18
+   },
+   "events_above_k_lin": 3036,
+   "notional_above_k_lin_usd": 490666146.010256,
+   "notional_usd": 565585183.182307
+  },
+  "vault_takeover": {
+   "events_with_book": 1498,
+   "events_in_book_period": 1498,
+   "n_over_v20": {
+    "p05": 8.895836536018284e-06,
+    "p25": 0.00012828974252934326,
+    "p50": 0.0010258238437875966,
+    "p75": 0.012546278032058173,
+    "p95": 0.7025485633301854
+   },
+   "events_larger_than_v20": 64,
+   "n_over_k_lin": {
+    "p05": 5.504723665427873e-07,
+    "p25": 1.220965076848951e-05,
+    "p50": 0.00019618795269531823,
+    "p75": 0.007261381898369988,
+    "p95": 1e+18
+   },
+   "events_above_k_lin": 216,
+   "notional_above_k_lin_usd": 359882705.6475,
+   "notional_usd": 397537895.454508
+  },
+  "adl_settled": {
+   "events_with_book": 809,
+   "events_in_book_period": 809,
+   "n_over_v20": {
+    "p05": 0.00013586500830568176,
+    "p25": 0.0018127553753853978,
+    "p50": 0.0073498465834728735,
+    "p75": 0.05233840205644976,
+    "p95": 1.2002247739126628
+   },
+   "events_larger_than_v20": 43,
+   "n_over_k_lin": {
+    "p05": 1e+18,
+    "p25": 1e+18,
+    "p50": 1e+18,
+    "p75": 1e+18,
+    "p95": 1e+18
+   },
+   "events_above_k_lin": 809,
+   "notional_above_k_lin_usd": 20204993.194125,
+   "notional_usd": 20204993.194125
+  },
+  "vault_position_deleveraged": {
+   "events_with_book": 1,
+   "events_in_book_period": 1,
+   "n_over_v20": {
+    "p05": 65.81093983508522,
+    "p25": 65.81093983508522,
+    "p50": 65.81093983508522,
+    "p75": 65.81093983508522,
+    "p95": 65.81093983508522
+   },
+   "events_larger_than_v20": 1,
+   "n_over_k_lin": {
+    "p05": 1e+18,
+    "p25": 1e+18,
+    "p50": 1e+18,
+    "p75": 1e+18,
+    "p95": 1e+18
+   },
+   "events_above_k_lin": 1,
+   "notional_above_k_lin_usd": 8931126.239308,
+   "notional_usd": 8931126.239308
+  },
+  "builder_liquidator_takeover": {
+   "events_with_book": 1756,
+   "events_in_book_period": 1770,
+   "n_over_v20": {
+    "p05": 2.588191282540817e-05,
+    "p25": 0.0003063348622393402,
+    "p50": 0.001989126351984406,
+    "p75": 0.01065546088662463,
+    "p95": 0.2085298886913453
+   },
+   "events_larger_than_v20": 23,
+   "n_over_k_lin": {
+    "p05": 1.6003944026659972e-06,
+    "p25": 1.9776624026901924e-05,
+    "p50": 0.00013300218316950166,
+    "p75": 0.0007610890200182841,
+    "p95": 0.027092039343808556
+   },
+   "events_above_k_lin": 17,
+   "notional_above_k_lin_usd": 12607107.004828,
+   "notional_usd": 49870954.369871
+  },
+  "builder_adl_settled": {
+   "events_with_book": 1993,
+   "events_in_book_period": 2018,
+   "n_over_v20": {
+    "p05": 7.58970802987142e-05,
+    "p25": 0.0012262948933478132,
+    "p50": 0.009714821506089674,
+    "p75": 0.08280194359761854,
+    "p95": 2.2993467739887494
+   },
+   "events_larger_than_v20": 143,
+   "n_over_k_lin": {
+    "p05": 1e+18,
+    "p25": 1e+18,
+    "p50": 1e+18,
+    "p75": 1e+18,
+    "p95": 1e+18
+   },
+   "events_above_k_lin": 1993,
+   "notional_above_k_lin_usd": 89040213.924495,
+   "notional_usd": 89040213.924495
+  }
+ },
+ "vault": {
+  "validator_operated": {
+   "fills": 145664.0,
+   "result_usd": 21026477.512119874,
+   "fees_usd": 191433.50993100097,
+   "turnover_usd": 891954852.372047,
+   "takeover_fills": 1897.0,
+   "takeover_usd": 436142861.43585926,
+   "own_position_deleveraged_fills": 463.0,
+   "own_position_deleveraged_usd": 8932052.128406007,
+   "own_position_deleveraged_result_usd": -1166157.3189309991,
+   "turnover_by_label_share": {
+    "Close Long (taker)": 0.4379282846651246,
+    "Liquidated Cross Long (taker)": 0.4080692905435602,
+    "Close Short (taker)": 0.06139368829627653,
+    "Liquidated Cross Short (taker)": 0.05030595480768878,
+    "Liquidated Isolated Long (taker)": 0.018559006387393683,
+    "Liquidated Isolated Short (taker)": 0.012039893394353485,
+    "Liquidated Cross Long (maker)": 0.01001401820355825,
+    "Close Long (maker)": 0.0016052771131320881,
+    "Close Short (maker)": 8.458658891238143e-05
+   },
+   "episodes": 94,
+   "closed_episodes": 94,
+   "open_when_data_end": 0,
+   "started_from_a_position": 0,
+   "started_from_a_position_takeover_usd": 0,
+   "started_from_a_position_result_usd": 0,
+   "markets_with_position_at_start": 0,
+   "openings_without_takeover": 0,
+   "fills_outside_episodes": 2214,
+   "result_outside_episodes_usd": 237521.67146500002,
+   "closed": {
+    "takeovers": 1897,
+    "notional_usd": 439880819.09576,
+    "markets": 39,
+    "result_usd": 20788955.840655,
+    "forfeited_margin_usd": 5518902.400295993,
+    "result_less_margin_usd": 15270053.440359006,
+    "episodes_with_loss": 23,
+    "share_with_loss": 0.24468085106382978,
+    "notional_of_episodes_with_loss_usd": 43896551.457932,
+    "sum_of_losses_usd": -2291980.7013319978,
+    "sum_of_gains_usd": 23080936.541987,
+    "largest_loss_usd": -1587840.7331579984,
+    "largest_loss_market": "FARTCOIN",
+    "largest_loss_notional_usd": 16721502.485286001,
+    "five_largest_losses_usd": [
+     -1587840.7331579984,
+     -550682.5202369989,
+     -89278.83886700052,
+     -30539.105136000006,
+     -18066.871763000017
+    ],
+    "largest_gain_usd": 18217487.249886993,
+    "result_over_notional": 0.047260428139125885,
+    "loss_rate": {
+     "p05": -0.08295824812611717,
+     "p25": -0.04381495645057992,
+     "p50": -0.01987891932779616,
+     "p75": -0.000819819452853761,
+     "p95": 0.03228688038102498
+    },
+    "s": {
+     "p05": 0.001997050023158136,
+     "p25": 0.009038672943026455,
+     "p50": 0.020089829616328866,
+     "p75": 0.03259547555152431,
+     "p95": 0.06990650122937755
+    },
+    "share_of_episodes_losing_more_than_margin_ratio": 0.24468085106382978,
+    "duration_seconds": {
+     "p05": 2.3279998302459717,
+     "p25": 6.199749946594238,
+     "p50": 26.160500049591064,
+     "p75": 445.4440000653267,
+     "p95": 7599.478649997685
+    },
+    "closed_within_1m_share": 0.6063829787234043,
+    "closed_within_1h_share": 0.9148936170212766,
+    "closed_within_24h_share": 0.9893617021276596,
+    "single_takeover_episodes": 34,
+    "closing_notional_by_label_share": {
+     "Close Long (taker)": 0.8570663503663166,
+     "Close Short (taker)": 0.12013410270073033,
+     "Liquidated Cross Long (maker)": 0.01947516876922708,
+     "Close Long (maker)": 0.003157707555881598,
+     "Close Short (maker)": 0.00016667060784434102
+    }
+   },
+   "fills_that_open_without_a_takeover": 0
+  },
+  "builder_deployed": {
+   "turnover_by_label_share": {},
+   "episodes": 0,
+   "closed_episodes": 0,
+   "open_when_data_end": 0,
+   "started_from_a_position": 0,
+   "started_from_a_position_takeover_usd": 0,
+   "started_from_a_position_result_usd": 0,
+   "markets_with_position_at_start": 0,
+   "openings_without_takeover": 0,
+   "fills_outside_episodes": 0,
+   "result_outside_episodes_usd": 0,
+   "closed": {
+    "takeovers": 0,
+    "notional_usd": 0,
+    "markets": 0,
+    "result_usd": 0,
+    "forfeited_margin_usd": 0,
+    "result_less_margin_usd": 0,
+    "episodes_with_loss": 0,
+    "share_with_loss": null,
+    "notional_of_episodes_with_loss_usd": 0,
+    "sum_of_losses_usd": 0,
+    "sum_of_gains_usd": 0,
+    "largest_loss_usd": null,
+    "largest_loss_market": null,
+    "largest_loss_notional_usd": null,
+    "five_largest_losses_usd": [],
+    "largest_gain_usd": null,
+    "result_over_notional": null,
+    "loss_rate": {
+     "p05": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p95": null
+    },
+    "s": {
+     "p05": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p95": null
+    },
+    "share_of_episodes_losing_more_than_margin_ratio": null,
+    "duration_seconds": {
+     "p05": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p95": null
+    },
+    "closed_within_1m_share": null,
+    "closed_within_1h_share": null,
+    "closed_within_24h_share": null,
+    "single_takeover_episodes": 0,
+    "closing_notional_by_label_share": {}
+   }
+  }
+ },
+ "T2": {
+  "above": 23,
+  "above_lost": 10,
+  "at_or_below": 55,
+  "at_or_below_lost": 13,
+  "share_lost_above": 0.43478260869565216,
+  "share_lost_at_or_below": 0.23636363636363636,
+  "difference": 0.1984189723320158,
+  "ci95": [
+   -0.007409793814432963,
+   0.5333333333333333
+  ],
+  "clusters": 31,
+  "resamples_used": 2000,
+  "episodes_with_book": 78,
+  "spearman_ratio_vs_loss_rate": -0.05068669863687864,
+  "n_over_k_lin": {
+   "p05": 8.50962065605329e-06,
+   "p25": 0.0017294310682280161,
+   "p50": 0.03438955134345793,
+   "p75": 2.260419709690934,
+   "p95": 1.4999999999999152e+17
+  },
+  "notional_above_usd": 386591073.559391,
+  "notional_at_or_below_usd": 10946821.895117002,
+  "result_above_usd": 19417069.27346,
+  "result_at_or_below_usd": 123679.46931000001,
+  "losses_above_usd": -2258246.0279579978,
+  "losses_at_or_below_usd": -33734.673374000005,
+  "largest_loss_at_or_below_usd": -30539.105136000006,
+  "median_loss_rate_above": -0.012130074994899865,
+  "median_loss_rate_at_or_below": -0.013200714947145118,
+  "passed": false,
+  "prediction": "difference >= 0.10 and ci95 lower bound > 0",
+  "validator_operated": {
+   "above": 23,
+   "above_lost": 10,
+   "at_or_below": 55,
+   "at_or_below_lost": 13,
+   "share_lost_above": 0.43478260869565216,
+   "share_lost_at_or_below": 0.23636363636363636,
+   "difference": 0.1984189723320158,
+   "ci95": [
+    -0.007409793814432963,
+    0.5333333333333333
+   ],
+   "clusters": 31,
+   "resamples_used": 2000,
+   "episodes_with_book": 78,
+   "spearman_ratio_vs_loss_rate": -0.05068669863687864,
+   "n_over_k_lin": {
+    "p05": 8.50962065605329e-06,
+    "p25": 0.0017294310682280161,
+    "p50": 0.03438955134345793,
+    "p75": 2.260419709690934,
+    "p95": 1.4999999999999152e+17
+   },
+   "notional_above_usd": 386591073.559391,
+   "notional_at_or_below_usd": 10946821.895117002,
+   "result_above_usd": 19417069.27346,
+   "result_at_or_below_usd": 123679.46931000001,
+   "losses_above_usd": -2258246.0279579978,
+   "losses_at_or_below_usd": -33734.673374000005,
+   "largest_loss_at_or_below_usd": -30539.105136000006,
+   "median_loss_rate_above": -0.012130074994899865,
+   "median_loss_rate_at_or_below": -0.013200714947145118,
+   "passed": false
+  },
+  "builder_deployed": {
+   "above": 0,
+   "above_lost": 0,
+   "at_or_below": 0,
+   "at_or_below_lost": 0,
+   "share_lost_above": null,
+   "share_lost_at_or_below": null,
+   "difference": null,
+   "ci95": null,
+   "clusters": 0,
+   "resamples_used": 0,
+   "episodes_with_book": 0,
+   "spearman_ratio_vs_loss_rate": null,
+   "n_over_k_lin": {
+    "p05": null,
+    "p25": null,
+    "p50": null,
+    "p75": null,
+    "p95": null
+   },
+   "notional_above_usd": 0,
+   "notional_at_or_below_usd": 0,
+   "result_above_usd": 0,
+   "result_at_or_below_usd": 0,
+   "losses_above_usd": 0,
+   "losses_at_or_below_usd": 0,
+   "largest_loss_at_or_below_usd": null,
+   "median_loss_rate_above": null,
+   "median_loss_rate_at_or_below": null,
+   "passed": false
+  }
+ },
+ "T3": {
+  "episodes": 24,
+  "realised_over_static": {
+   "p05": 0.42724645656367655,
+   "p25": 5.680470572128621,
+   "p50": 40.88675822658075,
+   "p75": 88.28140880072831,
+   "p95": 1082.6225534369182
+  },
+  "share_below_1": 0.125,
+  "share_negative_realised": 0.041666666666666664,
+  "realised_slippage": {
+   "p05": 0.0002745972675199746,
+   "p25": 0.0033363556155323413,
+   "p50": 0.0216785355132351,
+   "p75": 0.09043158844362616,
+   "p95": 0.10535200692957064
+  },
+  "static_slippage": {
+   "p05": 6.432522839465103e-06,
+   "p25": 3.768280404180754e-05,
+   "p50": 0.0007061468044588315,
+   "p75": 0.002877081014765177,
+   "p95": 0.005625496865536161
+  },
+  "duration_seconds": {
+   "p05": 2.473599922657013,
+   "p25": 4.107999861240387,
+   "p50": 7.163000106811523,
+   "p75": 19.491999983787537,
+   "p95": 34.3198499917984
+  },
+  "closed_within_1m_share_of_size": 0.840974754005731,
+  "closed_within_1h_share_of_size": 1.0,
+  "closed_within_24h_share_of_size": 1.0,
+  "passed": false,
+  "prediction": "median realised_over_static < 1",
+  "validator_operated": {
+   "episodes": 24,
+   "realised_over_static": {
+    "p05": 0.42724645656367655,
+    "p25": 5.680470572128621,
+    "p50": 40.88675822658075,
+    "p75": 88.28140880072831,
+    "p95": 1082.6225534369182
+   },
+   "share_below_1": 0.125,
+   "share_negative_realised": 0.041666666666666664,
+   "realised_slippage": {
+    "p05": 0.0002745972675199746,
+    "p25": 0.0033363556155323413,
+    "p50": 0.0216785355132351,
+    "p75": 0.09043158844362616,
+    "p95": 0.10535200692957064
+   },
+   "static_slippage": {
+    "p05": 6.432522839465103e-06,
+    "p25": 3.768280404180754e-05,
+    "p50": 0.0007061468044588315,
+    "p75": 0.002877081014765177,
+    "p95": 0.005625496865536161
+   },
+   "duration_seconds": {
+    "p05": 2.473599922657013,
+    "p25": 4.107999861240387,
+    "p50": 7.163000106811523,
+    "p75": 19.491999983787537,
+    "p95": 34.3198499917984
+   },
+   "closed_within_1m_share_of_size": 0.840974754005731,
+   "closed_within_1h_share_of_size": 1.0,
+   "closed_within_24h_share_of_size": 1.0,
+   "passed": false
+  },
+  "builder_deployed": {
+   "episodes": 0,
+   "realised_over_static": {
+    "p05": null,
+    "p25": null,
+    "p50": null,
+    "p75": null,
+    "p95": null
+   },
+   "share_below_1": null,
+   "share_negative_realised": null,
+   "realised_slippage": {
+    "p05": null,
+    "p25": null,
+    "p50": null,
+    "p75": null,
+    "p95": null
+   },
+   "static_slippage": {
+    "p05": null,
+    "p25": null,
+    "p50": null,
+    "p75": null,
+    "p95": null
+   },
+   "duration_seconds": {
+    "p05": null,
+    "p25": null,
+    "p50": null,
+    "p75": null,
+    "p95": null
+   },
+   "closed_within_1m_share_of_size": null,
+   "closed_within_1h_share_of_size": null,
+   "closed_within_24h_share_of_size": null,
+   "passed": false
+  }
+ },
+ "oi_snapshots": 12,
+ "first_run_rule": {
+  "what": "episodes built with the rule as first coded (rv_model.build_episodes_first_run); see docs/REVIEW.md",
+  "vault": {
+   "validator_operated": {
+    "episodes": 61,
+    "closed_episodes": 61,
+    "markets_with_position_at_start": 14,
+    "openings_without_takeover": 53,
+    "fills_outside_episodes": 43991,
+    "result_outside_episodes_usd": -803377.845078001,
+    "closed": {
+     "takeovers": 1031,
+     "notional_usd": 372714729.9400621,
+     "markets": 34,
+     "result_usd": 21829855.357198004,
+     "forfeited_margin_usd": 5101116.090854994,
+     "result_less_margin_usd": 16728739.266343007,
+     "episodes_with_loss": 12,
+     "share_with_loss": 0.19672131147540983,
+     "notional_of_episodes_with_loss_usd": 6746373.676426001,
+     "sum_of_losses_usd": -51994.557199000024,
+     "sum_of_gains_usd": 21881849.914397,
+     "largest_loss_usd": -30474.761742000006,
+     "largest_loss_market": "ETH",
+     "largest_loss_notional_usd": 5100793.972130001,
+     "five_largest_losses_usd": [
+      -30474.761742000006,
+      -18073.988791000014,
+      -1373.216286,
+      -706.2522440000004,
+      -595.4993509999999
+     ],
+     "largest_gain_usd": 18217487.249886997,
+     "result_over_notional": 0.058569875574031,
+     "loss_rate": {
+      "p05": -0.08150828051151139,
+      "p25": -0.04981417497205086,
+      "p50": -0.01854182101770468,
+      "p75": 0.0,
+      "p95": 0.02375126427871738
+     },
+     "s": {
+      "p05": 0.0026038891758176173,
+      "p25": 0.009019396218163127,
+      "p50": 0.023002468284165314,
+      "p75": 0.03412189028544131,
+      "p95": 0.09210785278488481
+     },
+     "share_of_episodes_losing_more_than_margin_ratio": 0.19672131147540983,
+     "duration_seconds": {
+      "p05": 0.0,
+      "p25": 3.9010000228881836,
+      "p50": 18.953999996185303,
+      "p75": 220.85800004005432,
+      "p95": 10611.266000032425
+     },
+     "closed_within_1m_share": 0.6721311475409836,
+     "closed_within_1h_share": 0.9180327868852459,
+     "closed_within_24h_share": 0.9836065573770492,
+     "single_takeover_episodes": 27,
+     "closing_notional_by_label_share": {
+      "Close Long (taker)": 0.9094778904763189,
+      "Close Short (taker)": 0.08663884687322232,
+      "Close Long (maker)": 0.0037784715967427445,
+      "Close Short (maker)": 0.00010479105371606539
+     }
+    }
+   },
+   "builder_deployed": {
+    "episodes": 0,
+    "closed_episodes": 0,
+    "markets_with_position_at_start": 0,
+    "openings_without_takeover": 0,
+    "fills_outside_episodes": 0,
+    "result_outside_episodes_usd": 0,
+    "closed": {
+     "takeovers": 0,
+     "notional_usd": 0,
+     "markets": 0,
+     "result_usd": 0,
+     "forfeited_margin_usd": 0,
+     "result_less_margin_usd": 0,
+     "episodes_with_loss": 0,
+     "share_with_loss": null,
+     "notional_of_episodes_with_loss_usd": 0,
+     "sum_of_losses_usd": 0,
+     "sum_of_gains_usd": 0,
+     "largest_loss_usd": null,
+     "largest_loss_market": null,
+     "largest_loss_notional_usd": null,
+     "five_largest_losses_usd": [],
+     "largest_gain_usd": null,
+     "result_over_notional": null,
+     "loss_rate": {
+      "p05": null,
+      "p25": null,
+      "p50": null,
+      "p75": null,
+      "p95": null
+     },
+     "s": {
+      "p05": null,
+      "p25": null,
+      "p50": null,
+      "p75": null,
+      "p95": null
+     },
+     "share_of_episodes_losing_more_than_margin_ratio": null,
+     "duration_seconds": {
+      "p05": null,
+      "p25": null,
+      "p50": null,
+      "p75": null,
+      "p95": null
+     },
+     "closed_within_1m_share": null,
+     "closed_within_1h_share": null,
+     "closed_within_24h_share": null,
+     "single_takeover_episodes": 0,
+     "closing_notional_by_label_share": {}
+    }
+   }
+  },
+  "T2": {
+   "above": 14,
+   "above_lost": 4,
+   "at_or_below": 36,
+   "at_or_below_lost": 8,
+   "share_lost_above": 0.2857142857142857,
+   "share_lost_at_or_below": 0.2222222222222222,
+   "difference": 0.06349206349206349,
+   "ci95": [
+    -0.15,
+    0.3275862068965517
+   ],
+   "clusters": 23,
+   "resamples_used": 2000,
+   "episodes_with_book": 50,
+   "spearman_ratio_vs_loss_rate": -0.20264656204767972,
+   "n_over_k_lin": {
+    "p05": 7.791195520570075e-06,
+    "p25": 0.0009967224329205046,
+    "p50": 0.03766455950918571,
+    "p75": 2.0245421770463645,
+    "p95": 24.005742469880154
+   },
+   "notional_above_usd": 320148616.4740051,
+   "notional_at_or_below_usd": 13200559.299047003,
+   "result_above_usd": 20719563.966285,
+   "result_at_or_below_usd": -16960.297616000003,
+   "losses_above_usd": -18686.309874000013,
+   "losses_at_or_below_usd": -33308.247325000004,
+   "largest_loss_at_or_below_usd": -30474.761742000006,
+   "median_loss_rate_above": -0.0387988870671144,
+   "median_loss_rate_at_or_below": -0.009868765086103359,
+   "passed": false,
+   "prediction": "difference >= 0.10 and ci95 lower bound > 0",
+   "validator_operated": {
+    "above": 14,
+    "above_lost": 4,
+    "at_or_below": 36,
+    "at_or_below_lost": 8,
+    "share_lost_above": 0.2857142857142857,
+    "share_lost_at_or_below": 0.2222222222222222,
+    "difference": 0.06349206349206349,
+    "ci95": [
+     -0.15,
+     0.3275862068965517
+    ],
+    "clusters": 23,
+    "resamples_used": 2000,
+    "episodes_with_book": 50,
+    "spearman_ratio_vs_loss_rate": -0.20264656204767972,
+    "n_over_k_lin": {
+     "p05": 7.791195520570075e-06,
+     "p25": 0.0009967224329205046,
+     "p50": 0.03766455950918571,
+     "p75": 2.0245421770463645,
+     "p95": 24.005742469880154
+    },
+    "notional_above_usd": 320148616.4740051,
+    "notional_at_or_below_usd": 13200559.299047003,
+    "result_above_usd": 20719563.966285,
+    "result_at_or_below_usd": -16960.297616000003,
+    "losses_above_usd": -18686.309874000013,
+    "losses_at_or_below_usd": -33308.247325000004,
+    "largest_loss_at_or_below_usd": -30474.761742000006,
+    "median_loss_rate_above": -0.0387988870671144,
+    "median_loss_rate_at_or_below": -0.009868765086103359,
+    "passed": false
+   },
+   "builder_deployed": {
+    "above": 0,
+    "above_lost": 0,
+    "at_or_below": 0,
+    "at_or_below_lost": 0,
+    "share_lost_above": null,
+    "share_lost_at_or_below": null,
+    "difference": null,
+    "ci95": null,
+    "clusters": 0,
+    "resamples_used": 0,
+    "episodes_with_book": 0,
+    "spearman_ratio_vs_loss_rate": null,
+    "n_over_k_lin": {
+     "p05": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p95": null
+    },
+    "notional_above_usd": 0,
+    "notional_at_or_below_usd": 0,
+    "result_above_usd": 0,
+    "result_at_or_below_usd": 0,
+    "losses_above_usd": 0,
+    "losses_at_or_below_usd": 0,
+    "largest_loss_at_or_below_usd": null,
+    "median_loss_rate_above": null,
+    "median_loss_rate_at_or_below": null,
+    "passed": false
+   }
+  },
+  "T3": {
+   "episodes": 17,
+   "realised_over_static": {
+    "p05": 0.8112507629432264,
+    "p25": 2.7733652422295947,
+    "p50": 33.86602870813336,
+    "p75": 67.8,
+    "p95": 2158.3297278060686
+   },
+   "share_below_1": 0.17647058823529413,
+   "share_negative_realised": 0.0,
+   "realised_slippage": {
+    "p05": 0.00033068791949800863,
+    "p25": 0.0018264790978594096,
+    "p50": 0.00964752292215134,
+    "p75": 0.09083417108494365,
+    "p95": 0.11125959974403052
+   },
+   "static_slippage": {
+    "p05": 1.2879390173372852e-05,
+    "p25": 4.1263998811596834e-05,
+    "p50": 0.0008945520337897818,
+    "p75": 0.0031152647975078423,
+    "p95": 0.02693500864900729
+   },
+   "duration_seconds": {
+    "p05": 2.4189999103546143,
+    "p25": 3.9010000228881836,
+    "p50": 6.558000087738037,
+    "p75": 14.162999868392944,
+    "p95": 24.96079993247985
+   },
+   "closed_within_1m_share_of_size": 1.0,
+   "closed_within_1h_share_of_size": 1.0,
+   "closed_within_24h_share_of_size": 1.0,
+   "passed": false,
+   "prediction": "median realised_over_static < 1",
+   "validator_operated": {
+    "episodes": 17,
+    "realised_over_static": {
+     "p05": 0.8112507629432264,
+     "p25": 2.7733652422295947,
+     "p50": 33.86602870813336,
+     "p75": 67.8,
+     "p95": 2158.3297278060686
+    },
+    "share_below_1": 0.17647058823529413,
+    "share_negative_realised": 0.0,
+    "realised_slippage": {
+     "p05": 0.00033068791949800863,
+     "p25": 0.0018264790978594096,
+     "p50": 0.00964752292215134,
+     "p75": 0.09083417108494365,
+     "p95": 0.11125959974403052
+    },
+    "static_slippage": {
+     "p05": 1.2879390173372852e-05,
+     "p25": 4.1263998811596834e-05,
+     "p50": 0.0008945520337897818,
+     "p75": 0.0031152647975078423,
+     "p95": 0.02693500864900729
+    },
+    "duration_seconds": {
+     "p05": 2.4189999103546143,
+     "p25": 3.9010000228881836,
+     "p50": 6.558000087738037,
+     "p75": 14.162999868392944,
+     "p95": 24.96079993247985
+    },
+    "closed_within_1m_share_of_size": 1.0,
+    "closed_within_1h_share_of_size": 1.0,
+    "closed_within_24h_share_of_size": 1.0,
+    "passed": false
+   },
+   "builder_deployed": {
+    "episodes": 0,
+    "realised_over_static": {
+     "p05": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p95": null
+    },
+    "share_below_1": null,
+    "share_negative_realised": null,
+    "realised_slippage": {
+     "p05": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p95": null
+    },
+    "static_slippage": {
+     "p05": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p95": null
+    },
+    "duration_seconds": {
+     "p05": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p95": null
+    },
+    "closed_within_1m_share_of_size": null,
+    "closed_within_1h_share_of_size": null,
+    "closed_within_24h_share_of_size": null,
+    "passed": false
+   }
+  }
+ },
+ "day_2025_10_10_vault": {
+  "source": "crash_fills/fills_2025-10-10.parquet, fills of the listed child vaults that took backstop positions that day",
+  "addresses": 2,
+  "realised_result_usd": 48731119.88782527,
+  "by_kind": {
+   "takeover": {
+    "fills": 17893,
+    "usd": 2256155863.214665,
+    "realized_pnl_usd": 4835458.728381998,
+    "fees_usd": 0.0,
+    "markets": 169,
+    "first_utc": "15:31:46",
+    "last_utc": "22:06:08"
+   },
+   "closing_orders": {
+    "fills": 130217,
+    "usd": 200655160.7775662,
+    "realized_pnl_usd": 41901262.210832246,
+    "fees_usd": 80184.68696399272,
+    "markets": 155,
+    "first_utc": "15:31:58",
+    "last_utc": "23:59:55"
+   },
+   "own_position_deleveraged": {
+    "fills": 31166,
+    "usd": 1999288399.327907,
+    "realized_pnl_usd": 2074453.0253000138,
+    "fees_usd": 0.0,
+    "markets": 159,
+    "first_utc": "21:16:04",
+    "last_utc": "21:20:04"
+   },
+   "deleveraged_as_counterparty": {
+    "fills": 1,
+    "usd": 1520.148275,
+    "realized_pnl_usd": 130.610275,
+    "fees_usd": 0.0,
+    "markets": 1,
+    "first_utc": "21:20:34",
+    "last_utc": "21:20:34"
+   }
+  },
+  "own_position_deleveraged_within": [
+   "21:16:04",
+   "21:20:04"
+  ]
+ },
+ "classification_steps": {
+  "all": {
+   "events": 6529,
+   "C1": 96,
+   "C1_C2": 58,
+   "C1_C2_C3": 16,
+   "C2": 4203,
+   "C3": 444,
+   "in_closed_episode": 1897,
+   "cascade_5_accounts_within_5m": 6419
+  },
+  "vault_takeover": {
+   "events": 1897,
+   "C1": 34,
+   "C1_C2": 17,
+   "C1_C2_C3": 16,
+   "C2": 509,
+   "C3": 444,
+   "in_closed_episode": 1897,
+   "cascade_5_accounts_within_5m": 1889
+  },
+  "builder_adl_settled": {
+   "events": 2031,
+   "C1": 39,
+   "C1_C2": 23,
+   "C1_C2_C3": 0,
+   "C2": 1581,
+   "C3": 0,
+   "in_closed_episode": 0,
+   "cascade_5_accounts_within_5m": 1965
+  },
+  "adl_settled": {
+   "events": 830,
+   "C1": 16,
+   "C1_C2": 14,
+   "C1_C2_C3": 0,
+   "C2": 744,
+   "C3": 0,
+   "in_closed_episode": 0,
+   "cascade_5_accounts_within_5m": 829
+  },
+  "builder_liquidator_takeover": {
+   "events": 1770,
+   "C1": 6,
+   "C1_C2": 3,
+   "C1_C2_C3": 0,
+   "C2": 1368,
+   "C3": 0,
+   "in_closed_episode": 0,
+   "cascade_5_accounts_within_5m": 1735
+  },
+  "vault_position_deleveraged": {
+   "events": 1,
+   "C1": 1,
+   "C1_C2": 1,
+   "C1_C2_C3": 0,
+   "C2": 1,
+   "C3": 0,
+   "in_closed_episode": 0,
+   "cascade_5_accounts_within_5m": 1
+  }
+ },
+ "cascade_criterion": {
+  "events_in_window": 6529,
+  "with_5_or_more_accounts_liquidated_within_5m": 6419,
+  "all_events_with_5_or_more": 30216,
+  "unclassifiable_before_window": 23820
+ }
+}

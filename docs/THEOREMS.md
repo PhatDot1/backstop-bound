@@ -1,6 +1,6 @@
 # Precise statements of the results
 
-This file restates every result of `paper/backstop_bound.md` as a statement about real numbers, with all hypotheses explicit, so that each can be checked mechanically without reading the paper. The economic reading of each symbol is given once, in Section 0, and is not needed for the proofs. Where writing these statements exposed a gap in the paper's proofs, Section 8 says what was changed.
+This file restates every result of `paper/backstop_bound.md` as a statement about real numbers, with all hypotheses explicit, so that each can be checked mechanically without reading the paper. The economic reading of each symbol is given once, in Section 0, and is not needed for the proofs. Section 8 lists the points at which a statement is easy to misstate.
 
 Scope. Everything here is for an upward push against a short. For a downward push the exit-route statements hold with $1+g$ replaced by $1-g$ in the transfer rule; the withdraw-route statements do not (the extracted fraction becomes $(1+w)\delta-w$), and nothing below is claimed for that case.
 
@@ -52,8 +52,6 @@ Conventions. All quantities are real. $x^+ = \max\{x,0\}$. $\inf\emptyset = +\in
 1. (Conservation.) The two sum to $-N(\delta-s)$, for any fills.
 2. (Reduction.) If $x_k\le p$ for every $k$, the vault's profit and loss is at least $-N(\delta-s)$: absorption does not increase its loss.
 3. (The condition is needed.) $Q=10$, $p_0=100$, $s=1/10$, $p_1=120$, $p=125$, one fill of 5 at 130: the vault loses 175 against 150 with no fill; the third parties gain 25.
-
-An earlier text of the paper said the vault's loss "falls" without the condition in 2; that was false and is corrected.
 
 ## 3. Theorem 2 (profit of the manipulator)
 
@@ -146,15 +144,18 @@ If $r\le s$ both alternatives fail for every $N>4sE$ (the first because $2Er\le2
 
 **Constant-product pool (used in Section 7 of the paper).** For $x_0,y_0>0$, $r\ge1$: the reserves $(x_0/\sqrt r,\ y_0\sqrt r)$ have the same product and price ratio $r\,y_0/x_0$; the quote paid is $y_0(\sqrt r-1)$, the tokens received $x_0(1-1/\sqrt r)$, worth $y_0(1-1/\sqrt r)$ at the old price; the difference is $y_0(\sqrt r+1/\sqrt r-2)\ge0$.
 
-## 8. What changed in the paper's proofs while writing these statements
+## 8. Points at which a statement is easy to misstate
 
-- **Theorem 2, part 1.** The paper stated the exit-route formula "for $\delta\ge s$". The formula $N(\delta-s)-C(\delta)$ holds at every $\delta$ at which the transfer has happened, including $(s-b)/(1+b)<\delta<s$, where it is negative; if the transfer has not happened the profit is $-C(\delta)$. The statement and proof now say this. Theorem 3 needs exactly the consequence "profit $\le -C(\delta)\le 0$ wherever $\varphi\le0$".
-- **Theorem 3.** The hypotheses $s>0$ and $C\ge0$ are now stated, "profitable" is stated as strict, and the proof covers the case where the infimum is not attained ($N=K^*$ has no strictly profitable push).
-- **Theorem 4.** Hypotheses $s>0$ and $0<V<\infty$ are now stated. The proof in the paper is correct but compresses the case $V\ge4s^2E$: it asserts that every $N>4sE$ in the binding regime is profitable. (It is true: in that regime $N>Es+\sqrt{E^2s^2+2EV}$, and with $v=V/(s^2E)\ge4$ one has $(1+\sqrt{1+2v})(\sqrt v-1)\ge v$, but the paper does not write this out.) Section 5 above gives a derivation through the roots $\delta_\pm$ that leaves no such step implicit. The paper's proof text is unchanged apart from the hypotheses, and points here.
-- **Assumption A4.** The paper said fees and funding "only add to the manipulator's cost". That is false for funding, which the winning leg can receive; in the March 2025 event it did. A4 is now stated as a simplification, and Theorem 5 treats funding of either sign.
-- **Assumption A7** (the venue pays the gain) was implicit; it is now explicit and Theorem 5 relaxes it.
-- **Remark 1** (order-book absorption). Conservation holds for any fills. The sentence "its loss falls" was false in general (counterexample in Section 2 above, found by the Lean formalisation); the paper now states it only for fills at or below the final price.
-- **Second pass (review).** The mirror case was wrongly called identical; it is now excluded from every statement that uses $w$. Theorem 1 with a finite bucket is stated for the running maximum of the push. Theorem 2 part 2 now covers $\varphi_W\le0$. Theorem 3 says "on either route, with no budget limit" and its proof no longer claims $N\varphi_r-C$ as an upper bound where $\varphi_r<0$ without a transfer. Theorem 4 part 1 is "at most, with equality for $\delta\ge s$". Theorem 5 part 2 states when the converse holds and covers $\sigma\le0$. Corollary 2 is restricted to costs with $C(\delta)/\delta\to0$. Corollary 4 is stated for the exit route and for spot cost only. The optimisation problem of Section 3 no longer caps the withdraw route at $V$.
+- **Theorem 2, part 1.** The exit-route formula $N(\delta-s)-C(\delta)$ holds at every $\delta$ at which the transfer has happened, including $(s-b)/(1+b)<\delta<s$, where it is negative; if the transfer has not happened the profit is $-C(\delta)$. Theorem 3 needs exactly the consequence "profit $\le -C(\delta)\le 0$ wherever $\varphi\le0$". Part 2 covers $\varphi_W\le0$.
+- **Theorem 3.** The hypotheses are $s>0$ and $C\ge0$; "profitable" is strict; the equivalence is over either route with no budget limit; where the infimum is not attained, $N=K^*$ has no strictly profitable push. $N\varphi_r-C$ is not an upper bound on the profit where $\varphi_r<0$ and no transfer has happened.
+- **Theorem 4.** The hypotheses are $s>0$ and $0<V<\infty$. Part 1 is "at most, with equality for $\delta\ge s$". In the case $V\ge4s^2E$ every $N>4sE$ in the binding regime is profitable: there $N>Es+\sqrt{E^2s^2+2EV}$, and with $v=V/(s^2E)\ge4$ one has $(1+\sqrt{1+2v})(\sqrt v-1)\ge v$. Section 5 above derives it through the roots $\delta_\pm$ with no step left implicit; the paper's proof points here.
+- **Theorem 1 with a finite bucket** is stated for the running maximum of the push; it is not path-independent once ADL has occurred.
+- **Theorem 5, part 2.** The converse holds when $\psi\ge0$ or $s=b$; the case $\sigma\le0$ is covered separately.
+- **Assumption A4.** Fees and interest add to the manipulator's cost. Funding does not always: the winning leg can receive it, and in the March 2025 event it did. A4 is a simplification, and Theorem 5 treats funding of either sign.
+- **Assumption A7** (the venue pays the gain) is explicit, and Theorem 5 relaxes it.
+- **Remark 1** (order-book absorption). Conservation holds for any fills. The vault's loss does not rise when every fill is at or below the final price; without that condition it can rise (counterexample in Section 2 above).
+- **The mirror case** (a downward push) is not identical on the withdraw route and is excluded from every statement that uses $w$.
+- **Corollary 2** holds for costs with $C(\delta)/\delta\to0$. **Corollary 4** is for the exit route and for spot cost only. The optimisation problem of Section 3 does not cap the withdraw route at $V$.
 
 ## 9. Machine-checked
 

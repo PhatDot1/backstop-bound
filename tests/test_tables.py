@@ -75,7 +75,7 @@ def test_open_interest_is_one_side_of_the_reported_field():
         assert r["oi_usd"] == pytest.approx(r["oi_reported_usd"] / 2.0)
     cv = T["coverage"]
     assert cv["oi_reported_listed_usd"] == pytest.approx(2.0 * cv["oi_listed_usd"])
-    assert cv["oi_reported_listed_usd"] == pytest.approx(5670.7e6, rel=1e-5)      # the field, as in version 0.2.0
+    assert cv["oi_reported_listed_usd"] == pytest.approx(5670.7e6, rel=1e-5)      # the field, both sides
     assert cv["oi_listed_usd"] == pytest.approx(2835.4e6, rel=2e-5)
     for r in EV:
         assert r["ratio_oi_to_cap"] == pytest.approx(r["oi_usd"] / r["K_star"])

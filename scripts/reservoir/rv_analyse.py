@@ -372,7 +372,8 @@ def main() -> None:
             day = dt.datetime.fromtimestamp(e.start, dt.timezone.utc).strftime("%Y-%m-%d")
             b = books.get(e.first_event)
             row = {"dex": e.dex, "coin": e.coin, "start_utc": dt.datetime.fromtimestamp(e.start, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                   "duration_s": round(e.end - e.start, 3), "takeovers": e.takeovers, "direction": e.direction,
+                   "duration_s": round(e.end - e.start, 3),
+                   "takeover_span_s": round((e.last_takeover or e.start) - e.start, 3), "takeovers": e.takeovers, "direction": e.direction,
                    "n_usd": round(e.n_usd, 2), "s": e.s, "result_usd": round(e.result, 4), "loss_rate": e.loss_rate,
                    "v20_usd": "", "d_max": "", "k_lin_usd": "", "n_over_k_lin": "", "walk_slippage": "", "realised_slippage": ""}
             if b:
@@ -433,6 +434,11 @@ def main() -> None:
         return vault_res, t2_res, t3_res, closed
 
     R["vault"], R["T2"], R["T3"], closed = evaluate(episodes, tallies)
+    R["vault"]["validator_operated"]["fills_that_open_without_a_takeover"] = c.execute(f"""
+        SELECT count(*) FROM read_parquet({srcs[0]})
+        WHERE abs(start_position + CASE WHEN side = 'buy' THEN size ELSE -size END) > abs(start_position) + 1e-9
+          AND coalesce(liquidation_method, '') <> 'backstop'""").fetchone()[0]
+    R["oi_snapshots"] = c.execute(f"SELECT count(DISTINCT snap) FROM '{P('oi.parquet')}'").fetchone()[0]
     v1, t2_1, t3_1, _ = evaluate(episodes_first, tallies_first)
     keep = ("episodes", "closed_episodes", "markets_with_position_at_start", "openings_without_takeover", "fills_outside_episodes",
             "result_outside_episodes_usd")
@@ -441,7 +447,7 @@ def main() -> None:
         "vault": {vt: dict({k: v1[vt][k] for k in keep}, closed=v1[vt]["closed"]) for vt in v1},
         "T2": t2_1, "T3": t3_1}
     with open(RES / "episodes.csv", "w", newline="", encoding="utf-8") as f:
-        keys = ["dex", "coin", "start_utc", "duration_s", "takeovers", "direction", "n_usd", "s", "result_usd", "loss_rate",
+        keys = ["dex", "coin", "start_utc", "duration_s", "takeover_span_s", "takeovers", "direction", "n_usd", "s", "result_usd", "loss_rate",
                 "v20_usd", "d_max", "k_lin_usd", "n_over_k_lin", "walk_slippage", "realised_slippage"]
         w = csv.writer(f)
         w.writerow(keys)
